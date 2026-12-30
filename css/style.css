@@ -1,0 +1,135 @@
+/* Marrowdeep: tokens, app frame and shared controls. Panel and HUD styles live in ui.css. */
+:root{
+  color-scheme:dark;
+  --soot:#1c1216; --panel:#2a1b20; --raised:#39252a; --line:#553a3f;
+  --bone:#efe3cf; --dim:#b39d93; --glow:#63d3b4; --glow-ink:#0d2a24; --blood:#e2533a; --gold:#d9b25f; --marrow:#f3d9b8; --pink:#e08a86;
+  --display:"Grenze Gotisch","Old English Text MT",Georgia,serif;
+  --text:"Alegreya Sans","Segoe UI",system-ui,sans-serif;
+  --view-h:44%; --under:54px;
+}
+body.side-open{--under:calc(100% - var(--view-h))}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--soot)}
+body{color:var(--bone);font:16px/1.45 var(--text);font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0 0 .6em}
+img{image-rendering:pixelated;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+::selection{background:var(--glow);color:var(--glow-ink)}
+*{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+
+#app{height:100%;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"view" "tabs"}
+#side{display:none!important}
+body.side-open #side{display:flex!important}
+body.side-open #app{grid-template:var(--view-h) auto minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"view" "tabs" "side"}
+.side-top{display:flex;align-items:stretch;border-bottom:1px solid var(--line);flex:none} #purse{flex:1}
+#side-x,#side-q{flex:none;width:52px;border:0;background:none;color:var(--dim);font-size:calc(28px*var(--ts));line-height:1} #side-x:hover,#side-q:hover{color:var(--bone);background-color:var(--raised)} #side-q{width:44px}
+#again{display:none;flex:none;gap:12px;justify-content:center;padding:10px 16px 12px;border-top:1px solid var(--line);background:var(--soot)}
+body.tree-full.resting #again,body.risen #again{display:flex} body.tree-full.resting:not(.risen) #side-x{display:none}
+/* out of the grave with sigils to spend: one button, and where to dig above it */
+body.risen #again-back{display:none} body.risen #again{flex-wrap:wrap;gap:8px 12px} body.risen #again .exh-go{flex:1 1 100%} body.risen #again .exh-go:has(button:nth-child(4))>div{flex-wrap:wrap} body.risen #again .exh-go:has(button:nth-child(4)) button{flex:1 1 40%} body.risen #again-go.two{min-height:64px}
+@media(max-height:560px){body.risen #again{padding:6px 12px} body.risen #again .exh-go{display:none} body.risen .pnl-burial .p-head,body.risen .pnl-burial .exh-tabs{display:none}}   /* the rites need the room; where to dig can be asked on the tombstone */
+#view{grid-area:view;position:relative;overflow:hidden;background:#0e080b;isolation:isolate}
+#world{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+#hud{position:absolute;inset:0;pointer-events:none}
+#tabs{grid-area:tabs;display:flex;gap:4px;padding:4px;overflow-x:auto;scrollbar-width:none;background:var(--soot);border-block:2px solid #0e080b}
+#tabs::-webkit-scrollbar{display:none}
+#side{grid-area:side;display:flex;flex-direction:column;background:var(--panel);min-height:0;position:relative}
+.pane{flex:1;min-height:0;position:relative;overflow:hidden}
+
+.tab{position:relative;flex:none;min-width:44px;height:54px;padding:0;border:0;background:none}
+/* a painted board behind the words (js/gfx/pixelui.js) */
+.pxb{position:absolute;left:0;top:0;display:block;image-rendering:pixelated;pointer-events:none}
+.tab:hover .pxb,.h-speed button:hover .pxb,:is(.h-climb,.h-pause):hover .pxb{filter:brightness(1.22)} .tab:active .pxb,.h-speed button:active .pxb,:is(.h-climb,.h-pause):active .pxb{transform:translateY(2px)}
+.tab:focus-visible{outline-offset:-3px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+#purse{display:flex;gap:4px 18px;align-items:center;padding:8px 16px;flex-wrap:wrap}
+#purse span{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:calc(17px*var(--ts))}
+#purse img{width:20px;height:20px}
+#purse small{font-weight:400;font-size:calc(14px*var(--ts));color:var(--dim)}
+#purse .m{font-family:var(--display);font-size:calc(25px*var(--ts));line-height:1;color:var(--marrow)}
+#purse .m img{width:24px;height:24px}
+@media(max-width:480px){#purse{gap:4px 12px;padding:8px 12px} #purse small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+
+/* more tabs that way */
+#tabs.more-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px);mask-image:linear-gradient(90deg,transparent,#000 44px)}
+#tabs.more-r{-webkit-mask-image:linear-gradient(270deg,transparent,#000 44px);mask-image:linear-gradient(270deg,transparent,#000 44px)}
+#tabs.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,transparent,#000 44px calc(100% - 44px),transparent)}
+
+/* one hint at a time, under the purse */
+#coach{display:flex;align-items:center;gap:12px;flex:none;padding:8px 6px 8px 16px;background:#221519;border-bottom:1px solid var(--line);font-size:calc(15px*var(--ts));line-height:1.3}
+#coach p{flex:1;margin:0;text-wrap:pretty} #coach img{width:20px;height:20px;flex:none} #coach .btn{flex:none}
+#coach .shut{flex:none;width:44px;height:44px;margin:-4px 0;border:0;background:none;color:var(--dim);font-size:calc(24px*var(--ts));line-height:1} #coach .shut:hover{color:var(--bone)}
+@media(max-height:480px){#coach{display:none!important}}
+@media(max-width:559px){#coach{gap:10px;padding-left:12px} #coach img{display:none}}
+
+#paused{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 26px 12px;border:1px solid var(--line);background:#120b0ef2;font:600 calc(40px*var(--ts))/1 var(--display)}
+#paused small{display:block;margin-top:6px;font:400 calc(15px*var(--ts))/1.2 var(--text);color:var(--dim)}
+#flatnote{position:absolute;z-index:3;left:50%;top:92px;transform:translateX(-50%);width:max-content;max-width:min(360px,calc(100% - 250px));padding:8px 12px;border:0;background:#120b0ed9;color:var(--dim);font-size:calc(14px*var(--ts));line-height:1.3;text-align:left}
+@media(max-width:639px){#flatnote{left:8px;transform:none;max-width:calc(100% - 110px);top:62px}}
+
+@media(min-width:1000px){
+  #app{grid-template:minmax(0,1fr)/minmax(0,1fr) 110px;grid-template-areas:"view tabs"}
+  body.side-open #app{grid-template:minmax(0,1fr)/minmax(50%,1fr) 110px minmax(400px,calc(560px*var(--ts)));grid-template-areas:"view tabs side"}
+  #tabs{flex-direction:column;gap:3px;overflow:hidden auto;border-block:0;border-inline:2px solid #0e080b}
+  .tab{flex:0 1 72px;min-height:46px;height:auto;width:100%}
+}
+@media(max-width:999px) and (max-height:560px){:root{--view-h:52%}}
+/* a phone on its side: view left, panels right */
+@media(min-width:620px) and (max-width:999px) and (max-height:560px){body.side-open #app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(300px,46%);grid-template-areas:"view tabs" "view side"}}
+/* between descents there is nothing behind an open page worth half a phone: it gets the screen, the cross leads back to the stone */
+@media(max-width:999px) and (min-height:561px){
+  body.resting.side-open:not(.tree-full) #view{display:none}
+  body.resting.side-open:not(.tree-full) #app{grid-template:auto minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"tabs" "side"}
+}
+/* full-screen tree */
+body.tree-full.side-open #app{grid-template:minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"side"}
+body.tree-full #view,body.tree-full #tabs{display:none}
+
+/* controls */
+.btn{min-height:44px;padding:8px 18px;border:1px solid var(--line);border-bottom-width:3px;border-radius:3px;background:var(--raised);color:var(--bone);font-weight:700;line-height:1.15;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn:hover:not(:disabled){background:#483035}
+.btn:active:not(:disabled){transform:translateY(2px);border-bottom-width:1px;margin-bottom:2px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--glow);border-color:#2f8b75;color:var(--glow-ink)}
+.btn.primary:hover:not(:disabled){background:#7fe3c8}
+.btn.danger{background:#5b2320;border-color:#a33c2b}
+.btn.small{min-height:36px;padding:5px 12px;font-size:calc(15px*var(--ts))}
+@media(pointer:coarse){.btn.small{min-height:44px}}
+.btn.ghost{background:none;border-color:transparent;border-bottom-width:1px;color:var(--dim)}
+.btn.ghost:hover:not(:disabled){color:var(--bone);background:var(--raised)}
+li.good{color:var(--glow)} li.bad{color:#ef8168}
+
+#tip{position:fixed;z-index:90;max-width:min(calc(320px*var(--ts)),calc(100vw - 24px));padding:10px 13px;background:#120b0e;border:1px solid var(--line);box-shadow:0 6px 0 rgba(0,0,0,.35);font-size:calc(15px*var(--ts));line-height:1.35;pointer-events:none}
+#tip h3{font-size:calc(20px*var(--ts));margin-bottom:4px} #tip ul{margin:4px 0;padding:0;list-style:none} #tip p{margin:0 0 4px;color:var(--dim)} #tip p:last-child{margin:0}
+
+/* over the lower left of the dungeon view, clear of the life bar and abilities under it and the map and purse above it */
+#toasts{position:fixed;z-index:60;left:12px;bottom:124px;width:min(calc(290px*var(--ts)),calc(100vw - 24px));display:flex;flex-direction:column;justify-content:flex-end;gap:6px;pointer-events:none}
+@media(max-width:999px){#toasts{bottom:calc(var(--under) + 100px);left:8px;width:min(calc(250px*var(--ts)),calc(100vw - 110px));gap:4px} .toast{padding:5px 9px;gap:0 8px} .toast strong{font-size:calc(15px*var(--ts))} .toast span{text-wrap:pretty}}
+@media(max-width:999px) and (max-height:560px){#toasts{bottom:calc(var(--under) + 74px)} .toast{padding:3px 8px} .toast img{width:20px;height:20px;grid-row:auto} .toast span{display:none}}
+body.paused #toasts,body.asked #toasts{visibility:hidden}
+@media(max-width:999px){body:has(.h-sum:not([hidden])):not(.tree-full) #toasts{bottom:auto;top:8px}}   /* off the buttons at the end of a run */
+@media(max-width:999px) and (min-height:561px){body.resting.side-open:not(.tree-full) #toasts{top:auto;bottom:12px} body.risen.side-open:not(.tree-full) #toasts{bottom:var(--again,92px)}}
+body.tree-full #toasts{bottom:76px;left:12px}
+.toast{display:grid;grid-template-columns:28px 1fr;gap:0 10px;align-items:center;padding:8px 12px;background:#120b0eee;border-left:3px solid var(--c,var(--glow));animation:toast .25s ease-out}
+.toast img{width:26px;height:26px;grid-row:span 2} .toast strong{font-size:calc(16px*var(--ts));line-height:1.2} .toast span{font-size:calc(14px*var(--ts));color:var(--dim);line-height:1.25}
+.toast.full span{display:block;white-space:normal;overflow:visible}
+.toast.out{opacity:0;transition:opacity .3s}
+@keyframes toast{from{opacity:0;transform:translateX(-12px)}}
+
+#modal{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px;background:rgba(12,6,9,.74)}
+.sheet{width:min(calc(520px*var(--ts)),100%);font-size:calc(16px*var(--ts));max-height:100%;overflow:auto;background:var(--panel);border:1px solid var(--line);box-shadow:0 0 0 4px #120b0e,0 0 0 5px var(--line);padding:26px 26px 20px}
+.sheet h2{font-size:calc(36px*var(--ts));margin-bottom:12px} .sheet p{max-width:60ch} .sheet ul{padding-left:1.1em;margin:0 0 .8em}
+.sheet .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.sheet .haul{display:flex;flex-wrap:wrap;gap:8px 26px;margin:14px 0;font-size:calc(18px*var(--ts));font-weight:700} .sheet .haul span{display:inline-flex;gap:8px;align-items:center} .sheet .haul img{width:26px;height:26px}
+
+#boot{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;background:#0e080b;z-index:5;transition:opacity .6s}
+#boot h1{font-size:clamp(46px,9vw,92px);color:var(--bone)} #boot p{color:var(--dim);margin:0}
+.bootbar{width:220px;height:6px;background:var(--raised)} .bootbar i{display:block;height:100%;width:0;background:var(--glow)}
+#boot.gone{opacity:0;pointer-events:none}
+body:has(.hud.calm) .toast{animation:none}
+@media(prefers-reduced-motion:reduce){.toast{animation:none}#boot{transition:none}}

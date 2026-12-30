@@ -1,0 +1,9 @@
+/* Marrowdeep, the way down so far in the Chronicle (js/ui/road.js): the painted road on the left, a line or three beside each board */
+.road>p:first-child{color:var(--dim);font-size:calc(15px*var(--ts));line-height:1.3;margin:0 0 8px}
+.road-w{position:relative;margin:8px 0 0;overflow:hidden} .road-w canvas{position:absolute;left:0;top:0;image-rendering:pixelated}
+.road ol{list-style:none;margin:0;padding:calc(var(--u)*6) 0 calc(var(--u)*8) calc(var(--u)*42 + 14px)}
+.road li{display:flex;flex-wrap:wrap;align-content:center;align-items:baseline;gap:1px 14px;min-height:calc(var(--u)*39);padding:calc(8px*var(--ts)) 0;line-height:1.25}
+.road li h4{margin:0;flex:1 1 auto;font-size:var(--t1);color:var(--bone)} .road .road-t{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;color:var(--marrow)} .road li small{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:0 14px;font-variant-numeric:tabular-nums;font-size:calc(15px*var(--ts));color:var(--dim)}
+.road .road-c{margin-left:auto} .road li.old h4{color:var(--dim)} .road li.old .road-t{margin-left:0;font-weight:400;font-size:calc(15px*var(--ts));color:var(--dim)} .road li.here h4{color:var(--glow)} .road li.next p{margin:0;color:var(--dim);font-style:italic}
+.road .tools{margin:10px 0 0} .road .say{margin:6px 0 0}
+.road textarea{width:100%;margin:6px 0 0;padding:6px 8px;border:calc(var(--u)*2) solid transparent;border-image:var(--px-well) 24 fill/calc(var(--u)*6) repeat;image-rendering:pixelated;background:none;color:var(--bone);font:calc(15px*var(--ts))/1.4 var(--text);resize:none}

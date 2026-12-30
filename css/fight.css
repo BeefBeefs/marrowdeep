@@ -1,0 +1,112 @@
+/* Marrowdeep, in a fight and around it: the pause board, the candle that burns while a fight drags on, the hand in the line at the bottom (js/ui/hud.js, js/ui/draft.js). Loads last. */
+
+/* "Leave with this?" is longer than the board it stands on: it covers its neighbours for as long as it is asked */
+.h-climb.sure{z-index:4}
+.d-foot [data-h=pause],.m-card footer .hold{position:relative;flex:none;width:44px;height:44px;padding:0;border:0;background:none}
+/* over a card there is no place for the sign: the board among the cards says that everything has stopped */
+body.paused :is(#view:has(.d-board:not([hidden])),#view:has(.meet:not([hidden]))) #paused{display:none}
+
+/* the candle stands at the end of the bar, which makes room for it, or over the name of the foremost of them */
+.h-wick{display:flex;align-items:flex-end;justify-content:center;gap:calc(var(--u)*2);pointer-events:auto}
+.h-wick canvas{display:block;flex:none;image-rendering:pixelated}
+.h-wick b{font:400 max(13px,var(--s1))/1 var(--pix);color:#ffb9a4;text-shadow:0 var(--u) 0 #0e080b;white-space:nowrap}
+.h-boss-b .h-wick{position:absolute;inset:auto auto -3px calc(100% + 6px);line-height:1}
+.h-boss-b .h-wick b{position:static;inset:auto;line-height:1.4}
+.h-boss.wick .h-boss-b{margin-right:26px} .h-boss.wick.out .h-boss-b{margin-right:calc(28px + var(--u)*27)}
+.hud .h-plate .h-wick{display:flex;margin-bottom:2px}
+
+/* one of them can be pressed */
+.h-say canvas{display:inline-block;vertical-align:middle;margin:-4px 8px -2px 0;image-rendering:pixelated}
+
+/* on a phone held upright three boards stand beside the sign in the corner: the name of the place goes under the number and the bar, else it would reach under them */
+@container hud (max-width:429px){
+  .h-top{gap:5px}.h-ctl{gap:4px}
+  .h-play:not(.has-boss) .h-depth{display:grid;grid-template-columns:auto minmax(56px,1fr);align-items:center;gap:3px 5px}
+  .h-play:not(.has-boss) .h-depth-t{display:contents} .h-play:not(.has-boss) .h-prog{margin:0}
+  .h-biome,.h-rule,.h-err{grid-column:1/-1;order:1;max-width:96px;white-space:normal}
+}
+
+/* the list of what can be pressed: 'An enemy' is longer than the name of a key */
+.keys div{grid-template-columns:calc(var(--lu)*45) minmax(0,1fr)} .keys dt{white-space:nowrap}
+/* a small window with a page beside it leaves a very low view: the hung sign of a boss gives up air and size, not its last line */
+@container hud (max-height:319px) or ((max-height:399px) and (max-width:479px)){.h-banner.hung.boss .h-sign{padding-block:calc(var(--u)*4) calc(var(--u)*5);gap:0}.h-banner.hung.boss .h-sign b,.h-banner.hung.boss .h-sign.long b{font-size:calc(var(--u)*13)}}
+@container hud (max-height:289px){.h-banner.hung.boss .h-sign{padding-block:calc(var(--u)*2)!important}}
+
+/* the bar of a boss: his name and his life on one line, so that he has the view to himself. What he is besides is said by the sign that hangs down when he is met.
+   js/gfx/renderer.js (underBar) and js/ui/hud.js (stepPlates) know how far down it reaches */
+@container hud (min-width:480px){
+  .h-boss{--h:calc(var(--u)*11);--wk:0px;--no:calc(var(--u)*33);top:74px;left:calc(var(--u)*3);width:calc(100% - 160px)}
+  .h-boss::before{content:none} .h-boss-t{display:none}
+  .h-boss-b{height:var(--h)} .h-boss-b span{line-height:var(--h);text-align:right;padding-right:calc(var(--u)*4)}
+  .h-boss-n,.h-boss-n.long{position:absolute;z-index:3;left:calc(var(--u)*4);top:0;max-width:min(100% - var(--wk) - var(--no),max(280px,(100% - var(--wk))*.66));margin:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 var(--s1)/var(--h) var(--pix)}
+  .h-boss-n,.h-boss-b span{text-shadow:0 var(--u) 0 #2a0c0a,var(--u) 0 0 #2a0c0a}
+}
+/* wk: what the candle takes of the bar, no: what the number needs */
+@container hud (min-width:480px){.h-boss.wick{--wk:26px} .h-boss.wick.out{--wk:calc(28px + var(--u)*27)}}
+.h-boss-b span :is(b,u){font-weight:400;text-decoration:none}
+/* a short bar has no room for both numbers beside a long name */
+@container hud (min-width:480px){.h-boss-b{container:bossbar/inline-size}}
+@container bossbar (max-width:419px){.h-boss-b .of{display:none}}
+/* below the boards, beside the number of the floor */
+@container hud (min-width:660px) and (max-width:899px) and (min-height:400px){.h-boss{top:64px;left:124px;width:calc(100% - 284px)}}
+/* in the row itself, between the sign and the boards */
+@container hud (min-width:900px) or ((min-width:840px) and (max-height:399px)){
+  .has-boss .h-top{grid-template-columns:minmax(0,max-content) minmax(170px,1fr) max-content auto}
+  .h-boss{position:relative;top:auto;left:auto;width:auto;justify-self:end;width:calc(100% - var(--u)*6);max-width:520px;margin:var(--u) calc(var(--u)*3) 0}
+}
+@container hud (min-width:900px) and (min-height:400px){.h-boss-l{width:max-content;max-width:640px;text-wrap:balance}}
+/* a phone on its side: lower still, and what he says stays left of him */
+@container hud (min-width:480px) and (max-height:399px){
+  .h-boss{--h:calc(var(--u)*9);--no:calc(var(--u)*27)} .h-boss-n,.h-boss-n.long,.h-boss-b span,.h-boss-l,.h-move span{font-size:calc(var(--u)*7.5)} .h-boss .of{display:none}
+}
+@container hud (min-width:480px) and (max-width:839px) and (max-height:399px){.h-boss{width:calc(50% - 76px)} .h-move{right:auto;min-width:100%} .h-move span{position:relative;height:100%;padding:0 8px;white-space:nowrap}}
+/* a name that needs the whole bar gets it: the number makes way (js/ui/hud.js, stepBoss) */
+@container hud (min-width:480px){.h-boss.tight .h-boss-b span{visibility:hidden} .h-boss.tight :is(.h-boss-n,.h-boss-n.long){max-width:calc(100% - var(--wk) - var(--u)*6)}}
+@container hud (max-width:479px){.h-boss.tight .h-boss-n{font:400 var(--s1)/1 var(--pix);white-space:normal;text-wrap:balance;max-width:100%}}
+/* ---------- the interface looked at piece by piece ---------- */
+.hud{--edge:var(--u) 0 #0e080b,calc(var(--u)*-1) 0 #0e080b,0 var(--u) #0e080b,0 calc(var(--u)*-1) #0e080b,var(--u) var(--u) #0e080b,calc(var(--u)*-1) var(--u) #0e080b,var(--u) calc(var(--u)*-1) #0e080b,calc(var(--u)*-1) calc(var(--u)*-1) #0e080b;--n:calc(var(--u)*10)} @container hud (max-height:399px){.h-play,.h-world{--n:calc(var(--u)*7.5)}}
+/* the corner: the number stands level with the name, and whatever hangs below follows the board as it grows (--corner, hud.js, edges) */
+.h-depth{will-change:transform} .h-floor{padding-top:calc(var(--u)*2)} #paused{will-change:transform}
+#guest-chip,#exh-chip{top:var(--corner,104px)}
+@container hud (min-width:660px) and (max-height:399px){.h-biome{max-width:150px}}
+/* the purse: pictures under each other, numbers under each other, and nothing of the dungeon behind them */
+.h-purse{align-items:stretch;background:#150c10} .h-coin{justify-content:space-between;gap:7px} .h-coin b,.h-finds>b{position:relative;top:calc(var(--u)*2)} .h-finds{justify-content:flex-end;gap:calc(var(--u)*3)}
+.h-finds img{box-sizing:content-box;width:32px;height:32px;padding:0;box-shadow:0 0 0 var(--u) var(--c);image-rendering:pixelated} .h-finds{padding:calc(var(--u)*2) var(--u) var(--u)}
+/* what counts down or adds up is written in the letters of the boards */
+.h-fx{gap:7px 3px} .h-fxi{width:31px;height:auto;gap:var(--u)} .h-fxi b{font:400 var(--n)/.8 var(--pix);height:calc(var(--n)*.8);text-shadow:var(--edge)}
+.h-fxi em,.h-bn b{right:-4px;top:-5px;padding:0 0 0 var(--u);background:#0e080b;font:400 var(--n)/.8 var(--pix);text-shadow:none;color:#fff3dc} .h-fxi em{right:0} .h-fxi em:empty{display:none}
+.h-pips b{font:400 var(--n)/1 var(--pix);text-shadow:var(--edge)} .h-pips{gap:3px}
+@container hud (max-width:479px) or (max-height:399px){.h-fxi{width:27px}}
+/* an ability that is not ready is dark as a whole, and the number on it has an edge of its own */
+.h-ab.cool .h-ab-i{opacity:.5} .h-ab b{text-shadow:var(--edge)}
+/* names over the crowd */
+.hud .h-plate-n{font:400 var(--n)/1.05 var(--pix);max-width:calc(var(--u)*95);text-shadow:var(--edge)} .h-plate.under{opacity:0}
+.hud .h-plate .h-tale{box-sizing:border-box;padding:0 4px 1px;background:none;border:calc(var(--u)*3) solid transparent;border-image:var(--px-tip) 24 fill/calc(var(--u)*6) repeat;box-shadow:0 var(--u) 0 var(--c)}
+/* a boss: what he says has a board of its own, and while he winds up for a blow what ails him stands below the bar of it */
+.h-boss-l{box-sizing:border-box;width:fit-content;max-width:100%;min-height:0;margin:5px auto 0;padding:0 3px 1px;border:calc(var(--u)*3) solid transparent;border-image:var(--px-tip) 24 fill/calc(var(--u)*6) repeat;text-wrap:balance} .h-boss-l:empty{visibility:hidden}
+.h-move{box-shadow:0 0 0 var(--u) #0e080b,0 0 0 calc(var(--u)*2) var(--c)} .h-boss.heavy .h-pips:has(>span:not([hidden])){margin-top:26px}
+@container hud (min-width:900px) and (min-height:400px){.h-boss-l{max-width:100%}}
+/* on a phone held upright the bar has a board round it, and the candle stands beside his name and not on it */
+@container hud (max-width:479px){
+  .h-boss{box-sizing:border-box;top:63px;left:-4px;width:calc(100% - 96px);padding:0 4px 2px;border:calc(var(--u)*3) solid transparent;border-image:var(--px-tip) 24 fill/calc(var(--u)*6) repeat} .h-boss-l{position:absolute;top:100%;left:0;right:0}
+  .h-boss.wick .h-boss-n{margin-right:26px} .h-boss.wick.out .h-boss-n{margin-right:calc(28px + var(--u)*27)} .has-boss .h-finds :is(.h-got+.h-got,.h-got~b){display:none}
+}
+/* a find that is only told of, and a new level: on boards like everything else */
+.h-banner.loot .h-sign{padding:calc(var(--u)*6) calc(var(--u)*12);gap:calc(var(--u)*3);border:calc(var(--u)*7) solid transparent;border-image:var(--px-sheet) 28 fill/calc(var(--u)*7) repeat;image-rendering:pixelated} .h-banner.loot b{font-size:var(--t15)} .h-banner.loot span{font:400 var(--s1)/1.15 var(--pix);color:#e0c9a8;text-shadow:0 var(--u) 0 #0e080b;text-wrap:balance}
+.h-banner.level .h-sign{padding-block:calc(var(--u)*6)} .h-banner.sign.level b{color:var(--glow)}
+@container hud (max-height:399px){.h-banner.level b,.h-banner.sign.level b{font-size:var(--t15)} .h-banner.level .h-sign{padding-block:calc(var(--u)*4)} .h-play:has(.h-bot.many) .h-banner.level{top:35%} .h-banner.sign.hung .h-sign{padding-inline:calc(var(--u)*19)}}
+/* stopped while a sign hangs: where there is no room for both the sign waits out of sight, elsewhere they keep apart */
+@container hud (max-height:479px){body.paused .h-banner.sign{visibility:hidden}} body.paused #view:has(.h-banner.hung:not([hidden])) #paused{margin-top:84px} @media(max-height:545px){body.paused #view:has(.h-banner.hung:not([hidden])) #paused{margin-top:0}}
+/* the list of boons lies over the boards at the top */
+.h-list{top:4px;bottom:auto;max-height:calc(100% - 116px)} .h-list header{border-bottom:var(--u) solid #553a3f} .h-list>div{box-sizing:border-box;padding-block:0;scrollbar-width:none;scroll-snap-type:y proximity} .h-li{scroll-snap-align:start} .h-li+.h-li{border-top:var(--u) solid #1a0f13} .h-li b,.h-li b span{font:400 var(--s1)/1.1 var(--pix)}
+.h-list.more::after{content:"";position:absolute;left:50%;bottom:calc(var(--u)*-9);width:calc(var(--u)*17);height:calc(var(--u)*12);margin-left:calc(var(--u)*-8.5);background:var(--px-down) 50%/calc(var(--u)*7) no-repeat,#0e080b;box-shadow:0 0 0 var(--u) #cdb8a4;image-rendering:pixelated;pointer-events:none}
+@container hud (max-width:479px){.h-list{left:8px;right:8px;width:auto;max-height:calc(100% - 92px)}}
+/* a message stands on top of the abilities (--feet, hud.js, edges) */
+@media(max-width:999px){#toasts{bottom:var(--feet,calc(var(--under) + 100px))}} @media(max-width:999px) and (max-height:560px){#toasts{bottom:var(--feet,calc(var(--under) + 74px))}}
+/* on a low view a remark lies over the room and takes none of it, or it would push the bars out of the view */
+@container hud (max-height:399px){.h-bot>.h-say{margin-top:-90px}}
+@container hud (max-width:479px){.h-floor{min-width:max-content} .hud .h-plate-n{max-width:calc(var(--u)*118)} .h-move{left:4px;right:4px}}
+@container meet (max-width:479px){.m-card.done footer{gap:6px}} @container meet (min-width:480px) and (max-height:399px){.m-card .h-ring{grid-row:1/3} .m-card.done{grid-template-rows:auto minmax(0,1fr) auto auto}}
+@container hud (max-width:389px){.h-play:not(.has-boss) .h-depth{grid-template-columns:auto minmax(40px,1fr)}}
+/* where a sign hangs on a low view (hud.js, seatSign), unless the bar of a boss is up: that has its own rule */
+@container hud (max-height:399px){.h-play:not(.has-boss) .h-banner.hung{--top:var(--seat,30cqh)}}

@@ -1,0 +1,7 @@
+/* The two typefaces for reading text and headings, inside the game: nothing is fetched from anywhere else. Both are under the SIL Open Font License, css/fonts/OFL.txt */
+@font-face{font-family:"Alegreya Sans";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/alegreya-sans-400.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-style:italic;font-weight:400;font-display:swap;src:url(fonts/alegreya-sans-400i.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/alegreya-sans-500.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/alegreya-sans-700.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/alegreya-sans-800.woff2) format("woff2")}
+@font-face{font-family:"Grenze Gotisch";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/grenze-gotisch.woff2) format("woff2")}

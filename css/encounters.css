@@ -1,0 +1,69 @@
+/* Marrowdeep encounters (js/ui/encounterview.js). Lies over the dungeon view, borrows .px, .btn, .h-ring and .h-tog from ui.css.
+   Like the HUD, the layout follows the size of the view, never the window. */
+.meet{container:meet/size;position:absolute;inset:0;z-index:3;background:#0e080ba8;display:grid;place-content:safe center;grid-template-columns:100%;justify-items:center;overflow:auto;overscroll-behavior:contain;color:var(--bone);font-size:calc(16px*var(--ts));line-height:1.3}
+.meet[hidden]{display:none}
+.hud.met .h-play>*{opacity:.25} .hud.met .h-banner{visibility:hidden}
+.m-card{position:relative;box-sizing:border-box;width:min(820px,calc(100% - 28px));margin:14px 0;padding:24px;display:grid;grid-template-columns:264px minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:12px 18px;animation:m-in .22s both}
+.m-pic{grid-row:1/-1;align-self:start;box-shadow:0 0 0 2px #0e080b,0 0 0 4px var(--line)} .m-pic img{display:block;width:264px;height:280px;image-rendering:pixelated}
+.m-card header{display:flex;gap:12px;align-items:flex-start} .m-card header>div:last-child{min-width:0;flex:1}
+.m-card h3{margin:0;color:#fff3dc} .m-card p{margin:4px 0 0;color:#dccbb9} .m-card .h-ring{order:2}
+.m-picks{display:grid;gap:9px;align-content:start}
+.m-pick{font:inherit;color:inherit;text-align:left;border:0;margin:0;min-height:44px;padding:11px 16px 10px;background:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 12px;align-items:center;cursor:pointer;animation:m-in .22s both;animation-delay:calc(var(--i)*45ms)}
+.m-pick:disabled{cursor:default}
+.m-pick kbd{color:#c3ab9a}
+.m-what{display:flex;flex-wrap:wrap;gap:2px 14px;min-width:0} .m-what b{flex:1 1 100%;min-width:0;color:#fff3dc} .m-pick:disabled .m-what b{color:var(--dim)} .m-what em{color:var(--gold)} .m-what u{text-decoration:none;color:#c3ab9a}
+.m-disc{flex:0 1 auto;display:flex;gap:6px;align-items:center;min-width:0;color:#9fc4e8} .m-disc img{width:16px;height:16px;flex:none} .m-disc i{flex:0 1 auto;min-width:0;font-style:normal} .m-both{color:#c3ab9a}
+.m-does{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:2px 14px;min-width:0;color:#cdb8a4}
+.m-odds{grid-row:1;grid-column:3;display:flex;flex-direction:column;align-items:flex-end;gap:2px;width:max-content;min-width:48px;max-width:150px} .m-odds b{color:#fff3dc} .m-odds small{color:#c3ab9a}
+.m-good{color:var(--glow)} .m-bad{color:#ef8168} .m-lock{color:var(--dim);font-style:italic}
+.m-card .m-said{color:#c3ab9a} .m-card .m-out{margin-top:3px} .m-card .m-out.m-good{color:var(--glow)} .m-card .m-out.m-bad{color:#ef8168} .m-end{align-self:center} .m-end p{color:var(--bone)}
+.m-end ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:3px} .m-end li{animation:m-in .25s both;animation-delay:calc(var(--i)*70ms + 80ms)}
+.m-card footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center} .m-card footer .auto{margin-left:auto}
+.m-card.tight .m-picks{gap:5px} .m-card.tight .m-pick{padding-block:7px 6px;gap:1px 12px}
+.meet.fast *{animation:none}
+@keyframes m-in{from{opacity:0;transform:translateY(5px)}}
+@media(pointer:coarse){.m-pick kbd{display:none} .m-pick{grid-template-columns:minmax(0,1fr) auto} .m-does{grid-column:1/-1} .m-odds{grid-column:2}}
+@container meet (max-width:719px){
+  .m-card{grid-template-columns:132px minmax(0,1fr);gap:10px 12px;padding:20px;grid-template-rows:auto} .m-pic{grid-row:1;grid-column:1} .m-pic img{width:132px;height:140px} .m-card header{grid-column:2} .m-picks,.m-end,.m-card footer{grid-column:1/-1}
+}
+@container meet (max-width:479px) or (max-height:399px){
+  .m-card{grid-template-columns:66px minmax(0,1fr);gap:8px 10px;padding:21px 19px;width:calc(100% - 8px);margin:4px 0} .m-pic img{width:66px;height:70px} .m-card header{gap:8px} .m-card header p{margin-top:2px}
+  .m-picks{gap:5px} .m-pick{padding:9px 13px 8px} .m-end ul{margin-top:6px}
+}
+@container meet (min-width:480px) and (max-height:399px){.m-card{grid-template-columns:132px minmax(0,1fr)} .m-pic{grid-row:1/-1} .m-pic img{width:132px;height:140px} .m-picks,.m-end,.m-card footer{grid-column:2}}
+/* a phone held sideways: who it is and what he says on the left, everything one can answer on the right, in full height. The header and the box in it dissolve, so that the name stands beside the
+   picture and the text runs under both. If there are more answers than fit, that side alone is pushed, and says so (.m-more) */
+.m-more{display:none}
+@container meet (min-width:600px) and (max-height:399px){
+  .m-card,.m-card.tight{width:min(1000px,calc(100% - 8px));padding:15px 20px;gap:6px 14px;grid-template-columns:84px minmax(134px,calc(36cqw - 118px)) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
+  .m-card header,.m-card header>div:last-child{display:contents} .m-pic{grid-area:1/1/3/2} .m-pic img{width:84px;height:89px}
+  .m-card h3{grid-area:1/2;align-self:start;margin-right:44px} .m-card .h-ring{grid-area:1/2;align-self:start;justify-self:end} .m-card header p{grid-area:3/1/4/3;margin:2px 0 0} .m-card .m-told{grid-area:2/2;align-self:start}
+  .m-card footer{grid-area:4/1/5/3;align-self:end;gap:6px 10px} .m-card.ask footer{flex-wrap:nowrap} .m-card footer .hold{flex:none} .m-card footer .auto{margin-left:0;min-width:0}
+  .m-picks{grid-area:1/3/5/4;align-content:safe center;grid-auto-rows:max-content;max-height:calc(100cqh - 38px);overflow:auto;padding-bottom:6px;overscroll-behavior:contain;scrollbar-width:none} .m-picks::-webkit-scrollbar{display:none}
+  .m-pick,.m-card.tight .m-pick{padding:6px 12px 5px;gap:1px 12px} .m-card.tight .m-picks{gap:3px} .m-card.tight .m-pick{padding:3px 12px 2px} .m-what b{flex:0 1 auto} .m-odds{flex-flow:row-reverse;align-items:baseline;gap:8px;max-width:190px}
+  .m-end{grid-area:1/3/4/4} .m-card.done footer{grid-area:4/3/5/4;justify-content:flex-end} .m-card.done footer .hold{margin-right:auto}
+  .m-card.more .m-more{display:grid;place-items:end center;position:relative;grid-area:4/3/5/4;align-self:end;height:46px;margin:0 2px;pointer-events:none}
+}
+/* a low window on a PC: the same two sides with room to spare, name and words under the picture */
+@container meet (min-width:720px) and (min-height:400px) and (max-height:619px){
+  .m-card{grid-template-columns:264px minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:8px 18px;margin:8px 0}
+  .m-card header,.m-card header>div:last-child{display:contents} .m-pic{grid-area:1/1} .m-pic img{width:200px;height:212px} .m-card .h-ring{grid-area:1/1;justify-self:end;align-self:start}
+  .m-pic{justify-self:start} .m-card h3{grid-area:2/1} .m-card header p,.m-card .m-told{grid-area:3/1;margin:0} .m-card footer{grid-area:5/1;gap:6px 10px} .m-card footer .auto{margin-left:0} .m-picks,.m-end{grid-area:1/2/6/3}
+  .m-card.done{grid-template-rows:auto auto minmax(0,1fr) auto} .m-card.done .m-end{grid-area:1/2/4/3} .m-card.done footer{grid-area:4/2;justify-content:flex-end} .m-card.done footer .hold{margin-right:auto}
+}
+/* more than there is room for, whatever the size (full() in encounterview.js, which also says how high): the answers are pushed and say so, everything else stays where it is */
+.m-card.full .m-picks{grid-area:2/2/3/3;overflow:auto;grid-auto-rows:max-content;overscroll-behavior:contain;scrollbar-width:none} .m-card.full .m-picks::-webkit-scrollbar{display:none} .m-picks{scroll-padding-bottom:40px}
+.m-card.full.more .m-more{display:grid;place-items:end center;position:relative;grid-area:2/2/3/3;align-self:end;height:46px;margin:0 2px;pointer-events:none}
+/* the same small board as under the boon cards */
+.m-more .ico{display:none} .m-more::after{content:"";width:calc(var(--u)*17);height:calc(var(--u)*12);margin-bottom:var(--u);background:var(--px-down) 50%/calc(var(--u)*7) no-repeat,#0e080b;box-shadow:0 0 0 var(--u) #cdb8a4;image-rendering:pixelated}
+@container meet (max-width:719px){.m-card.full .m-picks,.m-card.full.more .m-more{grid-area:2/1/3/-1}}
+@container meet (min-width:480px) and (max-width:599px) and (max-height:399px){.m-card.full .m-picks,.m-card.full.more .m-more{grid-area:2/2/3/3}}
+@container meet (min-width:600px) and (max-height:399px){
+  .m-card.full{grid-template-columns:66px minmax(152px,calc(36cqw - 100px)) minmax(0,1fr)} .m-card.full,.m-card.tight.full{padding-block:12px;row-gap:4px} .m-card.full .m-pic img{width:66px;height:70px} .m-card.full .h-ring{grid-area:1/1/3/2;margin:0 -12px -6px 0} .m-card.full .m-picks{grid-area:1/3/5/4} .m-card.full.more .m-more{grid-area:4/3/5/4}
+}
+@container meet (min-width:720px) and (min-height:400px) and (max-height:619px){
+  .m-card.full.ask{width:min(1000px,calc(100% - 28px));grid-template-columns:132px 190px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px 14px} .m-card.full.ask .m-pic{grid-area:1/1/3/2} .m-card.full.ask .m-pic img{width:132px;height:140px}
+  .m-card.full.ask h3{grid-area:1/2;align-self:start} .m-card.full.ask .h-ring{grid-area:2/2;align-self:end;justify-self:end} .m-card.full.ask header p{grid-area:3/1/4/3} .m-card.full.ask footer{grid-area:4/1/5/3;align-self:end} .m-card.full .m-picks,.m-card.full.more .m-more{grid-area:1/3/5/4}
+}
+@media(prefers-reduced-motion:reduce){.meet *{animation:none!important}}
+.hud.calm~.meet *{animation:none!important}

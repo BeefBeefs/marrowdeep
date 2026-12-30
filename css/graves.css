@@ -1,0 +1,19 @@
+/* Marrowdeep, the ways he has been buried: the mark on the cards and the fold with the headstones (js/ui/graves.js) */
+.way .way-m{margin-top:3px;color:#d8c3a8} .way .way-1st{color:var(--glow)}
+.stat.graves{margin:22px 0 0;border:0} .stat.graves>.p-group{border:var(--u) solid transparent;border-image:var(--px-head) 24 fill/calc(var(--u)*6) repeat;background:none;gap:12px;width:100%;min-height:44px;margin:0;padding:3px 4px 3px 10px;color:var(--bone);text-align:left;cursor:pointer} .graves .p-group:hover{filter:brightness(1.12)} .graves .p-group b{flex:1;font:400 var(--t1)/1.1 var(--display);text-shadow:0 var(--u) 0 #0e080b} .graves .p-group i{font-style:normal}
+.graves .p-group em{display:flex;align-items:center;gap:calc(var(--u)*4);flex:none;padding:3px 7px;border:calc(var(--u)*3) solid transparent;border-image:var(--px-wood) 24 fill/calc(var(--u)*6) repeat;font:400 var(--s1)/1.1 var(--pix);color:#e6d5c1;text-shadow:0 var(--u) 0 #1c100e}
+.graves .stat-more h5{margin:12px 0 4px} .graves .stat-more h5:first-child{margin-top:4px} .graves h5 span{margin-left:8px;color:var(--dim);font-weight:400;white-space:nowrap}
+/* what a pressed stone says goes under its row: the stones after it close up in front */
+.graves .grave-g{display:grid;grid-template-columns:repeat(auto-fill,max(44px,calc(var(--u)*28)));grid-auto-flow:row dense;justify-content:start;gap:8px 6px;margin:0}
+.graves .grave-g li{display:block;padding:0}
+.grave{display:grid;justify-items:center;width:100%;padding:0;border:0;background:none;cursor:pointer} .grave img{display:block;width:calc(var(--u)*28);height:calc(var(--u)*34);image-rendering:pixelated}
+.grave:hover img{filter:brightness(1.2)} .grave.on{box-shadow:0 calc(var(--u)*2) 0 var(--glow)}
+.graves .grave-g .grave-d{grid-column:1/-1;margin:2px 0 6px;padding:8px 10px 10px;border:calc(var(--u)*3) solid transparent;border-image:var(--px-card) 24 fill/calc(var(--u)*6) repeat;image-rendering:pixelated}
+.graves .grave-d h5{margin:0 0 3px} .grave-d p{line-height:1.3} .grave-d .grave-w{margin-top:3px;color:var(--dim)}
+/* the churchyard in the Chronicle: one row on common ground, pushed sideways. The two arrows are there while it is longer than the page */
+.yard{margin:14px 0 0} .yard-h{display:flex;align-items:center;gap:4px;min-height:44px} .yard-h p{flex:1;color:var(--dim);font-size:calc(15px*var(--ts));line-height:1.25}
+.yard-b{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer} .yard-b[hidden]{display:none} .yard-b .ico{transform:rotate(90deg);image-rendering:pixelated} .yard-b[data-v="-1"] .ico{transform:rotate(-90deg)} .yard-b:hover{filter:brightness(1.3)} .yard-b.off{opacity:.3;filter:none;cursor:default}
+.yard ul{display:flex;align-items:flex-end;margin:0;padding:4px 0 calc(var(--u)*3);list-style:none;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none} .yard ul::-webkit-scrollbar{display:none} .yard li{flex:none;width:max(44px,calc(var(--u)*28));background:linear-gradient(#523829,#523829) 0 100%/100% calc(var(--u)*3) no-repeat}
+.yard .grave{outline-offset:-2px} .yard .grave img{height:calc(var(--u)*var(--h))}
+.yard .chron-s{min-height:0;margin-top:6px}
+.graves .p-group em::after{content:"";width:calc(var(--u)*7);height:calc(var(--u)*4);background:var(--px-down) 0 0/100% 100%;image-rendering:pixelated} .graves.on .p-group em::after{transform:scaleY(-1)}

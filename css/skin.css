@@ -1,0 +1,169 @@
+/* Marrowdeep skin, loaded last: every box, button, bar and heading in pixel art. The pictures and the two fonts are made by js/gfx/skin.js.
+   --u is one art pixel. Letters are sized in tens of it (Marrow) or twelves (Marrow Tall), frames are six wide. Sentences keep the reading face. */
+:root{--pix:"Marrow",var(--text);--display:"Marrow Tall","Marrow",Georgia,serif;--u:2px;--lu:var(--u);--ts:1;--s1:calc(var(--lu)*10);--t1:calc(var(--lu)*12);--t2:calc(var(--u)*24);--t15:calc(var(--u)*18)}
+/* "Text size" in Settings (MD.Skin.text): --ts for the reading face, --lu for pixel letters, which only grow by whole pixels. What stands over the dungeon, the bars of the tree and the numbers in the corner of a picture stay as they are */
+.h-play,.h-world,#exh-chip,.tv>:not(.tv-card){--ts:1;--s1:calc(var(--u)*10);--t1:calc(var(--u)*12)}
+*{font-synthesis:none}
+h1,h2,h3{font-weight:400;line-height:1.05}
+.px-i{display:block;image-rendering:pixelated}
+
+/* ---------- boards to press ---------- */
+.btn,.tv .tv-btn,.chip,.tv .tv-jump button,.tv .tv-tool,.seg button,.exh-jobs button,.pick select,.h-chips button{border:calc(var(--u)*3) solid transparent;border-radius:0;background:none;box-shadow:none;border-image:var(--px-wood) 24 fill/calc(var(--u)*6) repeat;font:400 var(--s1)/1.1 var(--pix)!important;color:#e6d5c1;text-shadow:0 var(--u) 0 #1c100e;image-rendering:pixelated}
+.btn{padding:3px 11px;text-wrap:balance} .btn.small{min-height:40px;padding:1px 8px;font-size:var(--s1)} @media(pointer:coarse){.btn.small{min-height:44px}}
+.btn:hover:not(:disabled),.tv .tv-btn:hover:not(:disabled),.chip:hover,.tv .tv-jump button:hover,.tv .tv-tool:hover:not(:disabled),.seg button:hover,.exh-jobs button:hover{background:none;filter:brightness(1.22)}
+.btn:active:not(:disabled){border-bottom-width:calc(var(--u)*3);margin-bottom:0}
+.btn:active:not(:disabled),.chip:active,.tv .tv-btn:active:not(:disabled),.tv .tv-tool:active,.seg button:active{transform:translateY(2px)}
+.btn em{opacity:1}
+.btn.primary,.tv .tv-btn.primary:not(:disabled){background:none;border-color:transparent;border-image-source:var(--px-glow);color:#0b2a24;text-shadow:0 var(--u) 0 #6cccb0} .btn.primary:hover:not(:disabled),.tv .tv-btn.primary:hover:not(:disabled){background:none}
+.btn.danger,.btn.armed,.tv .tv-btn.danger{background:none;border-color:transparent;border-image-source:var(--px-red);color:#fff0e2;text-shadow:0 var(--u) 0 #4a0f12}
+.btn:disabled,.tv .tv-btn:disabled,.tv .tv-tool:disabled{background:none;border-color:transparent;border-image-source:var(--px-dark);color:#a18d85;text-shadow:0 var(--u) 0 #130b0e;opacity:1}
+.btn.ghost{background:none;border-color:transparent;border-bottom-width:calc(var(--u)*3);border-image-source:var(--px-dark);color:#d9c6b2;text-shadow:0 var(--u) 0 #130b0e} .btn.btn:disabled{border-image-source:var(--px-off);color:#a18d85;text-shadow:0 var(--u) 0 #0e080b}
+.btn[aria-pressed=true],.seg button[aria-pressed=true],.exh-jobs button[aria-pressed=true],.tv .tv-tool[aria-pressed=true],.tv .tv-jump button.tv-here{border-color:transparent;border-image-source:var(--px-lit);background:none;color:#fff3dc;box-shadow:none}
+.tv .tv-tool[aria-pressed=true] img{filter:none}
+.seg{gap:6px;background:none;box-shadow:none} .seg button{padding:0 8px;border-image-source:var(--px-dark);color:#b39d93} .exh-tabs button:last-child[aria-pressed=true]{box-shadow:none}
+.chip{padding:0 8px} .chip b{font-weight:400}
+.linkish{font:400 var(--s1)/1.1 var(--pix);text-decoration-thickness:var(--u)}
+.x,#side-x,#side-q,#coach .shut{font-size:0!important;background:var(--px-x) 50%/calc(var(--u)*9) no-repeat;image-rendering:pixelated} #side-q{background:var(--px-q) 50%/calc(var(--u)*7) no-repeat}
+.x:hover,#side-x:hover,#side-q:hover,#coach .shut:hover{background-color:transparent;filter:brightness(1.5)}
+
+/* ---------- frames ---------- */
+.rite,.deed,.abil,.voc,.disc,.set,.hud .h-hint,.exh-hint,.chron-s,.voc-u,.bury,.stat-more,.disc-more,.beast-d,.item,.doll{border:calc(var(--u)*3) solid transparent;border-image:var(--px-card) 24 fill/calc(var(--u)*6) repeat;background:none;box-shadow:none;image-rendering:pixelated}
+.rite,.deed,.abil,.voc{margin:8px 0;padding:7px 9px} .rite.has,.deed.done,.rite.full,.hud .h-hint.ok{border-image-source:var(--px-has)} .set{padding:8px 10px;margin-top:6px} .voc.on{border-image-source:var(--px-on)}
+.disc{margin:6px 0} .disc>button{padding:4px 7px} .disc>button:hover,.disc.on>button,.hud .h-hint:hover{background:none} .disc:hover,.hud .h-hint:hover,.exh-hint:hover{filter:brightness(1.12)}
+.disc-more,.stat-more,.beast-d,.doll,.voc-u{border-image-source:var(--px-well)} .disc-more{border-width:var(--u);padding:9px 10px 12px 57px} @container panels (max-width:459px){.disc-more{padding-left:12px}} .stat-more{padding:6px 10px 10px}
+.bury,.item,.beast-d{padding:11px 12px 13px} .item{border-image-source:var(--px-tip);position:relative} .item::before,.toast::before,.tv .tv-card::before,#exh-chip::before{content:"";position:absolute;left:calc(var(--u)*2);right:calc(var(--u)*2);top:calc(var(--u)*0);height:var(--u);background:var(--c)} .item.r3,.item.r4{background:var(--c);box-shadow:calc(var(--u)*-1) 0 var(--c),var(--u) 0 var(--c),0 calc(var(--u)*-1) var(--c),0 var(--u) var(--c)} :is(.item.r3,.item.r4)::before{display:none}      /* the colour behind it shows only where the corners of the frame are cut */
+.p-group{margin:22px 0 8px;padding:5px 10px 5px;border:0;box-shadow:none;border:var(--u) solid transparent;border-image:var(--px-head) 24 fill/calc(var(--u)*6) repeat;align-items:center;image-rendering:pixelated} .p-group span{color:#c9b3a2} .p-group h3{position:relative;top:var(--u)}
+.tri{border:var(--u) solid transparent;box-shadow:none;border-image:var(--px-head) 24 fill/calc(var(--u)*6) repeat} .tri div:first-child{padding-left:12px} .tri div+div{border-left:var(--u) solid #1c100e}
+.p-hero-face,.voc-i,.load-s,.abil-i,.cell{background:#1c1216;box-shadow:calc(var(--u)*-1) 0 var(--c,#553a3f),var(--u) 0 var(--c,#553a3f),0 calc(var(--u)*-1) var(--c,#553a3f),0 var(--u) var(--c,#553a3f),inset 0 var(--u) 0 #0a0507,inset var(--u) 0 0 #0a0507} .cell.on,.load-s.on{--gap:var(--panel);background:#54393f;box-shadow:calc(var(--u)*-1) 0 var(--c,#553a3f),var(--u) 0 var(--c,#553a3f),0 calc(var(--u)*-1) var(--c,#553a3f),0 var(--u) var(--c,#553a3f),0 0 0 calc(var(--u)*2) var(--gap),calc(var(--u)*-1) 0 0 calc(var(--u)*2) var(--bone),var(--u) 0 0 calc(var(--u)*2) var(--bone),0 calc(var(--u)*-1) 0 calc(var(--u)*2) var(--bone),0 var(--u) 0 calc(var(--u)*2) var(--bone)} .doll .cell.on{--gap:#150c10}
+.beast{border:calc(var(--u)*2) solid transparent;background:none;border-image:var(--px-card) 24 fill/calc(var(--u)*6) repeat;box-shadow:none;image-rendering:pixelated} .beast:hover{background:none;filter:brightness(1.25)} .beast.on{border-image-source:var(--px-has)} .beast.boss .beast-n{color:#f0b26a} .beast img{image-rendering:pixelated}
+.stat,.ledger div,.aff,.aff li,.marks li,.bury-c li,.h-li+.h-li,.loot-r{border-color:#1a0f13} .stat,.ledger div,.loot-r{border-bottom-width:var(--u)} .aff li,.marks li,.bury-c li{border-top-width:var(--u)}
+.exh-hint{border-image-source:var(--px-has)}
+
+/* ---------- letters ---------- */
+.pnl{will-change:transform} /* its own layer: edges of the letters without colour fringes */
+.pnl h2,.pnl h3,.pnl h4{font-weight:400;text-shadow:0 var(--u) 0 #0e080b} .p-head h2,.p-hero h2{font-size:var(--t2)} .pnl .p-group h3,.voc h3,.item-h h4,.beast-d h4,.chron-s h4{font-size:var(--t1);line-height:1.1}
+.abil h4,.deed h4,.rite h4,.late h4,.sets h4{font:400 var(--s1)/1.15 var(--pix)} .rite.has h4,.deed.done h4{color:#fff3dc}
+.loot-t b,.h-find b{font:400 var(--s1)/1.1 var(--pix)!important} .disc-n{font:400 var(--s1)/1.1 var(--pix)} .disc-l,.marks b{font:400 var(--t1)/1 var(--display)} .marks em{font-weight:700}
+.p-sum b,.p-power b{font:400 var(--t2)/1 var(--display)} .bury-g b{font:400 calc(var(--u)*36)/.95 var(--display)} .bury-g span{font:400 var(--s1)/1.15 var(--pix)} .attr b{font:400 var(--t1)/1 var(--display)} .tri dd,.ledger dd,.vs p,.stat b,.stat-more b,.vol b,.cell-e,.new{font-family:var(--pix);font-weight:400} .tri dd,.ledger dd,.stat b,.stat-more b,.vol b{font-size:var(--s1);line-height:1.2} .cell-e{font-size:calc(var(--u)*10);line-height:.9} .new{font-size:var(--s1);line-height:1;padding:calc(var(--u)*2) calc(var(--u)*3);background:#d9c6b2;box-shadow:inset 0 var(--u) 0 #fff3dc,inset 0 calc(var(--u)*-1) 0 #8a7460,0 0 0 var(--u) #0e080b}
+.chart-b b{font:400 calc(var(--u)*10)/1 var(--pix)} .abil-in{font:400 var(--s1)/1.1 var(--pix)}
+
+/* ---------- bars and small controls ---------- */
+.bar,.h-prog-b,.exh-bar,.bootbar{height:calc(var(--u)*5);background:#150c10;box-shadow:0 0 0 0 #0000;border:var(--u) solid #0a0507;border-right-color:#4a3438;border-bottom-color:#4a3438;overflow:hidden} .bar.thin,.exh-bar{height:calc(var(--u)*4)} .bar i,.h-prog-b i,.exh-bar i,.bootbar i{background:linear-gradient(#ffffff59 0 var(--u),#0000 0 calc(100% - var(--u)),#00000059 0),var(--fill,var(--marrow))!important}
+.disc .bar{--fill:#c9a98d} .disc.hot .bar{--fill:var(--glow)} .h-prog-b{--fill:var(--bone)} .exh-bar{--fill:#9db8ff} .low .exh-bar{--fill:#ff9a7a} .bootbar{--fill:var(--glow);width:calc(var(--u)*120);height:calc(var(--u)*6)} .has .bar,.done .bar{--fill:var(--glow)}
+.pick{position:relative} .pick select{appearance:none;-webkit-appearance:none;padding:0 30px 0 6px;border-image-source:var(--px-dark);height:44px} .pick select option{background:#2a1b20;color:var(--bone);font:calc(16px*var(--ts)) var(--text)} .pick::after{content:"";position:absolute;right:15px;bottom:18px;width:calc(var(--u)*7);height:calc(var(--u)*4);background:var(--px-down) 0 0/100% 100%;image-rendering:pixelated;pointer-events:none}
+.tog-box{width:calc(var(--u)*12);height:calc(var(--u)*12);background:var(--px-box) 0 100%/calc(var(--u)*11) no-repeat!important;box-shadow:none;image-rendering:pixelated} .tog-box::after{display:none} .tog input:checked+.tog-box{background:var(--px-tick) 0 100%/calc(var(--u)*12) no-repeat!important}
+.vol input{appearance:none;-webkit-appearance:none;background:none} .vol input::-webkit-slider-runnable-track{height:calc(var(--u)*5);background:#150c10;border:var(--u) solid #0a0507;border-right-color:#4a3438;border-bottom-color:#4a3438} .vol input::-moz-range-track{height:calc(var(--u)*3);background:#150c10;border:var(--u) solid #0a0507}
+.vol input::-webkit-slider-thumb{-webkit-appearance:none;width:calc(var(--u)*7);height:calc(var(--u)*11);margin-top:calc(var(--u)*-4);background:linear-gradient(#fff3dc 0 var(--u),#d8c7a6 0 calc(100% - var(--u)*2),#8a7460 0);border:var(--u) solid #0e080b} .vol input::-moz-range-thumb{width:calc(var(--u)*5);height:calc(var(--u)*9);border-radius:0;background:#d8c7a6;border:var(--u) solid #0e080b}
+.set textarea,.tv .tv-search{border:calc(var(--u)*2) solid transparent;border-radius:0;background:none;border-image:var(--px-well) 24 fill/calc(var(--u)*6) repeat;image-rendering:pixelated}
+.chart-b i{border-radius:0;background:linear-gradient(90deg,#ffffff40 0 var(--u),#0000 0 calc(100% - var(--u)),#00000050 0),#b08d76!important;box-shadow:0 0 0 var(--u) #0e080b} .chart-b button:hover i{background:#d8b596!important} .chart-b .on i{background:linear-gradient(90deg,#fff 0 var(--u),#0000 0 calc(100% - var(--u)),#00000050 0),var(--marrow)!important} .chart-b{border-bottom-width:var(--u)}
+.pips i{width:calc(var(--u)*3);height:calc(var(--u)*3);box-shadow:0 0 0 var(--u) #0a0507}
+#tabs{border-color:#0e080b}
+/* more of a row that way (the menu, the regions of the tree): an arrow on a piece of plank at its end. It takes no room of its own, so the row does not move when it comes or goes */
+#tabs:is(.more-l,.more-r){-webkit-mask-image:none!important;mask-image:none!important} #tabs.more-l::before,#tabs.more-r::after,.tv-jump.more-l::before,.tv-jump.more-r::after{content:"";position:sticky;z-index:2;flex:none;--w:calc(var(--u)*15);width:var(--w);background:var(--px-next) 50%/calc(var(--u)*5) calc(var(--u)*8) no-repeat,#1c1216;box-shadow:inset var(--u) 0 0 #0e080b,inset calc(var(--u)*2) 0 0 #6b4c39,inset calc(var(--u)*3) 0 0 #3b2823;image-rendering:pixelated;cursor:pointer}
+#tabs.more-r::after{right:-4px;margin:-4px 0 -4px calc(var(--w)*-1 - 4px)} .tv-jump.more-r::after{right:-6px;margin:-4px 0 -6px calc(var(--w)*-1 - 4px)} #tabs.more-l::before{left:-4px;margin:-4px calc(var(--w)*-1 - 4px) -4px 0} .tv-jump.more-l::before{left:-6px;margin:-4px calc(var(--w)*-1 - 4px) -6px 0} #tabs.more-l::before,.tv-jump.more-l::before{transform:scaleX(-1)}
+
+/* ---------- boons he asks for, and the switch that has to be learned ---------- */
+.tog.shut{cursor:default;color:var(--dim)} .tog.shut>span:nth-child(2){flex:1} .tog.shut b{color:#c9b3a2} .tog-lock{flex:none;width:calc(var(--u)*12);display:grid;place-items:center} .tog.shut .btn{flex:none}
+.asks ol{list-style:none;margin:2px 0 0;padding:0} .asks li{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:2px 11px;align-items:center;padding:7px 0;border-top:var(--u) solid #1a0f13}
+.ask-n{font:400 var(--t1)/1 var(--display);color:var(--marrow);min-width:calc(var(--lu)*10);text-align:right} .ask-t b{display:block;font:400 var(--s1)/1.15 var(--pix);color:var(--c)} .ask-t small{display:block;font-size:calc(15px*var(--ts));line-height:1.25;color:var(--bone)}
+.ask-b{display:flex;align-items:center;gap:2px} .ask-m{width:44px;height:44px;border:0;padding:0;background:none;display:grid;place-items:center} .ask-m:hover:not([aria-disabled]){filter:brightness(1.4)} .ask-m[aria-disabled]{cursor:default} .ask-m.down .ico{transform:rotate(180deg)} .asks .tools{margin:6px 0 0}
+@container panels (max-width:499px){.asks li{grid-template-columns:auto auto minmax(0,1fr)} .ask-b{grid-column:3;margin-left:-12px}}
+
+/* ---------- a find against what is worn, once it has been to the smith as often ---------- */
+.vs-e{margin:7px 0 8px;padding:6px 9px 8px;border:var(--u) solid transparent;border-image:var(--px-well) 24 fill/calc(var(--u)*6) repeat;image-rendering:pixelated} .vs-e small{display:block;font-size:calc(14px*var(--ts));line-height:1.25;color:var(--dim)} .vs .vs-e p{margin-bottom:2px} .pnl .vs-e.up h5{color:var(--bone)}
+.loot-r .up{position:relative;display:grid} .sorry{display:flex;gap:9px;align-items:center;margin:8px 0 0!important} .sorry .ico{flex:none} .vs .held{margin:0 0 8px!important;font-size:calc(15px*var(--ts));line-height:1.3;color:#e3c27a} .salv .tog{margin:8px 0 0}
+
+/* ---------- things that float ---------- */
+#tip,.toast,#flatnote,.tv .tv-none,.tv .tv-card,#exh-chip{border:calc(var(--u)*3) solid transparent;background:none;box-shadow:none;border-image:var(--px-tip) 24 fill/calc(var(--u)*6) repeat;image-rendering:pixelated}
+#tip{padding:7px 9px} #tip h3{font-size:var(--t1);margin-bottom:5px}
+.toast{position:relative;padding:4px 8px} .toast::before{top:0;bottom:0;right:auto;height:auto;width:var(--u);left:0;background:var(--c,var(--glow))} .toast strong{font:400 var(--s1)/1.1 var(--pix)!important}
+#exh-chip::before{top:0;bottom:0;right:auto;height:auto;width:var(--u);left:0;background:#9db8ff} #exh-chip.museum::before{background:#e6c06a} #exh-chip.day::before{background:#ffb45a} #exh-chip b{font:400 var(--t1)/1 var(--display)} #exh-chip.day{background:none;filter:brightness(1.3)}
+.exh-pips i{box-shadow:inset 0 0 0 var(--u) #6a5458}
+.sheet,#paused,#unlit,.h-list{border:calc(var(--u)*6) solid transparent;background:none;box-shadow:none;border-image:var(--px-sheet) 28 fill/calc(var(--u)*7) repeat;image-rendering:pixelated}
+.sheet{padding:18px 20px 16px} .sheet h2{font-size:var(--t2);text-shadow:0 var(--u) 0 #0e080b} .sheet h3{font-size:var(--t1)} .sheet .haul{font:400 var(--s1)/1.2 var(--pix)}
+:is(#paused,#unlit){font:400 var(--t2)/1 var(--display);padding:10px 22px 8px;color:var(--bone)} .h-list h3{font-size:var(--t1)}
+#coach{background:none;border:0;border-bottom:var(--u) solid #0e080b;background:#2f1f22} .side-top,#again{border-color:#0e080b;border-width:var(--u)}
+#purse span{font:400 var(--s1)/1 var(--pix)} #purse .m{font:400 var(--t1)/1 var(--display)} #purse small{font:400 calc(14px*var(--ts))/1 var(--text)}
+#boot h1{font-size:clamp(calc(var(--u)*24),9vw,calc(var(--u)*48))}
+
+/* ---------- over the dungeon ---------- */
+.h-floor{font:400 calc(var(--u)*24)/.9 var(--display);padding-top:0} .h-biome{font:400 var(--t1)/1.05 var(--display)} .h-coin,.h-coin.m,.h-finds,.h-flask b,.h-ab b,.h-more{font:400 var(--s1)/1 var(--pix)} .h-boss-n{font:400 var(--t1)/1.1 var(--display)}
+.h-map{box-sizing:content-box;width:calc(var(--u)*60);height:calc(var(--u)*60);background:#150c10;border:calc(var(--u)*7) solid transparent;border-image:var(--px-sheet) 28/calc(var(--u)*7) repeat;background-clip:padding-box;box-shadow:none;margin:0 0 6px;object-fit:fill} @container hud (max-width:479px) or (max-height:399px){.h-map{width:calc(var(--u)*40);height:calc(var(--u)*40);border-width:calc(var(--u)*5);border-image-width:calc(var(--u)*5)}}
+.h-purse{background:#150c10d0;box-shadow:0 0 0 var(--u) #0e080b,0 0 0 calc(var(--u)*2) #5d4033,0 0 0 calc(var(--u)*3) #0e080b} .h-purse{margin-right:4px;padding:5px 7px 6px;gap:5px}
+.h-prog-b{box-shadow:none}
+.h-lvl{width:calc(var(--u)*27);height:calc(var(--u)*27);margin:calc(var(--u)*-3) 0;background:var(--px-lvl) 50%/100% 100% no-repeat;transform:none;font:400 var(--t1)/1 var(--display);image-rendering:pixelated} .h-lvl b{transform:none;font-weight:400}
+.h-life span,.h-mana span{font:400 var(--s1)/20px var(--pix)} .h-life .fill{background:linear-gradient(#ff9a7c 0 2px,#e4573f 0 7px,#c93c28 0 14px,#8e2419 0)} .h-mana .fill{background:linear-gradient(#a5bcff 0 2px,#5f7fdc 0 7px,#3d58b0 0 14px,#26377a 0)} .h-life .ward{background:linear-gradient(#e2f6ffdd 0 2px,#86bcd6cc 0)}
+.h-boss .fill,.h-plate .fill{background:linear-gradient(#ff9a7c 0 2px,#e4573f 0 55%,#a52f20 0)} .h-boss-b{box-shadow:0 0 0 var(--u) #0e080b,0 0 0 calc(var(--u)*2) #a33c2b,0 0 0 calc(var(--u)*3) #0e080b} .h-boss-b span{font:400 var(--s1)/18px var(--pix)}
+.h-plate-b{box-shadow:0 0 0 var(--u) #0e080b} .h-plate.elite .h-plate-b{box-shadow:0 0 0 var(--u) #0e080b,0 0 0 calc(var(--u)*2) #d9822f} .h-plate.on .h-plate-b{box-shadow:0 0 0 var(--u) #0e080b,0 0 0 calc(var(--u)*2) var(--bone)} .h-wind i.hot{box-shadow:none}
+.h-ab{box-shadow:calc(var(--u)*-1) 0 var(--c),var(--u) 0 var(--c),0 calc(var(--u)*-1) var(--c),0 var(--u) var(--c),inset 0 var(--u) 0 #0a0507,inset var(--u) 0 0 #0a0507} .h-ab-c{background:linear-gradient(#0e080bc4,#0e080bc4) 0 0/100% var(--q,0) no-repeat}
+.h-fxi>span{background:linear-gradient(#63d3b466,#63d3b466) 0 100%/100% var(--q,100%) no-repeat,#1c1216d0} .h-fxi.ill>span{background:linear-gradient(#e2533a88,#e2533a88) 0 100%/100% var(--q,100%) no-repeat,#1c1216d0}
+.h-xp{height:calc(var(--u)*3);border:0;box-shadow:0 0 0 var(--u) #0e080b;margin-top:4px}
+.h-banner b{font:400 calc(var(--u)*24)/1 var(--display)} .h-banner.level b,.h-banner.small b{font-size:var(--t15)} .h-banner.dead b{font-size:calc(var(--u)*36)} .h-banner.loot b{font-size:calc(var(--u)*24);text-shadow:0 var(--u) 0 #0e080b} @media(min-width:640px){.h-banner.level b,.h-banner.small b{font-size:var(--t2)}}
+.h-sum h4{font:400 var(--t1)/1.1 var(--display)} .haul dt{font:400 var(--s1)/1.1 var(--pix);opacity:.9} .haul dd{font:400 var(--s1)/1.25 var(--pix)} .haul .m dd{font:400 calc(var(--u)*24)/1 var(--display)} .h-rec{font:400 var(--s1)/1.1 var(--pix)} .h-hint b{font:400 var(--s1)/1.1 var(--pix)} .h-chips em,.h-chips b{font:400 var(--s1)/1 var(--pix)}
+.hud .h-hint{padding:5px 9px} .h-chips button{border-image-source:var(--px-dark);text-decoration:none;margin:0;padding:3px 6px}
+
+/* ---------- how rare, without the colour: notches in the frame, one for Fine to four for Mythic (MD.UI.pips) ---------- */
+.rar{--n:1;position:absolute;z-index:1;left:calc(var(--u)*-1);bottom:0;width:calc(var(--u)*4);height:calc(var(--u)*(3*var(--n) + 1));background:var(--px-rar1) 0 0/100% 100% no-repeat;image-rendering:pixelated;pointer-events:none} .rar.n2{--n:2;background-image:var(--px-rar2)} .rar.n3{--n:3;background-image:var(--px-rar3)} .rar.n4{--n:4;background-image:var(--px-rar4)}
+@media(max-height:480px){[data-text="2"] #purse{--s1:calc(var(--u)*10);--t1:calc(var(--u)*12)} #purse small{display:none} #purse{column-gap:8px;padding-inline:12px 4px} #purse span{gap:4px} :is([data-text="1"],[data-text="2"]) .p-head:has(.p-btns){flex-wrap:wrap}}      /* larger text on a phone held sideways */
+.rar.in{position:relative;left:0;display:inline-block;vertical-align:middle;margin-left:8px}
+
+/* ---------- the tree ---------- */
+.tv canvas{image-rendering:pixelated}
+.tv .tv-count{font-size:calc(15px*var(--ts))} .tv .tv-hint{border-left-width:var(--u)}
+.tv .tv-btn{padding:3px 8px} .tv .tv-jump button{padding:0 8px;height:44px} @container (min-width:1000px){.tv .tv-jump button{padding:0 4px;gap:5px}} .tv .tv-jump small{font:400 var(--s1)/1 var(--pix)} .tv-afford b{font-weight:400}
+.tv .tv-card{padding:7px 9px 9px;font-size:calc(16px*var(--ts))} .tv .tv-card:not(.tv-dock){width:calc(300px*var(--ts))} .tv .tv-card.tv-dock{max-width:calc(420px*var(--ts))} .tv .tv-card :is(header p,li u,li small,.tv-per,.tv-abil small,.tv-rest small){font-size:calc(14px*var(--ts))} .tv .tv-card :is(li i,.tv-abil p,.tv-flavour,.tv-cost span,.tv-plan){font-size:calc(15px*var(--ts))} .tv .tv-card::before{top:calc(var(--u)*-1);background:var(--reg)} .tv .tv-card h3{font:400 var(--t1)/1.05 var(--display)} .tv .tv-rank{font:400 var(--t1)/1 var(--display)} .tv .tv-rank i{font-size:inherit} .tv .tv-cost b{font:400 var(--s1)/1 var(--pix)} .tv .tv-card li::before{transform:none;width:calc(var(--u)*2);height:calc(var(--u)*2)} .tv .tv-foot{border-top:var(--u) solid #3a2822} .tv .tv-abil{background:#2a1b20;box-shadow:inset 0 var(--u) 0 #0a0507}
+.tv .tv-card .tv-done{font:400 var(--s1)/1.1 var(--pix)} .tv .tv-confirm{border-top:var(--u) solid #a33c2b}
+.tv-key{list-style:none;margin:4px 0 2px;padding:0 0 0 2px;display:grid;gap:3px;font-size:calc(14px*var(--ts));line-height:1.15;color:#cdb8a4} .tv-key li,.sw{display:flex;align-items:center;gap:7px} .tv-key i,.sw i{flex:none;width:calc(var(--u)*5);height:calc(var(--u)*5);background:var(--k);box-shadow:inset 0 0 0 var(--u) var(--f),0 0 0 var(--u) #0e080b} .guide .ring::before{display:none} :is(.tv-key,.guide) .ring{padding-left:0;display:flex;align-items:center;gap:7px} :is(.tv-key,.guide) .ring i{flex:none;background:none;height:calc(var(--u)*3);margin:var(--u) 0;border:var(--u) solid var(--f);border-bottom-color:transparent;box-shadow:none;box-sizing:content-box;width:calc(var(--u)*3)}
+@container (max-width:639px){.tv-key{display:none}} @container (max-height:420px){.tv-key{display:none}}
+
+/* ---------- errands follow the text size too ---------- */
+.hud .err-s,.pnl .err-b,.pnl .err-b h4 span{font-size:calc(15px*var(--ts))}
+
+/* ---------- a tab explained ---------- */
+.guide{position:relative;width:min(calc(560px*var(--ts)),100%)} .g-pic{float:right;margin:0 0 8px 16px;padding:calc(var(--u)*4);border:var(--u) solid transparent;border-image:var(--px-slot) 24 fill/calc(var(--u)*6) repeat} .g-pic img{width:60px;height:60px;display:block}
+.sheet .g-new{margin:-4px 0 10px;font:400 var(--s1)/1.1 var(--pix);color:var(--glow)} .guide h3{margin:16px 0 8px;color:#e8cfa8} .guide ul{list-style:none;padding:0;margin:0;display:grid;gap:6px} .guide li{position:relative;padding-left:16px;line-height:1.3} .guide li::before{content:"";position:absolute;left:0;top:.45em;width:calc(var(--u)*3);height:calc(var(--u)*3);background:var(--gold);box-shadow:var(--u) var(--u) 0 #0e080b} .guide .sw{padding-left:0} .guide .sw::before{display:none}
+.g-dial{position:absolute;right:16px;bottom:16px} .g-dial canvas{display:block;image-rendering:pixelated}
+@media(max-height:520px){.sheet{padding:10px 14px 8px} .sheet h2{font-size:var(--t1);margin-bottom:6px} .sheet .acts{margin-top:10px} .guide{width:min(calc(680px*var(--ts)),100%)} .guide ul{grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:4px 14px} .guide h3{margin:8px 0 5px} .g-pic{padding:2px;margin-bottom:0} .g-pic img{width:40px;height:40px}}
+/* a narrow page: the name and the number side by side, one size down */
+@container panels (max-width:459px){.p-hero h2,.p-power b{font-size:var(--t1)} .p-hero>div:nth-child(2){min-width:0}}
+/* the card of a node on a phone on its side: what it does comes first */
+@container (max-height:320px){.tv .tv-dock .tv-foot{margin-top:4px;padding-top:5px;flex-wrap:nowrap} .tv-dock .tv-cost span{display:none} .tv .tv-dock .tv-buy .tv-btn{flex:1 1 0;padding:1px 4px;min-height:40px} .tv-dock .tv-buy{flex-wrap:nowrap} .tv-dock header{margin-bottom:3px}}
+
+/* ---------- cutscenes ---------- */
+#scene{outline:0;position:fixed;inset:0;z-index:80;display:grid;grid-template-rows:minmax(0,1fr) auto;background:#0a0609;cursor:pointer;animation:sc-in .3s} @keyframes sc-in{from{opacity:0}}
+.sc-box{position:relative;overflow:hidden;min-height:0} .sc-box canvas{position:absolute;left:0;top:0;image-rendering:pixelated;display:block}
+.sc-say{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;min-height:calc(var(--u)*42);padding:10px max(16px,calc(50% - 460px));border-top:var(--u) solid #3a2822;background:#0e080b} .sc-say p{margin:0;font:400 calc(var(--u)*10)/1.35 var(--pix);color:#f3e6cf;text-wrap:balance;min-height:2.7em;display:grid;align-content:center} .sc-say p.in{animation:sc-in .4s} .sc-say .btn{grid-column:2;justify-self:end} .sc-say{will-change:transform}
+@media(min-width:900px) and (min-height:600px){.sc-say{min-height:calc(var(--u)*56)} .sc-say p{font:400 calc(var(--u)*12)/1.35 var(--display)}}
+.sc-again{display:flex;flex-wrap:wrap;gap:8px} .sc-again:empty{display:none}
+
+/* ---------- between descents ---------- */
+/* boxes that ask: the frame round a button is made of art pixels and only there for somebody at a keyboard (js/ui/app.js, keyed) */
+.sheet :focus-visible,#again :focus-visible,.h-sum :focus-visible{outline:var(--u) solid var(--glow);outline-offset:var(--u)} body:not(.keyed) :is(.sheet,#again,.h-sum) button:focus-visible{outline:none}
+.sheet .btn.primary,.tv .tv-btn.primary:not(:disabled){text-shadow:none} .sheet :is(p,li),.tv-card :is(p,small){text-wrap:pretty} .side-top{will-change:transform}
+/* what does not fit beside the rest of the purse: the words go before the row would break (js/ui/app.js) */
+#purse.slim small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} #purse.slim{column-gap:9px;padding-inline:10px 0} #purse.slim span{gap:4px}
+/* where to dig: both lines as one block in the middle of the board, and one size of name in a row */
+#again{align-items:center} #again .exh-go button{padding-inline:8px;column-gap:6px} .exh-go button small{margin-bottom:calc(var(--u)*-2)} @media(min-width:480px){.exh-go button b{margin-bottom:calc(var(--u)*-2)}} @media(max-width:479px){[data-text="2"] .exh-go button{grid-template-columns:minmax(0,1fr)} [data-text="2"] .exh-go button .ico{display:none}} @media(max-height:479px){.hud .exh-go button,#again .exh-go button{min-height:calc(50px + (var(--ts) - 1)*12px);padding-block:0} .hud .h-ask .pxbtn{height:52px} .h-sum footer{padding-block:4px 6px} .exh-go button b{margin-bottom:calc(var(--u)*-3)!important} [data-text="2"] #again .exh-go button{grid-template-columns:minmax(0,1fr)} [data-text="2"] #again .exh-go button .ico{display:none}}
+
+/* ---------- signs: where you are, how far you got ---------- */
+.h-sign{display:grid;justify-items:center;gap:2px;position:relative;isolation:isolate;max-width:100%} .h-sign>.pxb{z-index:-1} .h-banner:not(.sign) .h-sign>.pxb{display:none}
+.h-banner.sign{letter-spacing:0;pointer-events:none} .h-banner.sign .h-sign{padding:calc(var(--u)*9) calc(var(--u)*24) calc(var(--u)*9);gap:calc(var(--u)*4)} .h-banner.sign b{color:#fff3dc;text-shadow:0 var(--u) 0 #140b0e} .h-banner.sign span{font:400 var(--s1)/1.15 var(--pix);color:#e0c9a8;text-shadow:0 var(--u) 0 #140b0e} .h-banner.boss b{color:#ff9d84}
+.h-banner.hung{--top:30cqh;top:var(--top);animation-name:hung;animation-timing-function:ease-out} .h-banner.hung.off{animation:hoist .3s ease-in both} .h-banner.floor b{font-size:calc(var(--u)*24)} .h-banner.small .h-sign{padding-block:calc(var(--u)*6)}
+@keyframes hung{0%{transform:translateY(calc(-100% - var(--top) - 4px))}13%{transform:none}17%{transform:translateY(calc(var(--u)*-3))}21%{transform:none}84%{transform:none;animation-timing-function:ease-in}100%{transform:translateY(calc(-100% - var(--top) - 4px))}} @keyframes hoist{to{transform:translateY(calc(-100% - var(--top) - 4px))}}
+body.frozen .h-banner{animation-play-state:paused}
+.h-depth{justify-self:start;border:calc(var(--u)*7) solid transparent;border-image:var(--px-sheet) 28 fill/calc(var(--u)*7) repeat;image-rendering:pixelated;padding:3px 7px 2px 3px} .h-prog{max-width:none} .h-floor{flex:none}
+.h-sum-b{border:calc(var(--u)*7) solid transparent;border-image:var(--px-sheet) 28 fill/calc(var(--u)*7) repeat;image-rendering:pixelated;padding:9px 12px 4px}
+@container hud (max-width:659px) or (max-height:399px){.h-left{display:none} .h-depth{border-width:calc(var(--u)*5);border-image-width:calc(var(--u)*5);padding:2px 5px 1px 2px;gap:6px} .h-biome{font:400 var(--s1)/1.1 var(--pix);max-width:100px} .h-floor.long{font-size:calc(var(--u)*18)}}
+@container hud (max-width:719px){.h-sum .haul,.h-sum .haul.four{display:flex;flex-wrap:wrap;gap:4px 14px} .h-sum .haul .m{flex:0 0 100%} .h-sum .haul .m dd{font-size:var(--t15)} .h-sum-b{padding-inline:7px}}
+@container hud (max-width:1199px){.has-boss .h-depth-t{display:none}}
+@container hud (max-width:479px){.h-boss{top:77px}}
+@container hud (min-width:480px) and (max-width:539px){.h-map{width:calc(var(--u)*42);height:calc(var(--u)*42)} .h-floor.long{font-size:calc(var(--u)*12)}}
+@container hud (max-width:379px){.h-depth{gap:3px;padding:2px 0 1px} .h-biome{max-width:80px} .h-floor{font-size:calc(var(--u)*18)} .h-floor.long{font-size:calc(var(--u)*12)} .h-sum .haul .m dd{font-size:var(--t1)}}
+@container hud (max-height:479px){.has-boss .h-banner.hung{--top:148px}} @container hud (min-width:660px) and (min-height:400px) and (max-height:479px){.h-play:not(.has-boss):has(.h-rule:not([hidden])) .h-banner.hung{--top:166px}} @container hud (max-height:399px){.h-play:has(.h-rule:not([hidden])) .h-banner.hung b{font-size:var(--t15)}}
+
+/* ---------- the purse, the ring of the keyboard, links in a sentence, what can be unfolded ---------- */
+.side-top{will-change:transform} #purse .m img{width:20px;height:20px} @media(min-width:1000px){#purse{column-gap:8px;padding-right:4px} #purse span{gap:4px}} @media(pointer:coarse){#side-q,#side-x{min-height:44px}} @media(max-width:480px){[data-text="2"] #purse{column-gap:6px;padding-inline:10px 0} [data-text="2"] #purse span{gap:4px}}
+:focus-visible{outline:var(--u) solid var(--glow);outline-offset:var(--u)} .pxbtn:focus-visible,button.pxf:focus-visible{outline-width:var(--u);outline-offset:var(--u)} :is(.stat>button,.loot-r,.disc>button,.attr,.f-way):focus-visible{outline-offset:calc(var(--u)*-1)}
+:is(.odds,.note) .linkish{font:700 1em/1.2 var(--text);text-decoration-thickness:var(--u)} .note .linkish{margin-left:4px}
+.from>button b{display:flex;align-items:center;gap:calc(var(--u)*4)} .from>button b::after{content:"";width:calc(var(--u)*7);height:calc(var(--u)*4);background:var(--px-down) 0 0/100% 100%;image-rendering:pixelated} .from.on>button b::after{transform:scaleY(-1)}
+@container panels (max-width:459px){.tri div,.tri div:first-child{padding-left:8px} .tri{grid-template-columns:1.2fr 1fr 1fr}} @container panels (min-width:460px){.abil>.abil-in{max-width:calc(var(--lu)*46);text-align:right;text-wrap:balance}}

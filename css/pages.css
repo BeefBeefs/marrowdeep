@@ -1,0 +1,41 @@
+/* Marrowdeep, the pages Bestiary, Deeds, Burial with Exhumation, The door, Chronicle and Settings (js/ui/panels.js and the files it asks). Loaded after skin.css, whose frames it uses. */
+
+/* ---------- what has the keyboard: bone round the board, corners left out. Teal says chosen ---------- */
+.pnl :focus-visible:not(.cell,.load-s,.loot-r),.pnl .tog input:focus-visible+.tog-box{outline:var(--u) solid transparent;outline-offset:0;box-shadow:calc(var(--u)*-1) 0 var(--bone),var(--u) 0 var(--bone),0 calc(var(--u)*-1) var(--bone),0 var(--u) var(--bone)!important}
+.pnl :is(.cell,.load-s):focus-visible{outline:var(--u) solid var(--bone);outline-offset:calc(var(--u)*2)} .pnl .loot-r:focus-visible{outline:var(--u) solid var(--bone);outline-offset:calc(var(--u)*-1)}
+.p-group{column-gap:16px} .p-group h3{flex:none;max-width:100%} .p-group span{text-align:right}
+
+/* ---------- bestiary ---------- */
+.beast-g{padding-top:0} .beast{padding:4px 2px 5px;gap:5px} .beast img{width:80px;height:80px;object-fit:none}
+.beast-l{display:flex;align-items:center;justify-content:space-between;width:80px;min-height:18px;padding-left:var(--u)} .beast-k{position:static;font-size:calc(14px*var(--ts));line-height:1} .beast .pips{gap:calc(var(--u)*2)}
+.beast.boss{border-image-source:var(--px-has)} .beast.on{border-image-source:var(--px-on)} .beast.boss.unmet .beast-n{color:#a8928a}
+.beast-r{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px} .beast-r .bar{grid-area:2/1/auto/-1}
+
+/* ---------- deeds: every bar as long as the next ---------- */
+.deed-p{grid-template-columns:minmax(0,1fr) calc(112px*var(--ts))} .deed-p span:last-child{text-align:right;white-space:nowrap}
+
+/* ---------- burial ---------- */
+.bury:not(.exh){--pink:var(--glow)}
+.rite>div:nth-child(2){align-self:start} .rite-b{min-width:104px} .rite-b i{position:relative;top:var(--u);font-style:normal}
+.exh-hint{border-image-source:var(--px-lav);padding:7px 10px 8px}
+.exh-place.next{border-image-source:var(--px-on)}
+.exh-tabs i{min-width:calc(var(--u)*7);height:calc(var(--u)*11);margin-left:10px;padding:var(--u) calc(var(--u)*2) 0;font:400 calc(var(--u)*10)/.9 var(--pix);text-shadow:none;box-shadow:calc(var(--u)*-1) 0 #0e080b,var(--u) 0 #0e080b,0 calc(var(--u)*-1) #0e080b,0 var(--u) #0e080b;vertical-align:middle}
+@container panels (max-width:459px){.rite-b{min-width:90px}}
+
+/* ---------- chronicle ---------- */
+.chart,.ledger,.road{border:calc(var(--u)*3) solid transparent;border-image:var(--px-card) 24 fill/calc(var(--u)*6) repeat;image-rendering:pixelated;padding:8px 11px 9px} .ledger{padding-block:2px} .ledger div{align-items:baseline} .ledger div:last-child{border-bottom:0}
+.chart-b{touch-action:pan-y;background:linear-gradient(#3f2c33,#3f2c33) 0 0/100% var(--u) no-repeat,linear-gradient(#3f2c33,#3f2c33) 0 50%/100% var(--u) no-repeat} .chart-y{font:400 calc(var(--u)*10)/0 var(--pix)}
+.chron-h{display:flex;align-items:center;margin:-6px -6px 0 0} .chron-h h4{flex:1} .chron-h .yard-b[data-d="-1"] .ico{transform:rotate(-90deg)} .chron-m{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:4px} .chron-m span{display:inline-flex;align-items:center;gap:6px}
+
+/* ---------- settings ---------- */
+:is(.pnl-settings,.pnl-door,.pnl-gear) .tog{align-items:flex-start;padding:6px 0} :is(.pnl-settings,.pnl-door,.pnl-gear) .tog-box,.pnl-settings .tog-lock{margin-top:-2px} .tog-lock .ico{width:20px;height:20px;max-width:none} .pnl-settings .tog.shut .btn{align-self:center}
+.pnl-settings .sc-again{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(var(--lu)*98)),1fr));gap:8px;margin:2px 0 4px} .pnl-settings .sc-again .btn{justify-self:stretch} .pnl-settings .sc-h{margin:8px 0 0}
+.vol input{height:44px} .vol input::-webkit-slider-runnable-track{background:linear-gradient(90deg,#c9a98d calc(var(--v)*(100% - var(--u)*10) + var(--u)*5),#150c10 0)} .vol input::-webkit-slider-thumb{width:calc(var(--u)*8);height:calc(var(--u)*13);margin-top:calc(var(--u)*-5)} .vol input::-moz-range-progress{height:calc(var(--u)*3);background:#c9a98d}
+.set textarea{padding:6px 8px;font:calc(15px*var(--ts))/1.4 var(--text);resize:none} .set textarea::placeholder{color:var(--dim);opacity:1}
+.say:empty{min-height:0;margin:0!important} .set .say:empty{margin-top:-8px!important}
+/* where three stand in a row the last one, who is the boss, stands in the middle */
+@container panels (max-width:459px){.beast-g:not(:has(.beast-d))>.beast:last-child:nth-child(3n+1),.beast-g:has(.beast-d)>.beast:last-child:nth-child(3n+2){grid-column:2}}
+@container panels (max-width:459px){.abil .bar,.voc-h .bar{max-width:none}}
+.rite h4 span{margin-left:0}
+.p-hero-n{margin-top:7px}
+.p-hero>div:nth-child(2){min-width:0} .p-hero h2{overflow-wrap:anywhere}

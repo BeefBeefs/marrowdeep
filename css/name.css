@@ -1,0 +1,41 @@
+/* Marrowdeep, the screen that asks what he is called (js/ui/name.js): a stone at night, a line to write on, and keys of bone */
+#modal:has(>.naming){padding:0;display:block;background:#0e080b}
+.sheet.naming{--pad:calc(var(--u)*7);--k:46px;container:naming/size;position:relative;width:100%;height:100%;max-height:none;padding:0;border:0;border-image:none;background:#0e080b;overflow:hidden auto;outline:0;font-size:calc(16px*var(--ts))}
+.nm-sky{position:absolute;left:0;top:0;image-rendering:pixelated}
+.nm-in{position:relative;display:flex;flex-direction:column;align-items:center;min-height:100%;height:100%;padding:12px 10px 10px;gap:0}
+.nm-stone{flex:1 1 0;min-height:0;width:100%;display:grid;place-items:end center;overflow:hidden} .nm-stone canvas{display:block;image-rendering:pixelated}
+.nm-side{flex:none;position:relative;width:min(100%,500px);padding:10px 10px 8px;border:calc(var(--u)*6) solid transparent;border-image:var(--px-sheet) 28 fill/calc(var(--u)*7) repeat;image-rendering:pixelated}
+.naming h2{margin:0 0 4px} .naming #nm-p{margin:0 0 10px;max-width:none;color:var(--dim);line-height:1.25;text-wrap:balance}
+.nm-box{position:relative;border:calc(var(--u)*3) solid transparent;border-image:var(--px-well) 12 fill/calc(var(--u)*3) repeat;image-rendering:pixelated}
+#md-name{display:block;width:100%;height:44px;margin:0;padding:0 var(--pad);border:0;outline:0;border-radius:0;background:none;color:#fff3dc;caret-color:var(--glow);font:400 calc(var(--u)*12)/1 var(--display);letter-spacing:0} #md-name::placeholder{color:#a18d85;opacity:1} #md-name::selection{background:#2f8b75;color:#fff3dc}
+.nm-box:focus-within{border-image-source:var(--px-wellon)}
+/* the pen, while no real one is in the line */
+.nm-caret{position:absolute;top:50%;width:var(--u);height:calc(var(--u)*12);margin-top:calc(var(--u)*-6);background:var(--glow);animation:nm-blink 1.1s steps(1) infinite;pointer-events:none} .nm-box:focus-within .nm-caret{display:none} @keyframes nm-blink{50%{opacity:0}}
+.nm-said{margin:3px 0 5px!important;min-height:1.25em;line-height:1.25;color:#f0b49c}
+.nm-keys{width:round(down,100%,10px);margin-inline:auto;display:grid;gap:calc(var(--u)*1.5);touch-action:manipulation;user-select:none;-webkit-user-select:none} .nm-keys>div{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:calc(var(--u)*1.5) 0}
+.nm-k{grid-column:span 2;height:var(--k);margin:0 calc(var(--u)*.5);padding:0 0 calc(var(--u));min-width:0;border:calc(var(--u)*2) solid transparent;border-image:var(--px-bone) 24 fill/calc(var(--u)*6) repeat;background:#d8c7a5 padding-box;color:#2b1a16;font:400 calc(var(--u)*12)/1 var(--display);text-shadow:0 var(--u) 0 #f6ecd4;image-rendering:pixelated;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:grid;place-items:center}
+.nm-keys>div:nth-child(2)>:first-child{grid-column:2/span 2} .k-shift,.k-back,.k-num{grid-column:span 3} .k-space{grid-column:span 11}
+.k-num,.k-space{font:400 calc(var(--u)*10)/1 var(--pix)} .nm-k:focus-visible{position:relative;z-index:1}
+.nm-k:hover{filter:brightness(1.1)} .nm-k:active,.nm-k.down{transform:translateY(var(--u));filter:brightness(.82)} .nm-k[aria-pressed=true]{border-image-source:var(--px-glow);background-color:#51b89f;text-shadow:0 var(--u) 0 #6cccb0}
+.naming .acts{margin-top:9px;gap:8px;flex-wrap:nowrap} .naming .acts .btn{flex:1 1 0;min-width:0;padding-inline:6px} .naming .acts .primary{flex-grow:1.4} .naming .acts .btn:first-child:nth-last-child(2){flex:0 0 round(down,41%,2px)}
+/* a narrow page: the question stays on one line, and the stone gets the room */
+@container naming (max-width:599px){.naming h2{font-size:var(--t15)}}
+@container naming (max-width:599px) and (max-height:699px){.nm-in{padding:4px 6px 6px} .nm-side{padding:4px 8px 4px} .naming h2{font-size:calc(var(--u)*12)} [data-text='2'] .naming #nm-p{display:none} .nm-k{height:44px} .naming #nm-p{margin-bottom:6px} .naming .acts{margin-top:6px}}
+@container naming (max-width:599px) and (max-height:599px){.naming #nm-p{display:none}}
+@container naming (max-width:349px){.nm-k{font:400 calc(var(--u)*10)/1 var(--pix)} .nm-side{padding-inline:2px}}
+/* room beside each other */
+@container naming (min-width:600px){
+  .naming h2{font-size:var(--t15)} .nm-keys{width:round(down,100%,20px)}
+  .nm-in{flex-direction:row;justify-content:center;align-items:center;gap:26px;padding:10px 16px} .nm-stone{flex:0 1 340px;height:100%;place-items:center} .nm-side{flex:0 1 500px;padding:12px 14px 10px}
+}
+@container naming (min-width:1000px) and (min-height:600px){.nm-in{gap:70px} .nm-side{flex-basis:544px;padding:18px 20px 14px} .naming h2{font-size:var(--t2)}}
+/* a phone on its side */
+@container naming (max-height:479px){.nm-in{padding-block:4px;gap:10px} .nm-side{padding:4px 8px 2px} .naming #nm-p{margin-bottom:5px} .nm-keys,.nm-keys>div{row-gap:var(--u)} .naming .acts{margin-top:5px} .nm-said{margin:1px 0 2px!important}}
+@container naming (min-width:600px) and (max-height:479px){.nm-side{flex-basis:560px} .naming h2{font-size:var(--t1)}}
+@container naming (max-height:449px){.nm-k{height:42px} .naming #nm-p{display:none}}
+@container naming (max-height:369px){.nm-k{height:36px}}
+@container naming (max-height:339px){.nm-k{height:30px} .naming:not(.typing) h2{display:none}}
+/* the phone's own keyboard is up */
+.typing .nm-keys{display:none}
+@container naming (max-height:329px){.typing .nm-stone{display:none}} @container naming (max-height:209px){.typing h2,.typing #nm-p{display:none}}
+@media(prefers-reduced-motion:reduce){.nm-caret{animation:none}}

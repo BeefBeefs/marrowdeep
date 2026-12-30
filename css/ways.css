@@ -1,0 +1,21 @@
+/* Marrowdeep, the second way of an ability and the standing orders, both on the page of abilities (js/ui/panels.js) */
+.way-n{font-style:normal;color:var(--glow)}
+.abil .way-b{position:relative;margin-top:8px}
+.way-dot{position:absolute;top:calc(var(--u)*-4);right:calc(var(--u)*-4);width:calc(var(--u)*6);height:calc(var(--u)*6);background:var(--glow);box-shadow:inset 0 var(--u) 0 #a6f0da,inset 0 calc(var(--u)*-1) 0 #2f8b75,0 0 0 var(--u) #0e080b}
+.f-ways{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.f-way{display:flex;flex-direction:column;gap:4px;min-height:44px;padding:8px 10px;text-align:left;color:var(--dim);background:none;border:calc(var(--u)*2) solid transparent;border-image:var(--px-well) 24 fill/calc(var(--u)*6) repeat;image-rendering:pixelated;font:inherit;line-height:1.3;cursor:pointer}
+.f-way>b{font:400 var(--s1,22px)/1.15 var(--pix,inherit);color:var(--bone)}
+.f-way>i{font-style:normal;color:var(--bone)}
+.f-way>em{margin-top:auto;padding-top:4px;font-style:normal;font-size:calc(15px*var(--ts));color:var(--dim)}
+.f-facts{display:grid;gap:2px;font-size:calc(15px*var(--ts))}
+.f-facts .lit{color:#f6e27a;font-weight:700}
+.f-way.on{border-image-source:var(--px-wellon)}.f-way.on>em{color:var(--glow);font-weight:700}
+.f-way:hover:not([aria-disabled=true]):not(.on){filter:brightness(1.3)}
+.f-way[aria-disabled=true]{cursor:default}
+.f-cover{display:block;width:min(9em,80%);height:calc(var(--u)*11);border:calc(var(--u)*3) solid transparent;border-image:var(--px-dark) 24 fill/calc(var(--u)*6) repeat;image-rendering:pixelated}
+.orders{padding:2px 0 4px}.orders p{margin:8px 0 0}.orders .fine{margin-top:2px}
+.order-b{display:flex;flex-wrap:wrap;gap:6px} .order-b .btn:not([aria-pressed=true]){border-image-source:var(--px-dark);color:#b39d93;text-shadow:0 var(--u) 0 #130b0e}
+@media(max-width:560px){.f-ways{grid-template-columns:minmax(0,1fr)}.order-b .btn{flex:1 1 40%}}
+.abil h4 span{white-space:nowrap}
+/* the summary after a descent: an ability that got to level ten (js/ui/hud.js) */
+.h-chips span:has(>.ch-way){flex-wrap:wrap}

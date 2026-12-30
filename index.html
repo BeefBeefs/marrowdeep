@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marrowdeep</title>
+<meta name="claude:search" content="Marrowdeep is a first-person idle dungeon crawler and auto-battler with pixel-art 3D dungeons lit by torches. A gravedigger descends and fights alone, dies, and brings back marrow to spend on a huge skill tree, while dozens of passive disciplines level up with use. Also has gear, abilities, vocations, bosses, a bestiary, deeds and a prestige system. An incremental RPG or roguelite in the vein of old grid dungeon games.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/ui.css">
+<link rel="stylesheet" href="css/encounters.css">
+<link rel="stylesheet" href="css/exhume.css">
+<link rel="stylesheet" href="css/skin.css">
+<link rel="stylesheet" href="css/endgame.css">
+<link rel="stylesheet" href="css/errands.css">
+<link rel="stylesheet" href="css/draft.css">
+<link rel="stylesheet" href="css/finds.css">
+<link rel="stylesheet" href="css/find.css">
+<link rel="stylesheet" href="css/floors.css">
+<link rel="stylesheet" href="css/ways.css">
+<link rel="stylesheet" href="css/smith.css">
+<link rel="stylesheet" href="css/stone.css">
+<link rel="stylesheet" href="css/graves.css">
+<link rel="stylesheet" href="css/note.css">
+<link rel="stylesheet" href="css/guest.css">
+<link rel="stylesheet" href="css/road.css">
+<link rel="stylesheet" href="css/name.css">
+<link rel="stylesheet" href="css/back.css">
+<link rel="stylesheet" href="css/known.css">
+<link rel="stylesheet" href="css/late.css">
+<link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/fight.css">
+</head>
+<body>
+<div id="app">
+  <main id="view" aria-label="Dungeon view">
+    <canvas id="world"></canvas>
+    <div id="hud"></div>
+    <button id="paused" type="button" hidden>Paused<small>Press P or click to carry on</small></button>
+    <button id="unlit" type="button" hidden>The lantern went out.<small>Press to light it again.</small></button>
+    <button id="flatnote" type="button" hidden>This browser has no WebGL2, so the dungeon is drawn the cheap way. Everything still works.</button>
+    <div id="boot"><h1>Marrowdeep</h1><p id="bootmsg">Lighting the lantern</p><div class="bootbar"><i id="bootfill"></i></div></div>
+  </main>
+  <nav id="tabs" role="tablist" aria-label="Panels"></nav>
+  <section id="side">
+    <div class="side-top"><div id="purse" aria-label="Your purse"></div><button type="button" id="side-q" aria-label="What is this for?">?</button><button type="button" id="side-x" aria-label="Close this panel">&times;</button></div>
+    <div id="coach" role="status" hidden></div>
+    <div id="tree" class="pane" hidden></div>
+    <div id="panels" class="pane" hidden></div>
+    <div id="again"><button type="button" class="pxbtn" id="again-back"><span class="vh">Back to the tombstone</span></button><button type="button" class="pxbtn" id="again-go"><span class="vh">Run again</span></button></div>
+  </section>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<div id="tip" role="tooltip" hidden></div>
+<div id="modal" hidden></div>
+
+<script src="js/ui/rescue.js"></script>
+<script src="js/core.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/gfx/spritekit.js"></script>
+<script src="js/gfx/pixelfont.js"></script>
+<script src="js/data/biomes.js"></script>
+<script src="js/data/enemies.js"></script>
+<script src="js/data/enemies-more.js"></script>
+<script src="js/data/abilities.js"></script>
+<script src="js/data/boons.js"></script>
+<script src="js/data/disciplines.js"></script>
+<script src="js/data/deeds.js"></script>
+<script src="js/data/vocations.js"></script>
+<script src="js/data/sigils.js"></script>
+<script src="js/data/tree.js"></script>
+<script src="js/data/encounters.js"></script>
+<script src="js/data/encounters-more.js"></script>
+<script src="js/items.js"></script>
+<script src="js/data/armoury.js"></script>
+<script src="js/boons.js"></script>
+<script src="js/encounters.js"></script>
+<script src="js/data/biomes-more.js"></script>
+<script src="js/data/exhume.js"></script>
+<script src="js/data/areas-a.js"></script>
+<script src="js/data/areas-b.js"></script>
+<script src="js/data/areas-c.js"></script>
+<script src="js/data/areas-d.js"></script>
+<script src="js/data/areas-e.js"></script>
+<script src="js/data/areas-f.js"></script>
+<script src="js/data/areas-g.js"></script>
+<script src="js/data/areas-h.js"></script>
+<script src="js/data/encounters-again.js"></script>
+<script src="js/data/encounters-skill.js"></script>
+<script src="js/data/encounters-again-b.js"></script>
+<script src="js/data/encounters-again-c.js"></script>
+<script src="js/data/endgame.js"></script>
+<script src="js/data/endgame-deeds.js"></script>
+<script src="js/data/funerals.js"></script>
+<script src="js/data/errands.js"></script>
+<script src="js/data/bosses.js"></script>
+<script src="js/data/scenes.js"></script>
+<script src="js/data/strays.js"></script>
+<script src="js/data/things.js"></script>
+<script src="js/data/shrines.js"></script>
+<script src="js/data/floors.js"></script>
+<script src="js/data/passing.js"></script>
+<script src="js/data/wardens.js"></script>
+<script src="js/data/halves.js"></script>
+<script src="js/heard.js"></script>
+<script src="js/data/epitaphs.js"></script>
+<script src="js/data/letters.js"></script>
+<script src="js/cause.js"></script>
+<script src="js/data/forms.js"></script>
+<script src="js/data/abilities-more.js"></script>
+<script src="js/data/vocations-more.js"></script>
+<script src="js/data/tricks.js"></script>
+<script src="js/data/book.js"></script>
+<script src="js/data/late.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/things.js"></script>
+<script src="js/answers.js"></script>
+<script src="js/shrines.js"></script>
+<script src="js/first.js"></script>
+<script src="js/mapgen.js"></script>
+<script src="js/specials.js"></script>
+<script src="js/snail.js"></script>
+<script src="js/bosses.js"></script>
+<script src="js/again.js"></script>
+<script src="js/trades.js"></script>
+<script src="js/callings.js"></script>
+<script src="js/abilities-more.js"></script>
+<script src="js/tricks.js"></script>
+<script src="js/company.js"></script>
+<script src="js/company-a.js"></script>
+<script src="js/company-b.js"></script>
+<script src="js/known.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/meta.js"></script>
+<script src="js/finds.js"></script>
+<script src="js/sums.js"></script>
+<script src="js/exhume.js"></script>
+<script src="js/endgame.js"></script>
+<script src="js/funeral.js"></script>
+<script src="js/note.js"></script>
+<script src="js/name.js"></script>
+<script src="js/errands.js"></script>
+<script src="js/guest.js"></script>
+<script src="js/late.js"></script>
+<script src="js/road.js"></script>
+<script src="js/gfx/icons.js"></script>
+<script src="js/gfx/props.js"></script>
+<script src="js/gfx/armoury-art.js"></script>
+<script src="js/gfx/sprites-a.js"></script>
+<script src="js/gfx/sprites-b.js"></script>
+<script src="js/gfx/sprites-c.js"></script>
+<script src="js/gfx/sprites-d.js"></script>
+<script src="js/gfx/encounter-art.js"></script>
+<script src="js/gfx/encounter-art-more.js"></script>
+<script src="js/gfx/encounter-art-skill.js"></script>
+<script src="js/gfx/textures.js"></script>
+<script src="js/gfx/props-more.js"></script>
+<script src="js/gfx/sprites-e.js"></script>
+<script src="js/gfx/sprites-f.js"></script>
+<script src="js/gfx/mason.js"></script>
+<script src="js/gfx/textures-more.js"></script>
+<script src="js/gfx/exhume-sprites.js"></script>
+<script src="js/gfx/exhume-props.js"></script>
+<script src="js/gfx/exhume-textures.js"></script>
+<script src="js/gfx/areas-a-sprites.js"></script>
+<script src="js/gfx/areas-a.js"></script>
+<script src="js/gfx/areas-b-sprites.js"></script>
+<script src="js/gfx/areas-b.js"></script>
+<script src="js/gfx/areas-c-sprites.js"></script>
+<script src="js/gfx/areas-c.js"></script>
+<script src="js/gfx/areas-d-sprites.js"></script>
+<script src="js/gfx/areas-d.js"></script>
+<script src="js/gfx/areas-e-sprites.js"></script>
+<script src="js/gfx/areas-e.js"></script>
+<script src="js/gfx/areas-f-sprites.js"></script>
+<script src="js/gfx/areas-f.js"></script>
+<script src="js/gfx/areas-g-sprites.js"></script>
+<script src="js/gfx/areas-g.js"></script>
+<script src="js/gfx/areas-h-sprites.js"></script>
+<script src="js/gfx/areas-h.js"></script>
+<script src="js/gfx/areas-i-sprites.js"></script>
+<script src="js/gfx/areas-i.js"></script>
+<script src="js/gfx/named.js"></script>
+<script src="js/gfx/named-arms.js"></script>
+<script src="js/gfx/named-worn.js"></script>
+<script src="js/gfx/named-sets.js"></script>
+<script src="js/gfx/encounter-art-again.js"></script>
+<script src="js/gfx/late-art.js"></script>
+<script src="js/gfx/errand-props.js"></script>
+<script src="js/gfx/scenes-art.js"></script>
+<script src="js/gfx/special-props.js"></script>
+<script src="js/gfx/things-art.js"></script>
+<script src="js/gfx/shrine-art.js"></script>
+<script src="js/gfx/trades-art.js"></script>
+<script src="js/gfx/trades-art-more.js"></script>
+<script src="js/gfx/company-a.js"></script>
+<script src="js/gfx/company-b.js"></script>
+<script src="js/gfx/passing.js"></script>
+<script src="js/gfx/snail-art.js"></script>
+<script src="js/gfx/warden-art.js"></script>
+<script src="js/gfx/pixelui.js"></script>
+<script src="js/gfx/skin.js"></script>
+<script src="js/gfx/minimap.js"></script>
+<script src="js/gfx/wipes.js"></script>
+<script src="js/gfx/attacks.js"></script>
+<script src="js/gfx/endings.js"></script>
+<script src="js/gfx/twins.js"></script>
+<script src="js/gfx/renderer.js"></script>
+<script src="js/gfx/flat.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui/treeview.js"></script>
+<script src="js/ui/exhume.js"></script>
+<script src="js/ui/endgame.js"></script>
+<script src="js/ui/errands.js"></script>
+<script src="js/ui/finds.js"></script>
+<script src="js/ui/find.js"></script>
+<script src="js/ui/graves.js"></script>
+<script src="js/ui/late.js"></script>
+<script src="js/ui/draft.js"></script>
+<script src="js/ui/doll.js"></script>
+<script src="js/ui/smith.js"></script>
+<script src="js/ui/panels.js"></script>
+<script src="js/ui/known.js"></script>
+<script src="js/ui/hud.js"></script>
+<script src="js/ui/encounterview.js"></script>
+<script src="js/ui/guide.js"></script>
+<script src="js/ui/cutscene.js"></script>
+<script src="js/ui/note.js"></script>
+<script src="js/ui/name.js"></script>
+<script src="js/ui/guest.js"></script>
+<script src="js/ui/road.js"></script>
+<script src="js/ui/savefile.js"></script>
+<script src="js/ui/back.js"></script>
+<script src="js/ui/app.js"></script>
+</body>
+</html>

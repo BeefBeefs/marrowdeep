@@ -1,0 +1,16 @@
+/* Marrowdeep, the book of finds: the second page of Gear (js/ui/finds.js). Loaded last. */
+.book-b{margin:0 0 4px}
+.book-t{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:flex-end;margin:10px 0 0} .book-t .seg{flex:3 1 250px;margin:0} .book-t .pick{flex:2 1 150px}
+/* found: a row like the ones in the sack */
+.book-r{align-items:flex-start;padding-block:8px} .book-r .cell{margin-top:4px} .book-r .loot-t small{font-size:calc(15px*var(--ts))} .loot-t .book-f{color:var(--marrow)}
+.book-d{grid-column:1/-1;margin:0 0 8px;padding:9px 12px 11px;border:calc(var(--u)*3) solid transparent;border-image:var(--px-well) 24 fill/calc(var(--u)*6) repeat;image-rendering:pixelated} .pnl .book-d h5{margin-bottom:5px}
+/* missing: a shadow and its place, eight or so to a line */
+.book-g{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(80px*var(--ts)),1fr));gap:12px 4px}
+.book-g li{display:grid;justify-items:center;align-content:start;gap:1px;text-align:center;line-height:1.15} .book-g .cell{margin-bottom:5px}
+.book-g b{font-weight:500;font-size:calc(15px*var(--ts));color:var(--dim);text-wrap:balance} .book-g small{font-size:calc(14px*var(--ts));color:var(--dim)}
+.book-g .got b{color:var(--c);font-weight:700} .book-g .got small{color:var(--marrow)}
+.book-g li:not(.got) .cell{--c:#3d292e;background:#2b1d21} .cell img:not([src]){visibility:hidden}
+/* a set and all that belongs to it */
+.book-s{margin:8px 0;padding:8px 10px 11px;border:calc(var(--u)*3) solid transparent;border-image:var(--px-card) 24 fill/calc(var(--u)*6) repeat;image-rendering:pixelated} .book-s.has{border-image-source:var(--px-has)}
+.pnl .book-s h4{font:400 var(--s1)/1.2 var(--pix);color:var(--dim)} .pnl .book-s.has h4{color:#fff3dc} .book-s h4 span{color:var(--dim);margin-left:8px;white-space:nowrap}
+.book-s .book-g{margin-top:9px} .book-s .set-n{list-style:none;margin:11px 0 0!important;padding:0} .book-s .set-n li{color:#d8c3a8}

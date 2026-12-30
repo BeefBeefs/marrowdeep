@@ -1,0 +1,19 @@
+/* The tombstone page: what killed him (js/cause.js), and in the first life what there is to get to. js/ui/hud.js, whyCard and ahead */
+.hud .h-why{margin:0 0 8px} .hud .h-why .h-hint{gap:12px;margin:0;color:#dcc9b0;min-height:44px} .hud .h-why .h-hint b{color:#ffb09a}
+.h-why .h-hint span{text-wrap:pretty} .h-why .why-f{flex:none;width:52px;height:52px;display:grid;place-items:center;overflow:hidden;background:#150c10;box-shadow:0 0 0 var(--u) #0a0507} .why-f img{width:52px;height:52px;object-fit:contain;image-rendering:pixelated} .h-why .why-f .ico{width:40px;height:40px;transform:none}
+.why-m{border:calc(var(--u)*3) solid transparent;border-image:var(--px-well) 24 fill/calc(var(--u)*6) repeat;padding:6px 10px 8px;margin-top:-2px;image-rendering:pixelated}
+.why-m h5{margin:0 0 5px;font:400 var(--s1)/1.1 var(--pix);color:#e8cfa8} .why-m dl{margin:0;display:grid;gap:3px} .why-m dl div{display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:6px;align-items:center;font-size:calc(15px*var(--ts));line-height:1.2} .hud .why-m :is(dt,dd){margin:0;font:inherit;opacity:1;color:#cdb8a4}
+.hud .why-m dd{display:grid;grid-template-columns:minmax(0,1fr) 2.6em;gap:6px;align-items:center} .why-m dd b{text-align:right;color:var(--bone);font:400 var(--s1)/1 var(--pix)} .hud .why-m .btn{margin-top:8px;min-height:44px}
+.h-next span{text-wrap:pretty} .h-next{display:flex;gap:10px;align-items:center;margin:0 0 8px;font-size:calc(15px*var(--ts));line-height:1.25;color:#cdb8a4} .h-next img{flex:none;width:calc(var(--u)*16);height:calc(var(--u)*22);image-rendering:pixelated} .h-next b{font:400 var(--s1)/1.1 var(--pix);color:#e8b45c}
+.h-next.h-snail img{width:calc(var(--u)*24);height:calc(var(--u)*13)}
+@container hud (max-width:479px) or (max-height:399px){.h-why .why-f,.h-why .why-f img{width:44px;height:44px} .hud .h-why .h-hint{gap:10px;padding:4px 7px}}
+/* a narrow board: name and share on one line, the bar under them */
+@container hud (max-width:479px){.h-chips{display:grid;grid-template-columns:auto minmax(0,1fr) max-content max-content;gap:5px 6px;align-items:baseline} .h-chips span{display:contents} .h-chips .ico{grid-column:1;align-self:center} .h-chips b{grid-column:3;justify-self:end} .h-chips em{grid-column:4;margin:0;justify-self:end} .h-chips em.ch-way{grid-column:2/-1;justify-self:start} .h-chips button{grid-column:1/-1;justify-self:start;margin:0}}
+@container hud (max-width:479px){.why-m dl{gap:6px} .why-m dl div{grid-template-columns:minmax(0,1fr) auto;gap:2px 6px} .hud .why-m dd{display:contents} .why-m dd .bar{grid-area:2/1/3/3}}
+/* a phone on its side: the haul in one row, the finds side by side, so that all of it stands above the buttons */
+@container hud (max-height:399px) and (min-width:640px){
+  .h-sum-b{padding-block:4px 0} .hud .h-why{margin-bottom:5px} .h-sum .haul,.h-sum .haul.four{display:flex;flex-wrap:wrap;align-items:end;gap:4px 16px;margin-bottom:6px} .h-sum .haul .m{flex:0 0 auto} .h-sum .haul .m dd{font-size:var(--t15);line-height:1.1} .haul .m .ico{width:30px;height:30px}
+  .h-sum-b>h4:has(+.h-loot){display:none} .h-loot:has(.h-find){display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:4px 12px} .h-loot .h-find small{display:none} [data-text="2"] .h-loot:has(.h-find){grid-template-columns:repeat(2,auto)} .hud .h-loot .h-find{gap:7px} .hud .h-loot .h-find b{font:400 var(--s1)/1.05 var(--pix)!important;overflow-wrap:anywhere} .h-loot>span:not(:empty){grid-column:1/-1}
+  .h-next{margin-bottom:5px} .h-news{display:flex;flex-wrap:wrap;gap:2px 16px;margin-bottom:6px}
+}
+@container hud (min-width:460px) and (max-width:639px) and (max-height:479px){.h-sum-b>h4:has(+.h-loot){display:none} .h-sum .haul,.h-sum .haul.four{margin-bottom:6px}}

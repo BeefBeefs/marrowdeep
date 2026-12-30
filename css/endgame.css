@@ -1,0 +1,44 @@
+/* Marrowdeep, the last door: its tab, the signs and small lines over a keeper, house rules and the tombstone of somebody who was sent home. Loaded after skin.css; pictures come from js/ui/endgame.js. */
+
+/* ---------- the tab ---------- */
+.end-pic{overflow:hidden;border:calc(var(--u)*7) solid transparent;border-image:var(--px-sheet) 28/calc(var(--u)*7) repeat;background:#0e080b;background-clip:padding-box;display:grid;justify-items:center;margin-bottom:14px}
+.end-pic canvas,.end-r canvas,.h-sign canvas.bolt{display:block;image-rendering:pixelated}
+.end-won{margin:0 0 6px;padding:9px 12px 11px;border:calc(var(--u)*3) solid transparent;border-image:var(--px-has) 24 fill/calc(var(--u)*6) repeat;image-rendering:pixelated} .end-won h4{font:400 var(--t1)/1.1 var(--display);color:var(--glow);margin-bottom:5px}
+.pnl .end-l{position:relative;grid-template-columns:auto minmax(0,1fr) auto;gap:0 14px;padding:9px 11px;margin:0 0 calc(var(--u)*7);align-items:start}
+.pnl .end-l:not(.last)::after{content:"";position:absolute;left:28px;right:28px;top:calc(100% + var(--u)*2);height:calc(var(--u)*10);background:var(--px-chain) 0 0/calc(var(--u)*7) calc(var(--u)*8) no-repeat,var(--px-chain2) 100% 0/calc(var(--u)*7) calc(var(--u)*8) no-repeat;image-rendering:pixelated}
+.end-f{--c:#3d292e;width:80px;height:80px;margin:var(--u);background:#1c1216} .has .end-f{--c:#a07a4c}
+.end-f img{display:block;width:80px;height:80px} .end-f img:not([src]){visibility:hidden}
+.pnl .end-l h4{color:#fff3dc;font:400 var(--t1)/1.1 var(--display)} .pnl .end-l.unmet h4{color:var(--dim)} .pnl .end-l h4 span{white-space:nowrap}
+.pnl .end-l .end-t>p{margin-top:3px;font-size:calc(15px*var(--ts));color:#d8c3a8}
+.end-t ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px;font-size:calc(15px*var(--ts));line-height:1.25;color:var(--dim)}
+.end-t li{position:relative;padding-left:calc(var(--u)*12)} .end-t li::before{content:"";position:absolute;left:calc(var(--u)*1);top:.18em;width:calc(var(--u)*9);height:calc(var(--u)*7);image-rendering:pixelated;background:linear-gradient(#8a7068,#8a7068) 50%/calc(var(--u)*3) calc(var(--u)*3) no-repeat}
+.end-t .ok{color:var(--glow)} .end-t .ok::before{background:var(--px-ok) 0 50%/calc(var(--u)*9) calc(var(--u)*7) no-repeat} .end-t .no{color:#f0a184} .end-t .no::before{background:var(--px-no) 0 50%/calc(var(--u)*7) calc(var(--u)*7) no-repeat} .end-t .gift::before,.cell-tag{background:var(--px-tag) 0 50%/calc(var(--u)*9) calc(var(--u)*6) no-repeat;image-rendering:pixelated} .end-t .gift b{color:#f08a4b;font-weight:700} .end-t .gift.had::before{background:var(--px-ok) 0 50%/calc(var(--u)*9) calc(var(--u)*7) no-repeat} .end-t .gift.had b{color:#d8895a}
+.end-r{display:grid;justify-items:end;gap:6px;text-align:right} .has .end-r .abil-in{color:var(--glow)}
+.end-d{grid-column:1/-1;margin-top:12px;padding:10px 12px 8px;border:calc(var(--u)*2) solid transparent;border-image:var(--px-well) 24 fill/calc(var(--u)*6) repeat;image-rendering:pixelated} .pnl .end-d h5{color:#e8cfa8;font:400 var(--s1)/1.2 var(--pix)} .pnl .end-d>p{color:var(--dim);font-size:calc(15px*var(--ts))}
+.end-cs{display:grid;grid-template-columns:repeat(auto-fill,calc(max(48px,var(--art)) + 4px));gap:8px;margin:10px 0 8px} .end-c.no img{filter:grayscale(.85) brightness(.6)} .end-c.void{opacity:.7} 
+.end-c.ok::after,.end-c.no::after{content:"";position:absolute;right:calc(var(--u)*-1);bottom:calc(var(--u)*-1);width:calc(var(--u)*9);height:calc(var(--u)*7);image-rendering:pixelated;background:var(--px-ok) 0 0/100% 100% no-repeat} .end-c.no::after{width:calc(var(--u)*7);background-image:var(--px-no)}
+@container panels (max-width:639px){.pnl .end-l{grid-template-columns:auto minmax(0,1fr)} .end-r{grid-column:1/-1;display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;margin-top:8px} .end-r>:only-child{margin-right:auto} } @container panels (max-width:519px){.end-cs{grid-template-columns:repeat(auto-fill,calc(max(48px,var(--art)) + 4px));justify-content:space-between;gap:8px 0}}
+
+/* ---------- gear: a label on what a keeper left ---------- */
+.cell-tag{position:absolute;left:calc(var(--u)*-2);top:calc(var(--u)*-1);width:calc(var(--u)*9);height:calc(var(--u)*6)} .item-i{position:relative}
+
+/* ---------- over the dungeon ---------- */
+.h-rule{display:flex;align-items:center;gap:6px;width:fit-content;margin-top:3px;font:400 var(--s1)/1.1 var(--pix);color:#e8b45c;pointer-events:auto;cursor:help} .h-rule .ico{width:20px;height:20px}
+.h-sign em{display:flex;align-items:center;justify-content:center;gap:8px;max-width:calc(var(--u)*230);font:400 var(--s1)/1.2 var(--pix);color:#e8b45c;text-shadow:0 var(--u) 0 #140b0e;text-align:left} .h-sign em .ico{width:20px;height:20px}
+.h-sign canvas.bolt{margin:0 auto calc(var(--u)*2)}
+.h-banner.landing b{color:#ffd9a0} .h-banner.landing .h-sign{max-width:min(100%,calc(var(--u)*300))} .h-banner.sign.landing span{line-height:1.3;text-wrap:balance} .h-banner.bolt b{color:#8ff0d2}
+.h-boss-l{min-height:calc(var(--u)*11);margin-top:4px;font:400 var(--s1)/1.1 var(--pix);color:#ffd9a0} .h-boss-l.hot{color:#ff9d84} .h-boss-l.word{color:color-mix(in srgb,var(--c) 62%,#fff3dc)} .h-move span{font:400 var(--s1)/1 var(--pix)} .h-boss-l.said{animation:end-say .5s steps(3)} @keyframes end-say{from{transform:translateY(calc(var(--u)*3));opacity:0}}
+.h-boss-b .notch{position:absolute;inset:0 auto 0 66%;width:var(--u);background:#0e080b;box-shadow:var(--u) 0 0 #efe3cf90;transform:none;z-index:1} .h-boss-b .notch+.notch{left:33%} .h-boss-b span{z-index:2}
+.h-boss.keep.gone{opacity:1} .h-boss.keep.gone .h-boss-b{filter:grayscale(1) brightness(.55)}
+#exh-chip.luggage::before{background:#d9b25f} #exh-chip.luggage.here::before{background:#ff9a7a} #exh-chip.luggage.here b{color:#ffb09a} .luggage .exh-pips i.on{background:#d9b25f}
+
+/* ---------- where to dig: four boards since the luggage office opened ---------- */
+.exh-go button{position:relative} .exh-go:has(button:nth-child(4))>div{width:min(calc(700px*var(--ts)),100%)} #again .exh-go:has(button:nth-child(4)){flex:0 1 calc(660px*var(--ts))} @media(max-width:1080px){#again:has(.exh-go button:nth-child(4)){flex-wrap:wrap;gap:8px} #again .exh-go:has(button:nth-child(4)){flex:1 1 100%;order:-1}}
+@container hud (max-width:619px){.exh-go:has(button:nth-child(4))>div{flex-wrap:wrap} .exh-go:has(button:nth-child(4)) button{flex:1 1 40%}} @media(max-width:760px){#again .exh-go:has(button:nth-child(4)){flex:1 1 100%} #again .exh-go:has(button:nth-child(4))>div{flex-wrap:wrap} #again .exh-go button:nth-child(n){flex:1 1 40%}}
+
+/* ---------- sent home ---------- */
+.end-s{margin:0 0 12px;padding:7px 10px 9px;border:calc(var(--u)*3) solid transparent;border-image:var(--px-has) 24 fill/calc(var(--u)*6) repeat;image-rendering:pixelated;font-size:calc(15px*var(--ts));line-height:1.3;text-shadow:none} .end-s h4{color:#ffd9a0} .end-s.won h4{color:var(--glow)} .end-s p{margin:0 0 4px} .end-s .end-w{color:#f0a184;margin-bottom:8px} .hud .end-s .btn{font:400 var(--s1)/1.1 var(--pix);color:#e6d5c1}
+@media(prefers-reduced-motion:reduce){.h-boss-l.said{animation:none}}
+@container hud (max-width:479px){.h-banner.bolt b{font-size:var(--t15)}} @container hud (max-width:659px) or (max-height:399px){.h-sign em .ico{display:none} .h-sign em{text-align:center}}
+/* the largest letters beside an open page: four places to dig stand two by two */
+@media(min-height:600px){@container hud (max-width:899px){[data-text="2"] .h-sum .exh-go:has(button:nth-child(4))>div{flex-wrap:wrap} [data-text="2"] .h-sum .exh-go:has(button:nth-child(4)) button{flex:1 1 40%}}}

@@ -1,0 +1,45 @@
+/* Marrowdeep, exhumation: the second page of the Burial tab, the choice of where to dig, the chip in the corner of a descent (js/ui/exhume.js). */
+.exh-hint{display:flex;gap:12px;align-items:center;margin:12px 0 0;padding:10px 12px;font-size:calc(15px*var(--ts));line-height:1.3;color:#d5cbe8}
+.exh-hint .ico{flex:none}
+.seg.exh-tabs button{position:relative} .exh-tabs button:last-child[aria-pressed=true]{box-shadow:inset 0 -3px 0 #b3a5f5}
+.exh-tabs i{display:inline-block;min-width:18px;height:18px;margin-left:7px;text-align:center;color:#1b1330;background:#b3a5f5}
+.bury.exh .bury-s{margin:16px 0 14px} .bury.exh{--pink:#b3a5f5;background:#1e1626} .exh-rep b{color:#b3a5f5}
+.bury .exh-sum{margin:0 0 14px;font-size:calc(15px*var(--ts));line-height:1.35;color:var(--dim)} .exh-sum b{color:var(--bone)}
+.exh-place.has .deed-m{color:var(--c)!important} .exh-place .abil-in{color:var(--c)} .exh-place:not(.has) .abil-in{color:var(--dim)} .exh-epi.has .abil-in{color:#b3a5f5}
+.exh-jobs{display:grid;gap:6px;margin-top:8px}
+.exh-jobs button{display:flex;gap:9px;align-items:flex-start;min-height:44px;padding:5px 8px 6px}
+.exh-jobs button{text-align:left} .exh-jobs small{display:block;margin-top:2px;font:400 calc(15px*var(--ts))/1.3 var(--text);color:#d8c3a8;text-shadow:none} .exh-jobs span{padding-top:3px}
+.exh-jobs button[aria-pressed=true] small{color:#fff3dc}
+/* the word about it stands on the line of the name. The button is beside the text, or under it where there is little room */
+.exh-place h4,.exh-epi h4{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px} .rite h4 .abil-in{margin-left:auto;padding-left:8px;font-style:normal}
+.rite:is(.exh-place,.exh-epi):not(:has(>.btn)){grid-template-columns:40px minmax(0,1fr)}
+@container panels (max-width:459px){.rite:is(.exh-place,.exh-epi){grid-template-columns:40px minmax(0,1fr)} .rite:is(.exh-place,.exh-epi)>.btn{grid-column:2;justify-self:start;margin:8px 0 2px} .exh-jobs{margin-left:-54px}}
+
+/* where to dig: on the tombstone, and beside the tree's own Run again */
+.exh-go{flex:1 1 100%;display:grid;justify-items:center;gap:5px;text-shadow:none}
+.exh-go>div{display:flex;gap:8px;width:min(calc(520px*var(--ts)),100%)}
+.exh-go button{flex:1 1 0;min-width:0;min-height:48px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 9px;align-items:center;align-content:center;padding:7px 13px;border:0;text-align:left;background:none;color:#b39d93}
+.exh-go .ico{grid-row:span 2}
+.exh-go button[aria-pressed=true]{color:#fff3dc}
+.exh-go button:not([aria-pressed=true]) .ico{opacity:.55}
+.exh-go p{margin:0;width:min(calc(520px*var(--ts)),100%);text-align:center;color:#d8c7b4}
+#again .exh-go{flex:0 1 calc(440px*var(--ts));align-content:center} #again .exh-go p{display:none}
+@media(max-width:760px){#again:has(.exh-go){flex-wrap:wrap;gap:8px;padding:8px 12px 10px} #again .exh-go{flex:1 1 100%;order:-1} #again:has(.exh-go)>.pxbtn{flex:0 0 auto}}
+
+/* night left, or the collection so far */
+#exh-chip{position:absolute;z-index:2;left:12px;top:104px;display:flex;gap:9px;align-items:center;min-width:132px;padding:6px 12px 6px 8px;background:#150c10c8;box-shadow:inset 3px 0 0 #9db8ff,0 0 0 1px #553a3f;color:var(--bone);pointer-events:none;text-shadow:0 1px 2px #0e080b}
+#exh-chip[hidden]{display:none} #exh-chip b{display:block;font:600 calc(24px*var(--ts))/1 var(--display);font-variant-numeric:tabular-nums} #exh-chip small{display:block;font-size:calc(13px*var(--ts));line-height:1.2;color:#cdbfb4}
+#exh-chip.museum{box-shadow:inset 3px 0 0 #e6c06a,0 0 0 1px #553a3f} #exh-chip.low{box-shadow:inset 3px 0 0 #ff9a7a,0 0 0 1px #553a3f} #exh-chip.low b{color:#ffb09a} #exh-chip.day{background:#5a2410e0;box-shadow:inset 3px 0 0 #ffb45a,0 0 0 1px #ffb45a} #exh-chip.day b{color:#ffd08a} #exh-chip.day small{color:#ffe0c0}
+#exh-chip.got b{color:#fff4d0}
+.exh-bar{display:block;height:4px;margin-top:4px;background:#2a2230} .exh-bar i{display:block;height:100%;background:#9db8ff;transform-origin:0 50%} .low .exh-bar i{background:#ff9a7a}
+.exh-pips{display:flex;gap:4px;margin-top:5px} .exh-pips i{width:11px;height:8px;background:#3a2c30;box-shadow:inset 0 0 0 1px #6a5458} .exh-pips i.boss{width:15px} .exh-pips i.on{background:#e6c06a;box-shadow:none}
+body.resting #exh-chip{display:none}
+/* sunrise: a warm wash between the dungeon and the numbers over it */
+#exh-sky{position:absolute;inset:0;pointer-events:none;visibility:hidden;opacity:0;background:linear-gradient(#ff9a4a99,#ffb45a55 45%,#ff8a3a22);mix-blend-mode:screen}
+#exh-sky.day{visibility:visible;opacity:1;transition:opacity 2.5s} body.resting #exh-sky{visibility:hidden}
+@media(max-width:600px),(max-height:480px){
+  #exh-chip{left:8px;top:124px;min-width:0;padding:4px 8px 4px 7px;gap:7px} #exh-chip b{font-size:calc(20px*var(--ts))}
+  .exh-go button{padding:3px 7px;gap:0 6px;min-height:46px} .exh-go b{font-size:calc(17px*var(--ts))} .exh-go p{font-size:calc(14px*var(--ts));line-height:1.2} .exh-go>div{gap:6px}
+}
+@media(max-height:480px){.exh-go p{display:none}}
+@container hud (max-height:479px){.exh-go p{display:none} .exh-go button{min-height:44px} .exh-go .ico{width:20px;height:20px}}

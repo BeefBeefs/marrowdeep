@@ -1,0 +1,51 @@
+/* The boon cards (js/ui/draft.js). They lie over the dungeon inside #hud and answer to its size, never to the window. All words are pixel letters painted by PixelUI, so there are no letter sizes here. */
+.d-board{position:absolute;inset:0;z-index:5;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:18px;padding:16px 12px;background:#0e080bb8;pointer-events:auto;text-shadow:none}
+.d-board[hidden],.d-board [hidden]{display:none}
+.d-head{flex:none;display:flex;align-items:center;gap:14px;max-width:100%} .d-dial{flex:none} .d-dial canvas{display:block;image-rendering:pixelated}
+.d-words{flex:0 1 auto;min-width:0} .d-title{margin:0;color:#fff3dc} .d-line{margin:2px 0 0;color:#cdb8a4} .d-line.mine{color:var(--glow)}
+.d-count{position:relative;flex:none;height:30px}
+.d-board.hand .d-head{width:min(calc(600px*var(--ts)),100%)} .d-board.hand .d-words{flex:1}      /* the words change from card to card, their place does not */
+.d-cards{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:14px;width:100%;max-width:var(--wide)} .d-cards{--wide:860px} .d-cards.n4,.d-cards.n5{--wide:1130px}
+/* more than fits. The room at the edges is for the bookmark and for the ring round a card that has the keyboard */
+.d-board.tight{justify-content:flex-start} .d-board.tight .d-cards{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;box-sizing:border-box;width:calc(100% + 12px);max-width:calc(var(--wide) + 12px);margin:-16px -6px 0;padding:16px 6px 4px;align-content:start} .d-board.tight .d-mark{top:-15px}
+.hud .d-card{position:relative;flex:1 1 170px;max-width:276px;border:0;background:none;padding:28px 21px 22px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;cursor:pointer;animation:d-deal .28s steps(6) both;animation-delay:calc(var(--i)*60ms)}
+.d-card>*{flex:none} .d-card>:not(.d-icon,.d-mark,kbd,.pxb){width:100%}
+.d-name{color:#fff3dc} .d-rare{color:var(--c);margin-bottom:6px} .d-card .mods{color:var(--glow);margin-bottom:8px} .d-desc{color:#bda99c;margin-top:auto}
+.d-card .mods .full{color:#b39d93} .d-card .mods .why{color:#f0b06a}      /* a line that is as high as it goes, or nearly */
+.d-card.other .d-name{margin-bottom:6px} .d-does{color:#e3cfb6;margin-bottom:8px}
+.hud .d-card.terms{padding-bottom:50px}      /* the corner is gone, so the last line stays above it */
+/* the two it leans on */
+.d-lean{display:flex;flex-direction:column;align-items:center;gap:3px;margin-bottom:7px;color:#cdb8a4} .d-two{display:flex;gap:6px} .d-why{width:100%}
+.d-card kbd{position:absolute;left:18px;top:18px;color:#a18d85}
+.d-mark{position:absolute;right:-4px;top:calc(20px - var(--h,32px));z-index:1} .d-mark canvas{display:block;image-rendering:pixelated}
+.d-foot{position:relative;flex:none;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+/* on the lower edge of the cards: there is more of them. It is only a sign, the cards are what moves */
+.d-board.more .d-foot::before{content:"";position:absolute;z-index:2;left:50%;bottom:calc(100% + 1px);width:calc(var(--u)*17);height:calc(var(--u)*12);margin-left:calc(var(--u)*-8.5);background:var(--px-down) 50%/calc(var(--u)*7) no-repeat,#0e080b;box-shadow:0 0 0 var(--u) #cdb8a4;image-rendering:pixelated;pointer-events:none}
+
+/* one is taken: it lights up, the others drop out of the hand */
+.hud .d-card.took{animation:d-took .4s steps(5) both;z-index:1} .hud .d-card.gone{animation:d-gone .3s steps(6) both;pointer-events:none}
+.d-board.closing{animation:d-close .45s steps(6) both} .d-board.closing .d-head,.d-board.closing .d-foot{animation:d-fade .25s steps(5) both}
+@keyframes d-deal{from{opacity:0;transform:translateY(24px)}}
+@keyframes d-took{0%{filter:brightness(2.1)}60%{filter:brightness(1.25)}100%{filter:brightness(1.1)}}
+@keyframes d-gone{to{opacity:0;transform:translateY(46px)}}
+@keyframes d-close{to{background-color:#0e080b00}}
+@keyframes d-fade{to{opacity:0}}
+.hud.calm .d-board.closing,.hud.calm .d-board .d-head,.hud.calm .d-board .d-foot,.hud.calm .d-card{animation:none!important}
+@media(prefers-reduced-motion:reduce){.d-board.closing,.d-board .d-head,.d-board .d-foot,.hud .d-card{animation:none!important}}
+@media(pointer:coarse){.d-card kbd{display:none}}
+
+/* a phone held upright: one under the other. On its side: next to each other, and nothing that is not needed */
+@container hud (max-width:479px) or (max-height:399px){
+  .d-board{gap:14px;padding:10px} .d-head{gap:10px} .d-count{height:26px}
+  .d-cards,.d-cards.n4,.d-cards.n5{--wide:560px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  .hud .d-card{max-width:none;display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 12px;text-align:left;padding:19px 20px 19px;align-items:center} .hud .d-card.terms{padding-bottom:26px} .d-card>:not(.d-icon,.d-mark,kbd,.pxb){grid-column:2}
+  .d-icon{grid-row:1/4;grid-column:1} .d-rare{margin:0} .d-card .mods{margin:0} .d-desc,.d-card kbd{display:none} .d-foot{gap:8px}
+  .d-does{margin:0} .d-lean{flex-direction:row;align-items:flex-start;gap:8px;margin:1px 0 3px} .d-two{flex:none;gap:4px} .d-why{flex:1;width:auto;min-width:0} .d-card.other .d-icon{align-self:start} .d-card.other .d-name{margin-bottom:2px} .d-card.other .d-desc{display:block;margin:2px 0 0}
+  .d-mark{top:calc(14px - var(--h,24px))}
+}
+@container hud (max-width:479px){ .d-board.hand .d-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;justify-items:center} .d-board.hand .d-words{grid-column:2;grid-row:1/3;justify-self:start} .d-board.hand .d-count{grid-column:1;grid-row:2} }
+@container hud (min-width:600px) and (max-height:399px){
+  .d-board{padding:6px 10px;gap:12px} .d-foot{margin-top:-4px} .d-mark,.d-board.tight .d-mark{top:calc(17px - var(--h,24px))} .d-cards,.d-cards.n4,.d-cards.n5{--wide:none;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)} .d-board.tight .d-cards{max-width:none}
+  .hud .d-card{align-content:start;gap:0 10px;padding:17px 22px 18px 23px} .hud .d-card.terms{padding-bottom:28px} .d-icon{grid-row:1/3} .d-card .mods,.d-card>.d-lean.d-lean,.d-card>.d-does.d-does,.d-card.other .d-desc{grid-column:1/-1;margin-top:4px}
+  .n4 .d-card,.n5 .d-card{grid-template-columns:20px minmax(0,1fr);gap:0 6px;padding-inline:17px} .n4 .d-icon,.n5 .d-icon{align-self:start;grid-row:1} .n4 .d-icon .ico,.n5 .d-icon .ico{width:20px;height:20px} .n4 .d-rare,.n5 .d-rare{grid-column:1/-1}
+}

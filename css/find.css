@@ -1,0 +1,21 @@
+/* Marrowdeep, something is found (js/ui/find.js): the piece in its light, its name on a plaque below. Above the enemies and their plates, below the top row, whose boards still work. */
+.find{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:auto;cursor:pointer;touch-action:manipulation}
+.fd-veil{position:absolute;inset:0;background:#0e080b;opacity:var(--veil,.4);animation:fd-dark .16s steps(3)} @keyframes fd-dark{from{opacity:0}}
+.fd-light{position:absolute;left:0;top:0;image-rendering:pixelated}
+.fd-card{position:absolute;width:max-content;box-sizing:border-box;padding:calc(var(--u)*11) calc(var(--u)*14) calc(var(--u)*11);display:grid;justify-items:center;gap:calc(var(--u)*4);text-align:center;text-shadow:none;letter-spacing:0;animation:fd-open .2s steps(4) .1s both} @keyframes fd-open{from{clip-path:inset(0 50%)}to{clip-path:inset(0 -4px)}}
+.fd-name{font:400 var(--t15)/1.05 var(--display);color:var(--c);text-shadow:0 var(--u) 0 #0e080b;text-wrap:balance;overflow-wrap:anywhere}
+.fd-what,.fd-line{font:400 max(13px,var(--s1))/1.15 var(--pix);color:#e0c9a8;text-wrap:balance} .fd-line{color:#fff3dc}
+.r3 .fd-name,.r4 .fd-name{font-size:calc(var(--u)*24)}
+.find.tight .fd-name{font-size:max(16px,calc(var(--u)*12))} .find.tight .fd-card{padding:calc(var(--u)*8) calc(var(--u)*10);gap:calc(var(--u)*2)}
+.fd-rare{position:absolute;inset:0;pointer-events:none} .fd-rare .rar{left:calc(var(--u)*1);bottom:calc(var(--u)*9)}
+.fd-also{display:flex;align-items:center;gap:calc(var(--u)*4);margin-top:calc(var(--u)*2)} .fd-also>i{position:relative;display:block;width:36px;height:36px;padding:2px;box-sizing:border-box;background:#1c1216;box-shadow:0 0 0 var(--u) var(--c)} .fd-also img{display:block;width:32px;height:32px;image-rendering:pixelated} .fd-also u{font:400 max(13px,var(--s1))/1 var(--pix);text-decoration:none;color:#e0c9a8;order:-1} .fd-also .rest{order:0}
+/* it is over: the board folds, and nothing of it takes a press any more */
+.find.off{pointer-events:none} .find.off .fd-veil{opacity:0;transition:opacity .2s steps(3)} .find.off .fd-card{animation:fd-shut .16s steps(4) both} @keyframes fd-shut{from{clip-path:inset(0 -4px)}to{clip-path:inset(0 50%)}}
+.find.calm .fd-card,.find.calm .fd-veil{animation:none;transition:none} .find.calm.off .fd-card{visibility:hidden}
+/* what else is said waits behind it */
+.finding .h-world{opacity:.3} .finding .h-word,.finding .h-banner,.finding .h-say{visibility:hidden} .finding .h-banner{animation-play-state:paused}
+/* paused to read it: the pale board among the speeds says so, the big sign would lie across it. A press carries on */
+body.paused #view:has(.find:not([hidden]):not(.off)) #paused{display:none}
+.caught{animation:fd-got .28s steps(4)} @keyframes fd-got{30%{transform:translateY(calc(var(--u)*3))}60%{transform:translateY(calc(var(--u)*-2))}}
+@container hud (max-height:399px){.fd-card{padding:calc(var(--u)*9) calc(var(--u)*13);gap:calc(var(--u)*3)}.r3 .fd-name,.r4 .fd-name{font-size:var(--t15)}}
+#view:has(.meet:not([hidden])) .find,#view:has(.d-board:not([hidden])) .find{visibility:hidden}

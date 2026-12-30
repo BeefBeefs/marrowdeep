@@ -1,0 +1,9 @@
+/* Marrowdeep, the note in the coffin (js/ui/note.js): the scrap of paper in the box that asks before a burial, and the same paper on the page of the last door */
+.slip{flex:1 1 100%;outline:0} .slip label{display:block;margin:0 0 6px;color:var(--dim);line-height:1.3} .slip label b{color:var(--bone)}
+.slip-p{position:relative;padding:calc(var(--u)*5) calc(var(--u)*7);background:var(--slip,#e9dabb) 0 0/100% 100% no-repeat;image-rendering:pixelated;color:#33201c}
+.slip-t{display:block;width:100%;height:calc(2.6em + 2px);min-height:44px;margin:0;padding:0;border:0;outline:0;resize:none;overflow:hidden;background:none;color:inherit;caret-color:#a8352a;font:500 max(18px,calc(18px*var(--ts)))/1.3 var(--text)}
+.slip-t::placeholder{color:#8a6f54;opacity:1} .slip-t::selection{background:#c3a981;color:#33201c} .slip-p:focus-within{box-shadow:0 0 0 2px var(--glow)}
+.slip-n{position:absolute;right:calc(var(--u)*6);bottom:calc(var(--u)*2);color:#6b4c36;font-size:max(13px,calc(13px*var(--ts)));font-weight:700;line-height:1;pointer-events:none}
+.slip-d{margin:14px 0 0} .slip-d .slip-p{max-width:420px;padding:calc(var(--u)*11) calc(var(--u)*10);text-align:center} .slip-d p{margin:0;font-size:calc(20px*var(--ts));font-weight:500;line-height:1.3;overflow-wrap:anywhere;text-wrap:balance} .slip-d figcaption{margin-top:7px;color:var(--dim);line-height:1.3}
+/* a phone whose keyboard leaves no room under the dungeon: the page gets the height until he has written, as it does between descents (css/style.css) */
+@media(max-width:999px) and (min-height:561px){body.writing.side-open:not(.tree-full) #view{display:none} body.writing.side-open:not(.tree-full) #app{grid-template:auto minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"tabs" "side"}}
