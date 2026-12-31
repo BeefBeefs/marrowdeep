@@ -1,11 +1,11 @@
 /* Somebody from another place in a crowd that is not his. What is said of him the first time in a descent, by the id of the place he comes from (js/scenes.js decides who and where).
-   A place without a line sends nobody: the Parish and the Museum keep their own, and nobody comes back up from the bottom. Under 70 characters. */
+   An empty line is not shown. A place without an entry sends nobody: the Parish and the Museum keep their own, and nobody comes back up from the bottom. Under 70 characters. */
 (function (root) {
   'use strict';
   const D = root.MD.DATA;
   D.strayWord = 'Not from here';
   D.strays = {
-    pottersfield: 'Buried here by mistake. Would like to speak to somebody.',
+    pottersfield: '',
     rootcellar: 'Followed a root down. The root was lying.',
     cisterns: 'The pipe said downstream. It did not say how far.',
     kilns: 'Came down to cool off. Has not.',
@@ -13,13 +13,13 @@
     reliquary: 'On a pilgrimage. Took the wrong stairs and is making the best of it.',
     hollow: 'Grew here from something that was dropped.',
     blackcourt: 'Slumming.',
-    pesthouse: 'Discharged himself.',
+    pesthouse: '',
     apiary: 'Looking for a hive with a better view.',
     saltmine: 'Dug the wrong way for nine years.',
     clockwork: 'Eleven minutes fast. It has not left yet.',
     theatre: 'On tour. The notices have been poor.',
     library: 'Overdue.',
-    petscorner: 'Dug out under the fence.',
+    petscorner: '',
     cellars: 'Went out for some air. Found more cellar.',
     fleet: 'Shore leave.',
     bakery: 'Delivering. Nobody ordered.',

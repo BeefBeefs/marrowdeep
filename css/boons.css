@@ -1,0 +1,21 @@
+/* Marrowdeep, the Boons page (js/ui/boons.js), and the line about new boons on the stone and in the box after an absence. Loaded after pages.css. The rows of the priority list are .asks in skin.css. */
+.pnl-boons{overflow-anchor:none}      /* js/ui/boons.js, hold: it keeps the place itself */
+/* priority */
+.bn-p{max-width:none} .bn-p ol{margin:0} .bn-p li:first-child{border-top:0} .bn-p .cell{align-self:start;margin-top:3px}
+.bn-t{min-width:0} .bn-t b{display:block;font:400 var(--s1)/1.15 var(--pix)!important;color:var(--c)} .bn-t small{display:block;margin-top:2px;font-size:calc(14px*var(--ts));line-height:1.25;color:var(--dim)} .bn-t .bn-e{margin-top:1px;font-size:calc(15px*var(--ts));color:var(--bone);text-wrap:pretty}
+.ask-m.top .ico{position:relative;top:var(--u)} .ask-m.top{position:relative} .ask-m.top::before{content:"";position:absolute;left:50%;top:calc(50% - 11px);width:16px;height:var(--u);margin-left:-8px;background:#d9c6b2} .ask-m.top[aria-disabled]::before{background:#4d3a3d}
+.bn-s{width:44px;justify-content:center;gap:0} .bn-s input{inset:0;width:100%;height:100%}
+.bn-p [aria-disabled],.bn-a [aria-disabled]{cursor:default} .bn-p .btn[aria-disabled=true],.bn-a .btn[aria-disabled=true]{opacity:.5;filter:none!important;transform:none!important}
+/* search, sort, filter */
+.bn-f{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end;margin:10px 0 0} .bn-f .pick{flex:1 1 90px;min-width:0} .bn-f .bn-q{flex:1 1 100%} .bn-q::after{display:none}
+.bn-q input{box-sizing:border-box;width:100%;height:44px;padding:0 8px;border:calc(var(--u)*2) solid transparent;border-radius:0;border-image:var(--px-well) 24 fill/calc(var(--u)*6) repeat;image-rendering:pixelated;background:none;color:var(--bone);font:max(16px,calc(16px*var(--ts)))/1.2 var(--text);appearance:none;-webkit-appearance:none;user-select:text;-webkit-user-select:text} .bn-q input::placeholder{color:var(--dim);opacity:1}
+.bn-a{align-items:center;margin:10px 0 4px} .bn-a [role=status]{color:var(--dim);font-size:calc(15px*var(--ts));margin-right:auto}
+/* collection */
+.bn-l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:0 20px} .bn-l li{border-bottom:var(--u) solid #1a0f13}
+.bn-r{align-items:flex-start;gap:12px;height:100%;padding:7px 2px 8px calc(var(--u)*2 + 6px);box-sizing:border-box} .bn-r .cell{flex:none;margin-top:2px} .bn-r .bn-t{flex:1} .bn-r .new{margin-top:1px} .bn-r .tog-box{align-self:center} .bn-r input{inset:0;width:100%;height:100%;cursor:pointer}
+.bn-l li:not(.on) .cell .ico{opacity:.75} .bn-l .on .bn-r{background:#ffffff0a;box-shadow:inset calc(var(--u)*2) 0 0 var(--glow)} @media(hover:hover){.bn-r:hover{background:var(--raised)}}
+@container panels (max-width:389px){.bn-a{gap:8px} .bn-a [role=status]{flex:1 1 100%} .bn-a .btn.small{flex:1 1 auto;padding:1px 2px}}
+@container panels (max-width:499px){.bn-p li{row-gap:0} .bn-p .ask-b{justify-content:space-between;margin:0 0 0 -12px}}
+/* on the stone, and in the box */
+.hud .h-hint.h-deck{min-height:44px;color:#e6d5c1} .h-deck span{flex:1}
+.sheet.back .bk-boons{align-items:center!important} .bk-boons span{flex:0 1 auto} .bk-boons .btn{flex:none}

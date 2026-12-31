@@ -10,7 +10,7 @@
      and with every stone since the last time the mason looks a little closer, by step, up to four fifths and up to a tenth more.
      gap: stones in between. cut, pad: how often after that. Together about one stone in fifteen. owe: how often the rest comes on the next one. most: letters there is room for */
   const T = X.mason = { poor: 12, rich: 60, less: 0.5, more: 1.5, step: 0.02, gap: 6, cut: 1 / 4, pad: 1 / 8, owe: 1 / 3, rest: 22, most: 150 };
-  X.HINT = 'The mason is paid by the letter. He counts your gold first.';
+  X.HINT = '';
 
   /* what a rich man gets, by the line as it is written in js/data/epitaphs.js. Lines that are not here get one of TAILS */
   const PADDED = X.PADDED = {

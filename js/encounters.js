@@ -74,7 +74,7 @@
     const l = n > 1 ? list(spec.again) : []; return l.length ? l[Math.min(n - 2, l.length - 1)] : spec.text;
   };
   /* every text there is for the times after the first (tools) */
-  E.texts = spec => (byAnswer(spec.again) ? Object.values(spec.again).reduce((l, t) => l.concat(t), []) : list(spec.again)).concat(...((story().told || {})[spec.id] || []).map(q => q.slice(1)));
+  E.texts = spec => (byAnswer(spec.again) ? Object.values(spec.again).reduce((l, t) => l.concat(t), []) : list(spec.again)).concat(...((story().told || {})[spec.id] || []).map(q => q.slice(1).filter(Boolean)));
   /* what an outcome leaves behind for good: Map(outcome -> keys), from story().marks = { id: { index: [keys if it worked, keys if not] } } */
   let marked = null; const marksOf = o => { if (!marked) { marked = new Map(); const M = story().marks || {}; for (const id in M) for (const i in M[id]) { const c = data()[id].choices[i]; if (M[id][i][0]) marked.set(c.win, M[id][i][0]); if (M[id][i][1] && c.lose) marked.set(c.lose, M[id][i][1]); } } return marked.get(o) || []; };
   /* js/meta.js: takes over what a stored save has of it. Answers that nobody could have given are dropped. What an old save plainly says about stories that go on is written down once */
@@ -104,7 +104,7 @@
       const s = S(), fl = f(), life = hero.hp / hero.maxHp;
       if (n.stat && s[n.stat[0]] < n.stat[1]) return 'Needs ' + n.stat[1] + ' ' + MD.STATS[n.stat[0]].name.toLowerCase() + ', you have ' + Math.floor(s[n.stat[0]]);
       if (n.flask && hero.flask.n < 1) return 'Needs a full flask';
-      if (n.floor && fl < n.floor) return 'Not this high up';
+      if (n.floor && fl < n.floor) return 'Needs floor ' + n.floor;
       if (n.top && fl > n.top || n.low && life > n.low || n.gold && run.loot.gold < gold(n.gold) || n.runs && runs < n.runs || n.deaths && (count.deaths || 0) < n.deaths || n.burials && !(save.burials >= n.burials) ||
         n.voc && !list(n.voc).includes(h.vocation) || n.weapon && !list(n.weapon).includes(h.weapon) || n.flag && !(met[n.flag] >= (n.times || 1)) || n.not && met[n.not] || n.did && !answered(n) || n.disc && skill(n.disc[0]) * 2 < n.disc[1]) return 'secret';
       if (n.disc && skill(n.disc[0]) < n.disc[1]) return 'Needs ' + nameOf('disciplines', n.disc[0]) + ' ' + n.disc[1] + ', you have ' + skill(n.disc[0]);      // from half of it on he may know
@@ -115,9 +115,9 @@
     function cannotPay(c) {
       if (!c) return '';
       const g = price(c);
-      if (g && run.loot.gold < g || c.goldPct && run.loot.gold < 1) return 'Costs ' + MD.fmt(Math.max(1, g)) + ' gold, and you are carrying ' + MD.fmt(run.loot.gold);
-      if (c.marrow && run.loot.marrow < marrow(c.marrow)) return 'Costs ' + MD.fmt(Math.ceil(marrow(c.marrow))) + ' marrow, and you are carrying ' + MD.fmt(run.loot.marrow);
-      if (c.life && hero.hp <= hero.maxHp * c.life / 100) return 'Costs ' + c.life + '% of your life, which would be all of it';
+      if (g && run.loot.gold < g || c.goldPct && run.loot.gold < 1) return 'Costs ' + MD.fmt(Math.max(1, g)) + ' gold, you have ' + MD.fmt(run.loot.gold);
+      if (c.marrow && run.loot.marrow < marrow(c.marrow)) return 'Costs ' + MD.fmt(Math.ceil(marrow(c.marrow))) + ' marrow, you have ' + MD.fmt(run.loot.marrow);
+      if (c.life && hero.hp <= hero.maxHp * c.life / 100) return 'Costs ' + c.life + '% of your life, you have less';
       return '';
     }
 
@@ -150,7 +150,7 @@
     const span = n => n === 'run' ? 'this descent' : n === 1 ? 'this floor' : n + ' floors';
     const modText = b => b[3].map(MD.Stats.text).join(', ').replace(/^./, c => c.toUpperCase()) + ' (' + span(b[2]) + ')';
     const lootOdds = kind => { const l = MD.Items && MD.Items.dropChances ? MD.Items.dropChances(f(), kind, S(), run.place === 'luggage' ? 2.4 : 1) : []; let p = 0; for (const x of l) p += x; return Math.max(1, Math.round(Math.min(1, p) * 100)); };
-    function fightText(q) { const n = q.n || 1, d = MD.DATA.enemies[list(q.who)[0]]; return (q.rank === 'elite' ? 'Elite fight: ' : 'A fight: ') + (n > 1 ? n + ' of ' : '') + (q.name ? q.name.toLowerCase().replace(/^the /, 'the ') : d ? d.name.toLowerCase() : 'something local'); }
+    function fightText(q) { const n = q.n || 1, d = MD.DATA.enemies[list(q.who)[0]]; return (q.rank === 'elite' ? 'Elite fight: ' : 'A fight: ') + (n > 1 ? n + ' of ' : '') + (q.name ? q.name.toLowerCase().replace(/^the /, 'the ') : d ? d.name.toLowerCase() : 'enemy'); }
     const GRUDGE = ['#kicked', '#maudcross', '@skullagain', '@unioncross'], matters = k => Object.values(data()).some(e => [e.need].concat(e.choices.map(c => c.need)).some(n => n && n.flag === k));
     /* one line per effect, as [text, good] */
     function tell(o) {
@@ -159,19 +159,19 @@
       if (o.marrow) up('+' + MD.fmt(marrow(o.marrow)) + ' marrow');
       if (o.gold) up('+' + MD.fmt(gold(o.gold)) + ' gold');
       if (o.boon != null) up(o.boon ? 'A random boon, ' + MD.RARITIES[o.boon].name + ' or better' : 'A random boon');
-      if (o.draft) up('A boon of your choice');
-      if (o.revive) up('Stand back up once more this descent');
+      if (o.draft) up('Choose a boon');
+      if (o.revive) up('1 revive this descent');
       if (o.heal) up('Heal ' + Math.min(100, Math.round(o.heal * S().healPower)) + '%');
-      if (o.ward) up('Ward worth ' + o.ward + '% of life');
-      if (o.mana) up(o.mana >= 100 ? 'All mana back' : '+' + o.mana + '% mana');
+      if (o.ward) up('Ward of ' + o.ward + '% of life');
+      if (o.mana) up(o.mana >= 100 ? 'Full mana' : '+' + o.mana + '% mana');
       if (o.xp) up('+' + MD.fmt(cfg.xpPerKill(f()) * o.xp * S().xpGain) + ' experience');
       if (o.buff) up(modText(o.buff));
       if (o.loot) up(lootOdds(o.loot) + '% chance of gear');
-      if (o.map) up('Map of the floor, traps and all');
-      if (o.skip) up('Straight down to floor ' + (f() + 1));
+      if (o.map) up('Shows the map and traps');
+      if (o.skip) up('Skip to floor ' + (f() + 1));
       for (const c in o.learn || {}) if (trainee(c)) up('Trains ' + trainee(c).toLowerCase());
       const own = o.flag && MD.Exhume && MD.Exhume.flagText(o.flag); if (own) up(own);
-      const kept = marksOf(o); if (o.next || o.flag && matters(o.flag) || kept.length) up('This will be remembered', !kept.concat(o.flag).some(k => GRUDGE.includes(k)));
+      const kept = marksOf(o); if (o.next || o.flag && matters(o.flag) || kept.length) up('Affects later encounters', !kept.concat(o.flag).some(k => GRUDGE.includes(k)));
       if (o.fight) up(fightText(o.fight), false);
       if (o.hurt) up('Lose ' + o.hurt + '% life', false);
       if (o.curse) up(modText(o.curse), false);

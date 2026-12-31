@@ -15,9 +15,9 @@
   /* ---------- how deep ---------- */
   group = 'Depth';
   ladder('depth', 'stairs', { stat: 'maxFloor' }, 'Reach floor {n}.', [
-    [2, 'It gets worse', [['maxHp', 'add', 3]], 'Reach floor {n}. Most people turn round here.'],
+    [2, 'It gets worse', [['maxHp', 'add', 3]], 'Reach floor {n}.'],
     [5, 'Past the easy ones', [['allDamage', 'inc', 4]]],
-    [10, 'End of the Field', [['marrowGain', 'inc', 5]], 'Reach floor {n} and meet your predecessor.'],
+    [10, 'End of the Field', [['marrowGain', 'inc', 5]], 'Reach floor {n}.'],
     [20, 'Bottom of the garden', [['allDamage', 'inc', 6], ['maxHp', 'inc', 4]]],
     [30, 'Below the waterline', [['marrowGain', 'inc', 6]]],
     [40, 'Well done, both sides', [['resFire', 'add', 5], ['allDamage', 'inc', 6]]],
@@ -136,7 +136,7 @@
   /* ---------- how not to ---------- */
   group = 'Survival';
   ladder('deaths', 'tombstone', { counter: 'deaths' }, 'Die {n} times.', [
-    [1, 'First of many', [['marrowGain', 'inc', 3]], 'Die. No need to rush, it will come to you.'],
+    [1, 'First of many', [['marrowGain', 'inc', 3]], 'Die once.'],
     [10, 'Getting the hang of it', [['marrowGain', 'inc', 4]]],
     [50, 'Loyalty card', [['deathMarrow', 'add', 3]]],
     [200, 'They wave when you come in', [['marrowGain', 'inc', 8], ['deathMarrow', 'add', 5]]]
@@ -249,7 +249,7 @@
   ]);
   /* js/finds.js counts the book when it has loaded and sets the goals of the last two (book: the share of it) */
   ladder('finds', 'book', { stat: 'finds' }, 'Have {n} different pieces in the book of finds.', [
-    [12, 'The first page is full', [['itemFind', 'inc', 6]], 'Have {n} different pieces in the book of finds. Named ones and pieces of sets count, once each.']
+    [12, 'The first page is full', [['itemFind', 'inc', 6]], 'Have {n} different pieces in the book of finds. Only unique and set items count.']
   ]);
   ladder('finds_half', 'book', { stat: 'finds' }, 'Fill half the book of finds.', [[100, 'Mostly labels', [['itemRarity', 'inc', 12], ['luck', 'add', 4]]]], { book: 0.5 });
   ladder('finds_all', 'book', { stat: 'finds' }, 'Fill the whole book of finds.', [[200, 'Lost property office', [['itemFind', 'inc', 15], ['itemRarity', 'inc', 20]]]], { book: 1 });

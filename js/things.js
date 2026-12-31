@@ -7,17 +7,9 @@
   const MD = root.MD, T = MD.DATA && MD.DATA.things, X = MD.Things = {}; if (!T) return;
   const cfg = MD.cfg, UP = '_up', OPEN = '_open';
 
-  /* the last lines said, by kind, for as long as the page is open. The same one comes back when `gap` others have been said, or when it is the oldest there is */
-  const said = {};
-  X.say = function (kind, list, rng, gap) {
-    const was = said[kind] = said[kind] || [], n = Math.min(gap == null ? T.noRepeat : gap, list.length - 1), late = n > 0 ? was.slice(-n) : [], open = list.filter(l => !late.includes(l)), l = open[Math.floor(rng() * open.length)];
-    was.push(l); if (was.length > 40) was.shift(); return l;
-  };
   X.area = biome => { const b = MD.DATA.biomes && MD.DATA.biomes[biome]; return b && T.areas[b.id] || T.nowhere; };
-  /* half of the time something of the place, half of the time what is in boxes everywhere */
-  X.inside = function (biome, rng) {
-    const own = X.area(biome)[2], late = (said.box || []).slice(-T.noRepeat); if (rng() < 0.5 && !late.includes(own)) return X.say('box', [own], rng, 0); return X.say('box', T.inside, rng);
-  };
+  /* half of the time something of the place, where it has one */
+  X.inside = (biome, rng) => { const own = X.area(biome)[2]; return own && rng() < 0.5 ? own : ''; };
   X.voice = p => (p && T.traps[p.trap] || {}).voice || ''; X.stuff = p => (p && T.lids[p.lid] || {}).stuff || 'wood';
   /* the picture it will turn into, so that it can be painted before it is needed */
   X.after = p => (!p || !p.look ? null : p.lid ? 'lid_' + p.lid + OPEN : p.trap ? 'trap_' + p.trap + UP : p.box ? p.box + OPEN : null);
@@ -67,7 +59,7 @@
           let r = rng(); for (const k in T.odds) { if (r < T.odds[k]) { p.odd = k; odd = true; break; } r -= T.odds[k]; }
           if (p.odd === 'two') { const a = p.ang || 0, small = p.pair = { id: M.props.reduce((n, q) => Math.max(n, q.id || 0), 0) + 1, type: 'sight', box: 'lid_small', look: 'lid_small', state: '', ang: a, x: p.x + Math.cos(a) * 0.2 - Math.sin(a) * 0.36, y: p.y + Math.sin(a) * 0.2 + Math.cos(a) * 0.36 }; M.props.push(small); }
         }
-        if (MD.MapGen && MD.MapGen.sights) MD.MapGen.sights(M, j => { const i = X.sightOf(run.seed || api.seed || 0, f, j); return { sight: i, look: 'sight_' + T.sights[i][0] }; }, T.empty);
+        if (MD.MapGen && MD.MapGen.sights) MD.MapGen.sights(M, j => { const i = X.sightOf(run.seed || api.seed || 0, f, j); return { sight: i, look: 'sight_' + T.sights[i] }; }, T.empty);
       },
       chest(p) { const k = p.odd; p.odd = null; if (k && ODD[k](p)) return true; opened(p); return false; },
       over() { const p = inside; inside = null; if (p) api.openChest(p); },
@@ -75,11 +67,10 @@
       tick() { if (held && run.state === 'stairs') settle('unasked'); },
       trapOf(p) { const t = T.traps[p.trap]; if (!t) return null; if (p.look) p.look = 'trap_' + p.trap + UP; return { type: t.type, killer: { id: 'trap', name: t.killer } }; },
       words(kind, p, ev) {
-        if (kind === 'trap') { const t = T.traps[p.trap]; if (!t) return null; const over = ev ? ev.dodged : p.state === 'dodged'; return { sub: X.say((over ? 'over ' : 'trap ') + p.trap, over ? t.over : t.hit, wordRng), word: over ? '' : t.word }; }
-        if (kind === 'secret') return { title: 'A loose stone', sub: X.say('stone', T.stones, wordRng) };
-        if (kind === 'sight') { const s = T.sights[p.sight]; return s ? { sub: s[1] } : null; }
+        if (kind === 'trap') { const t = T.traps[p.trap]; if (!t) return null; const over = ev ? ev.dodged : p.state === 'dodged'; return { sub: '', word: over ? '' : t.word }; }
+        if (kind === 'secret') return { title: 'A hidden cache', sub: '' };
         if (kind !== 'chest') return null; const w = T.say[p.told]; if (w) return { title: w[0], sub: w[1] };
-        return { title: p.told === 'heavy' ? T.cards.heavy.name : (T.lids[p.lid] || T.lids.chest).name, sub: (p.rich ? T.rich : T.gold) + X.inside(run.biome, wordRng) };
+        const x = X.inside(run.biome, wordRng); return { title: p.told === 'heavy' ? T.cards.heavy.name : (T.lids[p.lid] || T.lids.chest).name, sub: (p.rich ? T.rich : T.gold) + (x ? ', and ' + x : '') };
       }
     };
   }

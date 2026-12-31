@@ -18,7 +18,7 @@
   const seconds = (g, k) => (g.kind === 'lender' ? Math.round(g.dur * MD.clamp(k, 1, C.lendMost)) : g.dur || time());
   /* a card for an offer. mods are coloured like those of a boon, desc is the rest of it */
   X.card = function (id, S, k) {
-    const g = G[id], s = old(id), base = { name: name(id), line: g ? g.line : '' }; k = S.shrinePower * (k || 1);
+    const g = G[id], s = old(id), base = { name: name(id), line: '' }; k = S.shrinePower * (k || 1);
     if (s) return Object.assign(base, { icon: s.icon, color: '#63d3b4', mods: X.scaled(s.mods, k), desc: (s.heal ? 'Heals ' + pct(Math.min(100, s.heal * k)) + ' of your life at once. ' : '') + 'For ' + time() + ' seconds.' });
     if (g.kind === 'lender') return Object.assign(base, { icon: g.icon, color: '#c79bf0', mods: [[g.flag, 'add', 1]], desc: 'For ' + seconds(g, k) + ' seconds.' });
     return Object.assign(base, { icon: g.icon, color: '#e0a860', mods: X.scaled(g.mods, k).concat(g.price), desc: g.says && (g.rule === 'later' || g.rule === 'three' || g.rule === 'next') ? g.says : (g.rule === 'candle' ? g.says + ' ' : '') + 'For ' + seconds(g) + ' seconds.' + (g.rule === 'crowds' ? ' ' + g.says : '') });
@@ -50,8 +50,8 @@
     /* ---------- what they give ---------- */
     function three(k) { const l = api.rng.shuffle(olds().filter(s => s.id !== 'company' && !run.hero.buffs.some(b => b.id === 'shrine_' + s.id) /* never a weaker one over the one he has */ && X.fits(G[s.id] || { kind: 'old', id: s.id }, run, api.S())).map(s => s.id)); for (const id of l.slice(0, G.wrongsaint.n)) api.bless(id, k * G.wrongsaint.part); }
     const drop = id => { if (run.hero.buffs.some(b => b.id === 'shrine_' + id)) api.drop('shrine_' + id); };
-    function answer(p, id, words) {
-      const g = G[id], s = old(id), k = twice, S = api.S(), power = S.shrinePower * k; said = { words, k, what: X.says(id, S, k) }; twice = 1; if (k > 1) drop('nothing');
+    function answer(p, id) {
+      const g = G[id], s = old(id), k = twice, S = api.S(), power = S.shrinePower * k; said = { k, what: X.says(id, S, k) }; twice = 1; if (k > 1) drop('nothing');
       try {
         if (s) { api.pray(p, id, k); return; }
         api.answered(p, { id, name: g.name });
@@ -70,7 +70,7 @@
       if (run.hero.hp < run.hero.maxHp * C.hurt) { answer(p, 'mercy'); dark(p, r); return true; }
       if (r.ids.length > 1 && ok(r.ids[0]) && ok(r.ids[1])) {
         const cards = {}; for (const id of r.ids) cards[id] = X.card(id, S, twice);
-        if (api.offer({ kind: 'gods', reason: C.reason, choices: r.ids.slice(), cards, will: r.ids[0], take: i => { answer(i ? r.other : p, r.ids[i], C.other); dark(p, r); } })) return true;
+        if (api.offer({ kind: 'gods', reason: C.reason, choices: r.ids.slice(), cards, will: r.ids[0], take: i => { answer(i ? r.other : p, r.ids[i]); dark(p, r); } })) return true;
       }
       let id = r.ids.find(ok) || null;       // he has come by its rule in the meantime: somebody else under the same hood
       if (!id) { const l = Object.keys(G).filter(q => G[q].look === look && ok(q)); id = l.length ? api.rng.pick(l) : roll('old'); }
@@ -90,8 +90,7 @@
     }
     function fight(pack) { if (!crowds) return; crowds--; for (const e of pack) if (!e.dead && !e._pace) { e.hp *= 1 + more; e.maxHp *= 1 + more; } }
     function words(kind, p, d) {
-      if (kind !== 'shrine' || !d) return null; const g = G[d.id], w = api.wordRng, any = g && g.kind === 'old' && w() < C.general;
-      return { title: d.name, sub: said && said.words || said && said.k > 1 && C.twice || (any || !g ? w.pick(C.lines) : g.line), word: said ? said.what : '' };
+      if (kind !== 'shrine' || !d) return null; return { title: d.name, sub: said && said.k > 1 ? C.twice : '', word: said ? said.what : '' };
     }
     return { floor, shrine, tick, struck, fight, words, _who: p => { const r = rooms.get(p); return r ? r.ids[0] : null; } /* for tools/gods-test.js */ };
   }

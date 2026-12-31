@@ -6,16 +6,16 @@
   const MD = root.MD, E = MD.DATA.enemies = {};
   const list = [
     /* ---------- 0 Potter's Field: slow, plain, educational ---------- */
-    { id: 'bonerat', name: 'Bone rat', tag: 'gnawer of the unclaimed', family: 'beast', biome: 0, hp: 0.55, dmg: 0.6, speed: 1.0, armour: 0.3, type: 'phys', res: { fire: -15 }, weight: 1.4, pack: [1, 2], traits: ['swift'],
-      desc: 'Eats what the worms leave. Has opinions about your ankles.' },
-    { id: 'shambler', name: 'Shambler', tag: 'late for its own funeral', family: 'undead', biome: 0, hp: 1.15, dmg: 1.1, speed: 0.45, armour: 0.6, type: 'phys', res: { fire: -20, venom: 40 }, weight: 1.2, pack: [1, 2], traits: [],
-      desc: 'Nobody told it to get up. Nobody has managed to tell it to stop.' },
-    { id: 'gravebat', name: 'Grave bat', tag: 'tenant of the rafters', family: 'beast', biome: 0, hp: 0.5, dmg: 0.7, speed: 0.95, armour: 0.1, type: 'phys', res: { storm: -20 }, weight: 0.9, pack: [1, 3], traits: ['evasive'],
-      desc: 'Hard to hit, and it knows. Mostly teeth and self-regard.' },
-    { id: 'skeleton', name: 'Skeleton', tag: 'nothing left to lose', family: 'undead', biome: 0, hp: 0.9, dmg: 0.95, speed: 0.6, armour: 1.2, type: 'phys', res: { venom: 60, frost: 20 }, weight: 1.0, pack: [1, 2], traits: ['armoured'],
-      desc: 'All the discipline of a soldier with none of the lunch breaks.' },
-    { id: 'sexton', name: 'The Sexton', tag: 'your predecessor', family: 'undead', biome: 0, boss: true, hp: 1.0, dmg: 1.0, speed: 0.55, armour: 1.2, type: 'phys', res: { venom: 40, fire: -10 }, weight: 1, pack: [1, 1], traits: ['summoner'],
-      desc: 'He had this job before you. He never handed in the shovel, and he wakes the staff when cross.' },
+    { id: 'bonerat', name: 'Bone rat', tag: '', family: 'beast', biome: 0, hp: 0.55, dmg: 0.6, speed: 1.0, armour: 0.3, type: 'phys', res: { fire: -15 }, weight: 1.4, pack: [1, 2], traits: ['swift'],
+      desc: '' },
+    { id: 'shambler', name: 'Shambler', tag: '', family: 'undead', biome: 0, hp: 1.15, dmg: 1.1, speed: 0.45, armour: 0.6, type: 'phys', res: { fire: -20, venom: 40 }, weight: 1.2, pack: [1, 2], traits: [],
+      desc: '' },
+    { id: 'gravebat', name: 'Grave bat', tag: '', family: 'beast', biome: 0, hp: 0.5, dmg: 0.7, speed: 0.95, armour: 0.1, type: 'phys', res: { storm: -20 }, weight: 0.9, pack: [1, 3], traits: ['evasive'],
+      desc: '' },
+    { id: 'skeleton', name: 'Skeleton', tag: '', family: 'undead', biome: 0, hp: 0.9, dmg: 0.95, speed: 0.6, armour: 1.2, type: 'phys', res: { venom: 60, frost: 20 }, weight: 1.0, pack: [1, 2], traits: ['armoured'],
+      desc: '' },
+    { id: 'sexton', name: 'The Sexton', tag: 'boss', family: 'undead', biome: 0, boss: true, hp: 1.0, dmg: 1.0, speed: 0.55, armour: 1.2, type: 'phys', res: { venom: 40, fire: -10 }, weight: 1, pack: [1, 1], traits: ['summoner'],
+      desc: '' },
 
     /* ---------- 1 Root Cellar: venom, thorns, things that multiply ---------- */
     { id: 'thornling', name: 'Thornling', tag: 'bramble with a grudge', family: 'aberration', biome: 1, hp: 0.75, dmg: 0.75, speed: 0.8, armour: 0.7, type: 'phys', res: { fire: -30, venom: 30 }, weight: 1.3, pack: [2, 3], traits: ['thorned'],

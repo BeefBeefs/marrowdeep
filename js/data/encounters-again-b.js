@@ -10,9 +10,9 @@
   'use strict';
   const MD = root.MD, D = MD.DATA.encounters, S = MD.DATA.story;
   const pick = (label, o) => { const c = Object.assign({ label }, o); for (const k of ['win', 'lose']) if (Array.isArray(c[k])) c[k] = Object.assign({ t: c[k][0] }, c[k][1]); return c; };
-  const add = (id, label, o, sequel) => { const e = D[id]; e.again[e.choices.push(pick(label, o)) - 1] = sequel; };
+  const add = (id, label, o, sequel) => { const e = D[id], i = e.choices.push(pick(label, o)) - 1; if (sequel) e.again[i] = sequel; };
   const again = (id, texts, more) => {
-    D[id].again = texts; if (!more) return; const [did, label, o, sequel, won] = more;
+    if (texts) D[id].again = texts; else delete D[id].again; if (!more) return; const [did, label, o, sequel, won] = more;
     add(id, label, Object.assign({ need: Object.assign({ did }, won == null ? null : { won }) }, o), sequel);
   };
   const follow = (id, key, label, o, sequel) => add(id, label, Object.assign({ need: { flag: key } }, o), sequel);
@@ -22,38 +22,15 @@
   };
 
   /* ==================== 8 The Pest House ==================== */
-  again('waiting', {
-    0: 'The waiting room. There is a new leaflet in the rack. It is about you, and the other three have all read it.',
-    1: ['The waiting room. Your old neighbour has 4,012 now, and has sat down to do the sum. He is not angry. He is carrying the one.', 'The waiting room. Your neighbour has his ticket in both hands. He has a cough that you recognise. You used to have it.'],
-    2: 'The waiting room is nearly empty, and everybody in it is standing. ONE QUEUE, says the sign. It means you.',
-    any: 'The waiting room. The same three patients, and a new number for you. It is a longer number.' },
-  [[0], 'Read the one about you', { win: ['Page one is your boots. Page two folds out. For your own good, you are advised to keep away from gravediggers.', { heal: 9, xp: 4 }] },
-    'The waiting room. You are in your second edition. Somebody has made corrections in the margin, and somebody else has corrected those.']);
-  again('surgeon', {
-    1: 'The plague doctor turns his mask round as soon as he sees you. “Still dying,” says the other side. It is a different voice.',
-    0: 'The plague doctor has your bad blood in a jar, with a little hat on the lid. “He has done very well for himself,” he says.',
-    2: ['The plague doctor undoes his coat to show you the stitches. “People ask who did them,” he says. “I tell them that he was self-taught.”', 'A new plague doctor, in the old one’s apron. He has read the notes on you, and keeps the table between you.'],
-    3: 'The plague doctor keeps ticket number four in the good cabinet, by itself, on cotton wool. “He came,” he tells everybody who gets as far as the table. “All the way from the bench.”',
-    any: 'The plague doctor again. “Back so soon,” he says. “They never come back. I had rather planned on that.”' });
-  again('leech', {
-    1: 'The leech is on a diet. There is one grape on the plate. It turns its whole length to the wall when it hears a pencil.',
-    0: 'The leech has got hold of a scarf that smells of you, and will not sleep without it. The chart says FED. Somebody has added ONCE.',
-    2: ['The leech lies in its cot like an empty sleeve. It watches your hands. You find that you have put them in your pockets.', 'The leech has filled out, and you know on what. It nods to you, the way a cook nods to the butcher.'],
-    any: 'The leech has been given a bigger cot. The chart has been given a higher nail.' },
-  [[1], 'Put the chart right', { win: ['You write FED. It thinks this over, all the way down to the end. Then it brings up a ring for you, and most of a finger.', { marrow: 5, xp: 3 }] },
-    'The leech sits up for you, as far as it can sit. The chart says FED, and nobody has argued with it. There is a bib on the nail as well.']);
-  again('visitor', {
-    0: '“This is the family,” the patient tells the next bed. The next bed is empty, and has heard a good deal about you.',
-    1: ['The patient pushes his supper over to you. “You said that it was good,” he says. “I have had it twice a day on the strength of that.”', 'There are two bowls by the bed, with a label on each. You can see that the patient thought of you while he was writing the second one.'],
-    2: 'The patient keeps hold of his own wrist while you are in the room. He has borrowed another pulse, from a smaller man. It is rather quick.',
-    any: 'The patient sits up when he hears boots. There is a chair by the bed now. Nobody has worn it in.' },
-  [[2], 'Give him his pulse back', { win: ['You put it back where you found it. He goes pink, and then shy. He lets you have the small one, for emergencies.', { heal: 14, xp: 3 }] },
-    'The patient has two fingers on his wrist, and conducts with the other hand. “It never misses,” he says. “It says that you fed it.”']);
-  again('scratch', {
-    2: '“Tongue,” says the nurse, with her pencil ready. She has got to a third page about it. There is an index.',
-    0: ['The nurse has three bent needles on a ribbon round her neck. She touches them when she sees you, for luck, and covers up the tray.', 'The nurse has brought cotton wool, for her ears. “You go on not saying anything,” she tells you. “I am ready for it.”'],
-    1: ['The nurse sends the students out when you come in. “It is not catching,” she tells them. One of them has gone a bit pink already.', 'The nurse has the others with her, and they have brought their knitting. A relapse like yours, they say, is worth sitting down for.'],
-    any: 'The same nurse. “You will feel a small scratch,” she says. She is holding the saw.' });
+  again('waiting', null,
+  [[0], 'Read about yourself', { win: ['You follow the advice.', { heal: 9, xp: 4 }] },
+    '']);
+  again('leech', null,
+  [[1], 'Mark it as fed', { win: ['It spits out some marrow.', { marrow: 5, xp: 3 }] },
+    '']);
+  again('visitor', null,
+  [[2], 'Return his pulse', { win: ['He thanks you.', { heal: 14, xp: 3 }] },
+    '']);
 
   /* ==================== 9 The Humming Tombs ==================== */
   again('tellbees', {
@@ -264,34 +241,18 @@
     'There is a gap on the rope, and earth on all the other children. They look at the ceiling, with their elbows out. Nobody has seen anything.');
 
   /* ==================== 16 pets' corner ==================== */
-  again('shoebox', {
-    0: 'The two children have a much larger box now, and know your words by heart. “He was small,” says the girl. All three of you look at the box.',
-    1: ['Somebody is snoring in the shoebox. “We check first now,” says the girl. She has a mirror for it. She holds it up to you as well.', 'There are four shoeboxes, and the same name on each. “Three of them were you,” says the girl. She says it as one says it to a colleague.'],
-    2: '“Is there still room at the farm?” says the girl. She has the shoebox, and a goldfish, and an aunt. There is a packed lunch for each of them.',
-    any: 'The same two children, the same shoebox. “He was only asleep,” says the girl. “He was very cross about it.”' },
-  [[2], 'Tell them more about the farm', { win: ['There is a gate, you say, and apples, and nobody is ever called in. “You’ve been,” says the boy, and gives you the fare.', { gold: 3, marrow: 2, xp: 3 }] },
-    'The farm is on the lid of the shoebox, in crayon: a gate, and apples, and next to the gate a man with a spade. He has not been drawn going in.']);
-  again('fetch', {
-    0: 'The dead dog is sitting where you stood to throw. He has the ball, and a hat, and the top half of somebody who would like his hat back.',
-    1: ['The dead dog runs in, looks behind you, and runs out on the other side. The ball is by your boot. He is not cross. He is sure that he is getting close.', 'Another dead dog, with the same ball. He does not drop it. He puts it down, puts a paw on it, and looks at both of your hands.'],
-    2: 'The dead dog has the ball ready, at the top of the stairs. He has put his blanket at the bottom. He has seen how you land.',
-    any: 'He has brought the ball back. He has brought some other things as well, and laid them out in a row.' },
-  [[0], 'Give the man his hat', { win: ['He thanks you, as far as he goes. The dog takes this for a throw, and fetches the legs. There is a purse in them.', { gold: 4, marrow: 3 }] },
-    'The dead dog has the ball. Next to him is a man in a hat, held together with spit. He throws quite well, says the tail. It is not the same.']);
-  again('birdcage', {
-    1: '“Is that you, Edith?” says somebody under the cloth. “The girl has been in, but she never does the corners.”',
-    0: ['The bird under the cloth is doing a judge. “And what did you do then?” it says, and then, in the nephew’s voice: “I would rather not say.”', 'Under the cloth somebody does the scream, and then footsteps, and then you, breathing. It has your breathing very well. It is waiting for the rest.'],
-    2: '“Is that all?” says a voice under the cloth, and another one, lower down: “Is that all?” It has been teaching the mice.',
-    any: 'The cage, with the cloth on it. The list of names has gone on to a second page. You are in it twice, once with a question mark.' },
-  [[1], 'Be Edith', { win: ['“Night night,” you say, as Edith. A pause. “You left the iron on, dear,” it says, and tells you where the other rings are.', { gold: 5, xp: 3 }] },
-    '“Edith’s here,” says somebody under the cloth, to somebody else under the cloth. There is a second perch in there. You are being looked at through a small hole.']);
-  again('tins', {
-    1: 'The lady with the tins has kept the spoon for you, on a string round her neck. Something looks out from under the dresser, and goes back to tell the rest.',
-    0: ['The lady with the tins has put out nineteen saucers and an armchair. You can see nobody. Under everything, something has begun to purr.', '“They weren’t themselves,” says the lady with the tins. “They had never had anything with boots on.” Nineteen saucers, and they are all licked clean.'],
-    2: '“You’ve kept your coat nice,” says the lady with the tins. She runs a thumb up your sleeve, and something in your throat starts to rattle.',
-    any: 'The lady with the tins. She has put out twenty saucers this time, and she is looking at you, and at the twentieth.' },
-  [[0], 'Sit down in the armchair', { win: ['You count nineteen of them, and then one that is a good deal heavier. By the end somebody has washed your ears.', { heal: 32, xp: 3 }] },
-    'The armchair has taken your shape, and the lady with the tins no longer offers it to other people. There is a blanket on it. The blanket looks up.', 1]);
+  again('shoebox', null,
+  [[2], 'Add to the lie', { win: ['They pay you.', { gold: 3, marrow: 2, xp: 3 }] },
+    '']);
+  again('fetch', null,
+  [[0], 'Throw a hat', { win: ['It brings you another purse.', { gold: 4, marrow: 3 }] },
+    '']);
+  again('birdcage', null,
+  [[1], 'Speak as its owner', { win: ['It tells you of more rings.', { gold: 5, xp: 3 }] },
+    '']);
+  again('tins', null,
+  [[0], 'Sit in the armchair', { win: ['The pets keep you warm.', { heal: 32, xp: 3 }] },
+    '', 1]);
 
   /* ==================== 17 the cellars ==================== */
   again('tasting', {
@@ -355,8 +316,8 @@
     'Four pairs of feet are treading grapes in a vat. A fifth pair is on its break round the back, and stands up when it hears you. You have sat by the bed of the rest of him.',
     'There is a fifth pair of feet at the vat now. It is thin, and has a hospital label on, and is on its break round the back. It leans out to look up at you, as far as feet can.');
   thread('treading', 3, '@legshome', 'visitor',
-    'A patient is sitting up in bed, with a card. There are two purple footprints on it. “They have found work,” he says. “They say that you looked in.”',
-    '“They’ve written again,” says the patient. The card has two purple footprints on it. He has it the right way up, so that they are walking towards him.');
+    '',
+    '');
   thread('windup', 1, '@wound', 'schooltrip',
     'A line of dead children, holding a rope. The one at the end ticks, and has plaster in his hair. He waves to you with his whole arm.',
     'There is one more on the school’s rope than there used to be. He ticks. They have shown him how to stand in line, and he has shown them how to go through a wall.');

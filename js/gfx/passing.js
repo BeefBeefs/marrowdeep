@@ -128,12 +128,12 @@
     if (busy(run) || MD.App && MD.App.pace && MD.App.pace() > 4) return 0; const n = any ? any(run) : Pass.corridor(run); if (!n) return 0; const h = run.hero, dx = Math.cos(h.ang), dy = Math.sin(h.ang);
     for (const e of run.enemies) if (!e.dead) { const a = (e.x - h.x) * dx + (e.y - h.y) * dy; if (e.active || a > 0 && a < 5.5 && Math.abs((e.y - h.y) * dx - (e.x - h.x) * dy) < 1.6) return 0; } for (const p of run.map.props || []) { if (p.type === 'trapspikes') continue; const a = (p.x - h.x) * dx + (p.y - h.y) * dy; if (a > 0 && a < 4.5 && Math.abs((p.y - h.y) * dx - (p.x - h.x) * dy) < 0.6) return 0; } return n;
   }
-  function begin(run, id, n, speed) { const line = clock.line(id); stage.begin(id, run, n, speed, id === 'snail' && seen.snail >= 5); MD.bus.emit('passing', { id, line }); }
+  function begin(run, id, n, speed) { stage.begin(id, run, n, speed, id === 'snail' && seen.snail >= 5); MD.bus.emit('passing', { id }); }
   let asked = null, n = 0; const ready = () => (n = room(asked)) > 0;
   Pass.watch = function (run, dt, speed) {
     const row = MD.SnailArt && run.snail ? MD.SnailArt.row(run) : NONE;      // it is on this floor (js/snail.js), and stays where it is whatever he meets
     if (!clock) { clock = Pass.clock(MD.rng((run.seed | 0) * 31 + run.floor * 977 + 5), seen); stage = Pass.stage(); } if (was2 !== run) { was2 = run; stage.stop(); } if (busy(run) || MD.App && MD.App.paused) { if (stage.id && busy(run)) stage.stop(); return row; }
-    asked = run; if (!stage.id && MD.Snail && MD.Snail.comes(run, dt, () => (n = room(run, MD.Snail.ahead)) > 0)) { const line = clock.line('snail'); MD.Snail.cross(run, n, seen.snail >= 5); MD.bus.emit('passing', { id: 'snail', line }); return row; }
+    asked = run; if (!stage.id && MD.Snail && MD.Snail.comes(run, dt, () => (n = room(run, MD.Snail.ahead)) > 0)) { seen.snail++; MD.Snail.cross(run, n, seen.snail >= 5); MD.bus.emit('passing', { id: 'snail' }); return row; }
     n = 0; const id = clock.step(dt, ready); if (id) begin(run, id, n, speed); if (!stage.id) return row; const l = stage.step(dt, run); if (row.length) l.push(row[0]); return l;
   };
   Object.defineProperty(Pass, 'dim', { get: () => (stage ? stage.dim : 1) });

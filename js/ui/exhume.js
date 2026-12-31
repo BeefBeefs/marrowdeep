@@ -34,7 +34,7 @@
     if (!X.go(id || null)) return; const A = MD.App; if (A && A.autoIn != null && A.autoIn < 4) A.autoIn = 4;      // time to read what was picked
     if (MD.Audio) try { MD.Audio.play('equip'); } catch (e) { /* silence is fine */ }
   }
-  const down = () => ({ parish: 'Out into the parish', museum: exh().area.museum.ever ? 'Back to the museum' : 'Into the museum', luggage: exh().area.luggage.ever ? 'Back to the lost luggage' : 'To the left luggage' }[X.where()] || (MD.Meta.startFloor() > 1 ? 'Down to floor ' + MD.Meta.startFloor() : 'Back down the hole'));
+  const down = () => ({ parish: 'Out into the parish', museum: exh().area.museum.ever ? 'Back to the museum' : 'Into the museum', luggage: exh().area.luggage.ever ? 'Back to the lost luggage' : 'To the left luggage' }[X.where()] || 'From floor ' + MD.Meta.startFloor());
   const SUN = ['Was told to be home before sunrise. Was not.', 'The sun came up. It was lovely, and then it was not.', 'Stayed for the sunrise. Did not stay long.', 'Gone by morning, as promised.', 'Buried after dark, spread out by daylight.', 'Cause of death: a nice day.'];
   const sunrise = s => SUN[Math.floor(MD.rng((s.seed || 1) + (s.kills || 0) * 31)() * SUN.length)];
 

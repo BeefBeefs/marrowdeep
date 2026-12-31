@@ -188,7 +188,7 @@
   const SHOTS = {
     /* --- the beginning --- */
     work: {
-      dur: 5.2, amb: [0.42, 0.45, 0.68], say: [[0.3, 'You dig graves for a living. It is quiet work, and nobody complains.']],
+      dur: 5.2, amb: [0.42, 0.45, 0.68], say: [[0.3, 'You dig graves for a living.']],
       init(S) { nightYard(S); S.p = []; S.last = -1; },
       draw(S, dt) {
         const { g, W, H, gy, t } = S, x = Math.round(W / 2 - 52), by = Math.round(gy + H * 0.2), k = t > (S.halt || 1e9) ? 4 : [0, 1, 1, 2, 3, 3, 4, 0][Math.floor(t * 4.6) % 8]; drawYard(S); put(g, pit(S, 112, 30), x + 6, by - 14);
@@ -198,7 +198,7 @@
       lamps: S => [[S.W / 2 + 74, S.gy + S.H * 0.2 - 10, 120 + Math.sin(S.t * 9) * 3, AMBER, 1.25], [S.W * 0.76, 0, S.W * 0.5, MOON, 0.35]]
     },
     knock: {
-      dur: 6.6, amb: [0.3, 0.29, 0.44], say: [[0.3, 'Last night, six feet down, the spade hit something.'], [3, 'It knocked back.']],
+      dur: 6.6, amb: [0.3, 0.29, 0.44], say: [[3, 'Last night something knocked back.']],
       init(S) { const { W, H } = S; S.gy = Math.round(H * 0.2); S.py = Math.round(H * 0.62); S.sky = sky(W, H, S.gy + 4); S.earth = earth(W, H - S.gy, 41, true); S.p = []; },
       draw(S, dt) {
         const { g, e, W, H, gy, py, t } = S, cx = W >> 1, k = t < 1.9 ? [0, 1, 2, 3, 4][Math.floor(t * 3.6) % 5] : t < 2.3 ? 1 : 4, hits = [3, 3.4, 3.8, 5, 5.35, 5.7]; let shake = 0; for (const h of hits) if (t > h && t < h + 0.14) shake = S.calm ? 0 : 1;
@@ -210,7 +210,7 @@
       lamps: S => [[(S.W >> 1) - 45, S.py - 12, 96 + Math.sin(S.t * 9) * 3, AMBER, 1.3], [S.W >> 1, S.H * 0.92, 40 + 70 * at(S.t, 2.9, 6), TEAL, 1.1 * at(S.t, 2.9, 4.4)], [S.W * 0.76, 0, 130, MOON, 0.4]]
     },
     hand: {
-      dur: 5, amb: [0.26, 0.24, 0.36], say: [[1.2, 'Something at the bottom was digging too.']],
+      dur: 5, amb: [0.26, 0.24, 0.36], say: [],
       init(S) { S.gy = Math.round(S.H * 0.66); S.earth = earth(S.W, S.H - S.gy, 57); S.wall = earth(S.W, S.gy, 58); S.p = []; },
       draw(S, dt) {
         const { g, e, W, H, gy, t } = S, cx = W >> 1, up = out(at(t, 0.8, 1.5)) - 0.12 * ease(at(t, 1.9, 2.6)) + 0.16 * ease(at(t, 3, 3.6)), c = claw(); g.save(); if (t > 0.8 && t < 1.3 && !S.calm) g.translate(S.r.int(-2, 2), S.r.int(-1, 1));
@@ -224,7 +224,7 @@
       lamps: S => [[S.W >> 1, S.gy + 10, 60 + 110 * at(S.t, 0.6, 1.4), TEAL, 1.5], [S.W * 0.1, S.H * 0.3, S.W * 0.5, AMBER, 0.6]]
     },
     edge: {
-      dur: 5.4, amb: [0.34, 0.36, 0.56], say: [[0.3, 'By morning the hole went a long way down. The parish looked at it. Then the parish looked at you.']],
+      dur: 5.4, amb: [0.34, 0.36, 0.56], say: [],
       init(S) { nightYard(S, { mx: 0.5, chapel: 0.12 }); S.p = []; },
       draw(S, dt) {
         const { g, e, W, H, gy, t } = S, cx = W >> 1, w = Math.round(Math.min(W * 0.84, 250)), h = Math.round(w * 0.3), y = Math.round(gy + H * 0.05); drawYard(S, 3);
@@ -236,7 +236,7 @@
       lamps: S => [[S.W >> 1, S.gy + S.H * 0.12, 130, TEAL, 1.2], [(S.W >> 1) - 22, S.H - 20, 70, S.t > 3.4 ? TEAL : AMBER, 1.1]]
     },
     down: {
-      dur: 7, amb: [0.2, 0.19, 0.3], say: [[0.3, 'You took the lantern, and the spade, and went to see about it.']],
+      dur: 7, amb: [0.2, 0.19, 0.3], say: [[0.3, 'You go down to look.']],
       init(S) { const { W } = S; S.len = 560; S.earth = earth(W, S.len, 91); S.wide = Math.round(Math.min(W * 0.52, 150)); S.eyes = Array.from({ length: 9 }, (_, i) => [S.r() < 0.5 ? S.r.range(0.03, 0.2) : S.r.range(0.8, 0.95), 90 + i * 52 + S.r.range(-10, 10), S.r() * 3]); S.p = []; },
       draw(S, dt) {
         const { g, e, W, H, t, len } = S, cx = W >> 1, go = Math.round(t * 46), hw = S.wide / 2, w = wave(33, 12); for (let y = -(go % len); y < H; y += len) g.drawImage(S.earth, 0, y);

@@ -36,7 +36,7 @@
   let told = null, waiting = null, timer = 0, box = null;      // told: what the open box says, so that a second night adds to it
   const add = (a, b) => { if (!a || a.was.of !== b.was.of) return b; const by = Object.assign({}, a.by); for (const id in b.by) by[id] = { name: b.by[id].name, n: b.by[id].n + (by[id] ? by[id].n : 0) };
     const r = a.r && b.r ? Object.assign({}, b.r, { seconds: a.r.seconds + b.r.seconds, paid: a.r.paid + b.r.paid, marrow: a.r.marrow + b.r.marrow, gold: a.r.gold + b.r.gold, capped: a.r.capped || b.r.capped, fresh: a.r.fresh || b.r.fresh }) : a.r || b.r;
-    return { was: a.was, sec: a.sec + b.sec, r, n: a.n + b.n, floor: Math.max(a.floor, b.floor), marrow: a.marrow + b.marrow, gold: a.gold + b.gold, finds: a.finds.concat(b.finds).sort((x, y) => y.rarity - x.rarity || (y.ilvl || 0) - (x.ilvl || 0)).slice(0, 3), by, steps: a.steps + b.steps, limbo: a.limbo || b.limbo, closed: a.closed || b.closed }; };
+    return { was: a.was, sec: a.sec + b.sec, r, n: a.n + b.n, floor: Math.max(a.floor, b.floor), marrow: a.marrow + b.marrow, gold: a.gold + b.gold, boons: (a.boons || []).concat(b.boons || []), finds: a.finds.concat(b.finds).sort((x, y) => y.rarity - x.rarity || (y.ilvl || 0) - (x.ilvl || 0)).slice(0, 3), by, steps: a.steps + b.steps, limbo: a.limbo || b.limbo, closed: a.closed || b.closed }; };
   /* is there anything to say at all? */
   U.news = f => { const l = U.learned(f.was); return !!(f.n || f.limbo || f.r && (f.r.marrow > 0 || f.r.gold > 0) || l.deeds.length || l.vocations.length || l.abilities.length || l.disciplines.length); };
   U.tell = f => { waiting = add(waiting || (U.up ? told : null), f); show(); };
@@ -53,33 +53,35 @@
     if (l) li('stairs', '#cdb8a4', (l.by ? 'You fell on floor ' : 'You climbed out of floor ') + l.floor + (l.where || '') + ' as you left, with ' + MD.fmt(l.marrow) + ' marrow' + (l.sigils > 0 ? ' and ' + many(l.sigils, 'sigil') : '') + '.');
     if (L.vocations.length) li('key', '#63d3b4', (L.vocations.length > 1 ? 'New vocations: ' : 'New vocation: ') + few(L.vocations, 4) + '.');
     if (L.abilities.length) li('burst', '#63d3b4', 'Learned: ' + few(L.abilities, 4) + '.');
+    f.boons = (f.boons || []).concat(MD.Guide.open('boons') ? MD.Boons.tell() : []); if (f.boons.length) say.push('<li class="bk-boons">' + icon('scroll', '#d9b25f') + '<span>New boons: ' + esc(few(f.boons.map(id => D.boons[id].name), 3)) + '</span><button type="button" class="btn small" data-boons>Boons page</button></li>');
     if (L.deeds.length) li('tombstone', '#f3d9b8', (L.deeds.length > 1 ? 'Deeds: ' : 'Deed: ') + few(L.deeds, 4) + '.');
     if (T.ranks) li('root', '#a6d8c4', 'Bought ' + many(T.ranks, 'rank') + ' in ' + many(T.nodes, 'node') + (T.big.length ? ': ' + few(T.big, 3) : '') + '.');
-    if (f.steps) li('anvil', '#cdb8a4', 'Improved what you wear ' + (f.steps === 1 ? 'once' : f.steps === 2 ? 'twice' : MD.fmt(f.steps) + ' times') + '.');
+    if (f.steps) li('anvil', '#cdb8a4', 'Upgraded your gear ' + (f.steps === 1 ? 'once' : f.steps === 2 ? 'twice' : MD.fmt(f.steps) + ' times') + '.');
     if (L.disciplines.length) li('book', '#cdb8a4', 'Better at: ' + few(L.disciplines, 4) + '.');
     const top = Object.keys(f.by).sort((a, b) => f.by[b].n - f.by[a].n)[0]; if (top && f.by[top].n > 1) li('skull', '#cdb8a4', 'Killed most often by ' + killer(top, f.by[top].name) + ', ' + (f.by[top].n === 2 ? 'twice.' : MD.fmt(f.by[top].n) + ' times.'));
     let lamp = ''; const more = r && r.capped ? oil() : null;
     if (r && r.paid > SHORT) {
-      lamp = '<p>' + (r.fresh ? 'You slept in a fresh grave. The top floors pay in small change' + (Object.keys(s.rateWas || {}).length ? ', but your hands remember the last life and kept in practice.' : '.') : 'Your lantern burned for ' + span(r.paid) + '. The first three minutes pay in full, the rest at ' + Math.round(r.rate * 10) / 10 + '% of your usual pace.') + (r.capped ? ' ' + (r.fresh ? 'After ' + span(r.paid) + ' the lantern ran dry.' : 'Then it ran dry.') : '') + (r.capped && !more && further() ? ' Further out on the tree there is more oil.' : '') + '</p>';
-      if (more) lamp += '<button type="button" class="btn small" data-oil="' + esc(more.n.id) + '">More oil: ' + esc(more.n.name) + ', ' + MD.fmt(more.cost) + ' marrow</button>';
-      if (f.closed && !root.MarrowdeepApp && !s.seenTips.tabpays) { s.seenTips.tabpays = 1; MD.Meta.persist(); lamp += '<p class="bk-tip">A hidden tab earns in full. Leave this one open, with “Run again by itself” switched on.</p>'; }
+      lamp = '<p>' + (r.fresh ? 'A new life starts with low offline income.' : 'Paid for ' + span(r.paid) + '. The first 3 minutes pay in full, the rest ' + Math.round(r.rate * 10) / 10 + '%.') + (r.capped ? ' ' + (r.fresh ? 'Paid for ' + span(r.paid) + ', the offline limit.' : 'That is the offline limit.') : '') + (r.capped && !more && further() ? ' Skills further out raise it.' : '') + '</p>';
+      if (more) lamp += '<button type="button" class="btn small" data-oil="' + esc(more.n.id) + '">Raise the limit: ' + esc(more.n.name) + ', ' + MD.fmt(more.cost) + ' marrow</button>';
+      if (f.closed && !root.MarrowdeepApp && !s.seenTips.tabpays) { s.seenTips.tabpays = 1; MD.Meta.persist(); lamp += '<p class="bk-tip">A hidden tab earns in full. Turn on “Automatic descents” and leave it open.</p>'; }
     }
     const what = (n, i, c, w) => (n > 0 ? '<span>' + MD.Icons.html(i, { size: 26, color: c }) + '+' + MD.fmt(n) + ' ' + w + '</span>' : ''), haul = what(marrow, 'marrow', '#f3d9b8', 'marrow') + what(gold, 'coin', '#d9b25f', 'gold');
     const find = i => '<li style="--c:' + MD.RARITIES[i.rarity].color + '"><b class="px"><img src="' + MD.UI.itemUrl(i) + '" alt="">' + MD.UI.pips(i.rarity) + '</b><span>' + esc(MD.UI.itemName(i)) + '<small>' + MD.RARITIES[i.rarity].name + '</small></span></li>';
     U.up = true; const at = performance.now(), run = MD.run, m = $('modal');
     box = A.modal({ title: 'While you were away', soft: true, cls: 'back', actions: [], html:
-      '<p>Gone for ' + span(f.sec) + '. ' + (f.n ? (f.n === 1 ? 'One descent' : MD.fmt(f.n) + ' descents') + ' without you, deepest floor ' + f.floor + (deeper ? '. You have never been deeper.' : '.') : r ? 'The dead kept busy, and so did you.' : 'The descent went on.') + '</p>' + (haul ? '<div class="haul">' + haul + '</div>' : '') +
+      '<p>Gone for ' + span(f.sec) + '. ' + (f.n ? (f.n === 1 ? 'One descent' : MD.fmt(f.n) + ' descents') + ', deepest floor ' + f.floor + (deeper ? ', a new record.' : '.') : r ? '' : 'The descent continued.') + '</p>' + (haul ? '<div class="haul">' + haul + '</div>' : '') +
       (f.finds.length ? '<ul class="bk-finds">' + f.finds.map(find).join('') + '</ul>' : '') + (say.length ? '<ul class="h-news">' + say.join('') + '</ul>' : '') + (lamp ? '<div class="bk-lamp">' + lamp + '</div>' : '') });
     const el = box.el, body = el.querySelector('.body'), acts = el.querySelector('.acts'); body.tabIndex = -1;
     m.onclick = null;                                       // a press beside it is not an answer
     el.addEventListener('click', e => { if (performance.now() - at < DEAF && e.detail) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
     const shut = fn => { clearInterval(tick); if (told === f) { U.up = false; told = null; } if (el.isConnected) box.close(); if (fn) fn(); }, press = (label, main, fn) => { const b = doc.createElement('button'); b.type = 'button'; b.className = 'btn' + (main ? ' primary' : ''); b.textContent = label; b.onclick = () => shut(fn); acts.append(b); return b; };
     const o = el.querySelector('[data-oil]'); if (o) o.onclick = () => shut(() => go('tree', o.dataset.oil));
+    const q = el.querySelector('[data-boons]'); if (q) q.onclick = () => shut(() => go('boons'));
     /* at the stone he is asked what now. On the way down, or as soon as he has set off by himself, there is only this to put away */
     let asks = null, foot = null; const ask = () => {
       const stands = !MD.run && !!(A.summary || A.risen); if (stands !== asks) {
         asks = stands; const had = acts.contains(doc.activeElement) || doc.activeElement === body; acts.textContent = ''; foot = null;
-        if (!stands) press('Carry on', true); else { const n = A.risen || MD.Meta.buyable().length > 0; if (A.risen) press('See to the rites', true); else if (MD.Guide.open('tree') || n) press(n ? 'Spend it' : 'Open the tree', n, () => go('tree')); foot = press('Go down', !acts.children.length || !n, down); }
+        if (!stands) press('Carry on', true); else { const n = A.risen || MD.Meta.buyable().length > 0; if (A.risen) press('Choose rites', true); else if (MD.Guide.open('tree') || n) press(n ? 'Spend it' : 'Open the tree', n, () => go('tree')); foot = press('Go down', !acts.children.length || !n, down); }
         if (had) acts.querySelector('.primary').focus({ preventScroll: true });
       }
       if (foot) { const t = A.autoIn == null ? 'Go down' : 'Go down in ' + Math.max(1, Math.ceil(A.autoIn)); if (foot.textContent !== t) foot.textContent = t; }
@@ -92,7 +94,7 @@
   U.holds = () => U.up && !!box && box.el.isConnected && !!box.el.dataset.run && !save().prefs.autoDescend;
 
   /* ---------- the stone he stands before when no descent lies between him and his absence ---------- */
-  const STONE = ['Not dead. Merely out.', 'Out to lunch. Lunch ran long.', 'Was expected back sooner.', 'The hole kept your place.', 'Rested. It did not help.', 'Slept above ground for once.'];
+  const STONE = ['Back from a break.'];
   U.words = s => STONE[Math.floor(MD.rng((s.seed || 1) >>> 0)() * STONE.length)];
   U.span = span;
 })(typeof window !== 'undefined' ? window : globalThis);

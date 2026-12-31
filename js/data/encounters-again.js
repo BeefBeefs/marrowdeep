@@ -14,40 +14,23 @@
   const MD = root.MD, D = MD.DATA.encounters;
   const pick = (label, o) => { const c = Object.assign({ label }, o); for (const k of ['win', 'lose']) if (Array.isArray(c[k])) c[k] = Object.assign({ t: c[k][0] }, c[k][1]); return c; };
   const again = (id, texts, more) => {
-    const e = D[id]; e.again = texts; if (!more) return; const [did, label, o, sequel, won] = more;
-    texts[e.choices.push(pick(label, Object.assign({ need: Object.assign({ did }, won == null ? null : { won }) }, o))) - 1] = sequel;
+    const e = D[id]; if (texts) e.again = texts; if (!more) return; const [did, label, o, sequel, won] = more;
+    const i = e.choices.push(pick(label, Object.assign({ need: Object.assign({ did }, won == null ? null : { won }) }, o))) - 1; if (texts) texts[i] = sequel;
   };
   const meet = (id, art, name, o, text, idle, ...choices) => { D[id] = Object.assign({ id, art, name, w: 40, text, idle, choices }, o); };
 
   /* ==================== 0 Potter's Field ==================== */
-  again('unclaimed', {
-    1: 'The unclaimed. Every ticket has a potato stamped on it by now. One of them has had his framed.',
-    0: 'The unclaimed. The one you claimed is back in the queue. It was not what he had pictured, he says.',
-    2: 'The unclaimed. They have brought chairs, and a sign that says OPEN. They look at you while they hang it up.',
-    any: 'The unclaimed have kept your place at the front. The queue has got longer behind it.' });
-  again('widow', {
-    0: 'The widow is back at the wrong grave. She did try the right one, she says. He never listened there either.',
-    1: 'The widow has brought two handkerchiefs. One of them has your name on it. She has embroidered it.',
-    2: ['The widow has fresh flowers. She picks them herself now, she says, in the same place as you.', 'The widow, at the wrong grave, with one hand over her purse. She has been asking around about your flowers.'],
-    any: 'The widow is still at the wrong grave. The man in it has started to like the company.' },
-  [[0], 'Ask what the man in it says', { win: ['Nothing, for eleven years. Then, very quietly, “more to the left”. You pass it on.', { marrow: 3, xp: 3 }] },
-    'The widow is weeping two feet further to the left. From below comes a small, contented sigh.']);
-  again('bellgrave', {
-    1: 'The little brass bell. It rings twice when it hears your step, which is your name in bell.',
-    0: ['A new bell, on a new string. The banker has told his friends, and now everybody wants one.', 'A little brass bell is ringing. Somebody has put a sign next to it: HE MEANS IT THIS TIME.'],
-    2: 'There is a new bell, on a much thicker string. It rings, and something in your pocket rings back.',
-    any: 'The little brass bell again. It has learned a second note, and is very pleased with both.' },
-  [[1], 'Dig where it said', { odds: 60, help: ['luck', 20],
-    win: ['Four jars of teeth and one of coins. You take the coins. The bell rings once, which means “fair”.', { gold: 12 }],
-    lose: ['It has moved them. It has met people before.', { xp: 4 }] },
-    ['The bell is ringing. It has new savings, it says, and you are not to ask.', 'The bell is ringing. It says that the savings have moved again, and that it is not going to tell you twice.']]);
-  again('shed', {
-    1: 'The Sexton’s shed. He has started a new diary. The first page says SOMEBODY HAS BEEN READING THIS.',
-    0: ['The Sexton’s shed. There is another good spade on the hook, with a note on it: THIS IS THE LAST ONE.', 'The Sexton’s shed. The apprentice has been buried behind it, quite well. He did it himself.'],
-    2: 'The Sexton’s shed. Maud has left a note of her own. It says THAT WAS NOT ME, and under that BUT I AGREE.',
-    any: 'The Sexton’s shed. The sign now says BACK SOONER.' },
-  [[0], 'Put the good spade back', { win: ['You hang it next to the other one. They lean together a little. The shed feels lighter, and so do you.', { heal: 10, xp: 4 }] },
-    'The Sexton’s shed. Both good spades are on their hooks. A third one has turned up by itself.', 1]);
+  again('widow', null,
+  [[0], 'Listen at the grave', { win: ['You pass on a message.', { marrow: 3, xp: 3 }] },
+    '']);
+  again('bellgrave', null,
+  [[1], 'Dig for the savings', { odds: 60, help: ['luck', 20],
+    win: ['You find coins.', { gold: 12 }],
+    lose: ['The savings are gone.', { xp: 4 }] },
+    '']);
+  again('shed', null,
+  [[0], 'Return the spade', { win: ['You feel relieved.', { heal: 10, xp: 4 }] },
+    '', 1]);
 
   /* ==================== 1 Root Cellar ==================== */
   again('tea', {
@@ -238,32 +221,22 @@
     'Another invitation floats down. There is a drawing of the wall with your regrets on it. He has left a space.']);
 
   /* ==================== six stories that go on ==================== */
-  meet('knight3', 'knightoff', 'The warden, off duty', { w: 40, later: 9, need: { flag: '@warden', floor: 5 },
-    again: {
-      0: 'The knight is off duty again. He moves his sword so that you can sit down. The scarf has been darned.',
-      1: ['The knight is off duty. He has had a new set of keys made, he says. He has had yours made as well.', 'The knight is off duty. The keys are on a chain now, he says, and the chain is on him. He blushes, which takes a while in a helmet.'],
-      2: 'The knight is off duty, and telling somebody about the time you two went down together. There is a dragon in it now.',
-      any: 'The knight is off duty again. He is still wearing the scarf. By now it is mostly him.' } },
-    'The knight you kept bandaging is off duty, which means that he is sitting down. He has washed the scarf. It did not help.', 0,
-    pick('Sit down with him', { win: ['He asks how the skin is. It was your skin. It is fine, you both decide, wherever it is now.', { heal: 12, xp: 4, learn: { rests: 1 } }] }),
-    pick('Ask to borrow the keys', { odds: 55, help: ['luck', 25],
-      win: ['He has never heard you ask, he says, and he looks the other way while he hands them over.', { map: 1, marrow: 8 }],
-      lose: ['He would lose his post, he says. He looks at the scarf, and gives you his lunch instead.', { heal: 15, xp: 3 }] }),
-    pick('Let him come along', { win: ['It is his evening off. He goes in front anyway. He narrates, in uniform.', { buff: ['A grateful warden', 'sword', 4, [['allDamage', 'more', 12], ['damageTaken', 'more', -8]]], gone: 1 }] }));
+  meet('knight3', 'knightoff', 'The warden, off duty', { w: 40, later: 9, need: { flag: '@warden', floor: 5 } },
+    'The knight you helped is a warden now.', 0,
+    pick('Sit with him', { win: ['You rest together.', { heal: 12, xp: 4, learn: { rests: 1 } }] }),
+    pick('Ask for his keys', { odds: 55, help: ['luck', 25],
+      win: ['He lends them to you.', { map: 1, marrow: 8 }],
+      lose: ['He gives you his lunch instead.', { heal: 15, xp: 3 }] }),
+    pick('Let him join you', { win: ['He comes along.', { buff: ['A grateful warden', 'sword', 4, [['allDamage', 'more', 12], ['damageTaken', 'more', -8]]], gone: 1 }] }));
 
   const YEARS = ['@years', '@years5'];
-  meet('years2', 'youngman', 'A young man, very pleased', { need: { flag: '@years', not: '#years', floor: 8 }, light: [0.8, 2.6, 0.7, '#ffd98a', 0.04],
-    again: {
-      0: 'The young man again, in another one of yours. This one he wears open at the neck. It suits him.',
-      1: ['The young man is back, a little older than he was. He had to buy yours back at the full price, he says.', 'The young man again. He sees you from a long way off. He can see a long way, with those.'],
-      2: 'The young man again. He has got to your forties. “They pinch,” he says. “Did they always pinch?”',
-      any: 'The young man again, in more of your years. He says that they have hardly been worn.' } },
-    'A young man is wearing a year of yours. “You were twenty-two in this one,” he says. “There was a dog in it. I kept the dog.”', 0,
-    pick('Tell him that it suits him', { win: ['He gives you his arm for a while. You had forgotten how fast you used to walk.', { heal: 15, xp: 5, clear: YEARS }] }),
+  meet('years2', 'youngman', 'A young man, very pleased', { need: { flag: '@years', not: '#years', floor: 8 }, light: [0.8, 2.6, 0.7, '#ffd98a', 0.04] },
+    'A young man wears years you sold.', 0,
+    pick('Compliment him', { win: ['He walks with you.', { heal: 15, xp: 5, clear: YEARS }] }),
     pick('Ask for it back', { odds: 45, help: ['luck', 30],
-      win: ['He takes it off, and is suddenly nobody. You put it on. It is a bit tight round the middle, and it is a Saturday.', { buff: ['Twenty-two again', 'hourglass', 'run', [['maxHp', 'more', 12]]], clear: YEARS }],
-      lose: ['He runs for it. You can still remember being able to do that. He took the memory of how.', { xp: 5, clear: YEARS }] }),
-    pick('Sell him the rest', { win: ['He pays without counting. He has all the time in the world. It is your time, but he has it.', { marrow: 30, clear: YEARS, curse: ['Five more years short', 'hourglass', 'run', [['maxHp', 'more', -28]]] }] }));
+      win: ['You get it back.', { buff: ['Twenty-two again', 'hourglass', 'run', [['maxHp', 'more', 12]]], clear: YEARS }],
+      lose: ['He runs away.', { xp: 5, clear: YEARS }] }),
+    pick('Sell him more', { win: ['He takes 5 more years.', { marrow: 30, clear: YEARS, curse: ['Five more years short', 'hourglass', 'run', [['maxHp', 'more', -28]]] }] }));
 
   meet('maud6', 'maudboy', 'Maud, with an apprentice', { w: 45, later: 9, need: { flag: '@maud', floor: 31 }, light: [0.5, 2.6, 0.7, '#ffb060', 0.1],
     again: {
@@ -309,20 +282,15 @@
     pick('Tell it that it can come', { win: ['It takes the lead in its own mouth. It was never going to be any other way.', { buff: ['Your bone dog', 'bone', 6, [['minionCount', 'add', 1], ['minionDamage', 'inc', 15]]], clear: DOG, gone: 1 }] }));
 
   const UNION = ['@union', '@unionpicket', '@unioncross', '@unionwon'];
-  meet('union3', 'elected', 'You have been elected', { need: { flag: '@union', not: '#union', floor: 10 },
-    again: {
-      0: 'The members have put your picture up. It is a good picture. It is from the back.',
-      1: ['The members have a new cash box, with two locks. You are on the committee that holds the second key.', 'The members have your picture up. Somebody has drawn bars on it, quite neatly.'],
-      2: ['The members ask for the speech again. They have it written down. They would like you to do the pause.', 'The members have kept your place on the platform. It has been moved to the back of the platform.'],
-      any: 'You are still the president. Nobody has stood against you. Nobody down here stands if he can help it.' } },
-    'The Amalgamated Gravediggers have elected you president, in your absence. They say that absence is what you ran on.', 0,
-    pick('Thank the members', { win: ['You keep it short. There is applause, and a collection, and it comes to nearly a whole knuckle.', { xp: 5, marrow: 4, clear: UNION }] }),
-    pick('Look into the strike fund', { odds: 52, help: ['finesse', 25],
-      win: ['There is a good deal in it. Nobody has ever been able to say what a strike costs.', { gold: 20, clear: UNION }],
-      lose: ['The treasurer is in there, asleep on it. He wakes up as a formality.', { clear: UNION, fight: { who: 'skeleton', rank: 'elite', name: 'The treasurer', pay: 1.3 } }] }),
-    pick('Make a speech', { odds: 48, help: ['wit', 35],
-      win: ['You promise them deeper graves and longer nights. Somebody faints. Somebody else had been dead throughout.', { buff: ['Mr President', 'crown', 6, [['allDamage', 'more', 11], ['goldGain', 'inc', 20]]], clear: UNION }],
-      lose: ['There is a vote of no confidence. It is unanimous. You had put your hand up as well.', { xp: 6, clear: UNION }] }));
+  meet('union3', 'elected', 'You have been elected', { need: { flag: '@union', not: '#union', floor: 10 } },
+    'The gravediggers’ union has elected you president.', 0,
+    pick('Thank the members', { win: ['They pay you.', { xp: 5, marrow: 4, clear: UNION }] }),
+    pick('Take the strike fund', { odds: 52, help: ['finesse', 25],
+      win: ['You find gold.', { gold: 20, clear: UNION }],
+      lose: ['The treasurer attacks.', { clear: UNION, fight: { who: 'skeleton', rank: 'elite', name: 'The treasurer', pay: 1.3 } }] }),
+    pick('Give a speech', { odds: 48, help: ['wit', 35],
+      win: ['They cheer.', { buff: ['Mr President', 'crown', 6, [['allDamage', 'more', 11], ['goldGain', 'inc', 20]]], clear: UNION }],
+      lose: ['They vote you out.', { xp: 6, clear: UNION }] }));
 
   MD.DATA.story = {
     keys: ['@knight', '@warden', '@maud', '@maudcut', '@maudrob', '@maudlunch', '@maudback'].concat(YEARS, SKULL, DOG, UNION),
@@ -335,8 +303,6 @@
       strike: { 0: [['@union', '@unionpicket']], 1: [['@union', '@unioncross']], 2: [['@union', '@unionwon'], ['@union']] }
     },
     told: {
-      knight: [['@warden', 'The knight is in a puddle, in uniform. He has pinned a note to himself. It says NOT AS BAD AS IT LOOKS. The scarf is dry.', 'The knight is in a puddle again, in uniform. “Occupational,” he says. He is holding the scarf up out of it.']],
-      years2: [['@years5', 'A young man is wearing your twenties, all five of them at once. “I was going to spread them out,” he says. “Did you?”']],
       maud6: [
         ['@maudback', 'Maud has an apprentice now. “This one robbed me,” she tells him, “and then he gave it back. I have never known what to do about that.”'],
         ['@maudrob', 'Maud has an apprentice now. “That is the one who went through my pockets,” she tells him. “Upside down. Count your buttons.”'],
@@ -354,11 +320,7 @@
       dog3: [
         ['@doghome', 'The bone dog is lying on your grave, the last one. You told it to go home. This is where it went.'],
         ['@dogfetch', 'The bone dog is lying on your grave, the last one. It has fetched you eleven ribs and a boot. You had only said it once.'],
-        ['@dogalong', 'The bone dog is lying on your grave, the last one. It walked to heel for as long as there was a heel. It has kept your place.']],
-      union3: [
-        ['@unioncross', 'The Amalgamated Gravediggers have elected you president. It is the worst thing they could think of to do to somebody who crossed the line.'],
-        ['@unionwon', 'The Amalgamated Gravediggers have elected you president. You won them a longer lunch. Nobody has come back from it yet, so it was a small vote.'],
-        ['@unionpicket', 'The Amalgamated Gravediggers have elected you president. They remember how you held the sign. It was upside down. They have kept it that way.']]
+        ['@dogalong', 'The bone dog is lying on your grave, the last one. It walked to heel for as long as there was a heel. It has kept your place.']]
     },
     credit(met) {
       const n = k => +met[k] || 0, on = (...l) => { for (const k of l) met[k] = 1; };

@@ -7,7 +7,7 @@
   const B = MD.DATA.biomes, E = MD.DATA.enemies = MD.DATA.enemies || {};
   const add = (i, b) => { B[i] = b; };
 
-  add(8, { id: 'pesthouse', band: 0, name: 'The Pest House', desc: 'A hospital for the plague. It was very popular with the plague.',
+  add(8, { id: 'pesthouse', band: 0, name: 'The Pest House', desc: '',
     wall: '#b8b49a', floor: '#8f8b76', ceil: '#565444', trim: '#3f7050', fog: '#161b14', torch: '#f3eb9c', ambient: 0.27,
     propset: ['sickbed', 'screen', 'leechjar', 'candles', 'bones'], music: { root: 39, scale: [0, 1, 3, 5, 6, 8, 10], tempo: 58, mood: 'feverish' },
     layouts: { cells: 3, gallery: 2.2, twin: 1.4, cavern: 0, lair: 0.5, rooms: 2 }, arenas: { plain: 1, pillars: 2, cross: 2 }, air: { c: '#d8d6a0', n: 26, s: 0.008, vy: -0.03, wob: 0.09 } });
@@ -35,16 +35,16 @@
   /* ---------- the locals. Rule of thumb as in enemies.js: hp * dmg * speed / 0.6 is about 1 for an ordinary one, a little less on the first ten floors ---------- */
   const list = [
     /* 8 The Pest House: small, sickly, slow */
-    { id: 'pesthouse_leech', name: 'Ward leech', tag: 'doctor’s orders', family: 'beast', biome: 8, hp: 0.6, dmg: 0.6, speed: 0.85, armour: 0.1, type: 'phys', res: { fire: -25, venom: 20 }, weight: 1.3, pack: [1, 2], traits: ['draining'],
-      desc: 'Prescribed for everything. Has been taking its own medicine and is now four feet long.' },
-    { id: 'pesthouse_outpatient', name: 'Outpatient', tag: 'was told to wait here', family: 'undead', biome: 8, hp: 1.15, dmg: 1.05, speed: 0.45, armour: 0.4, type: 'phys', res: { fire: -20, venom: 50 }, weight: 1.2, pack: [1, 2], traits: [],
-      desc: 'Discharged feet first, then readmitted himself. Brought his own drip.' },
-    { id: 'pesthouse_orderly', name: 'Orderly', tag: 'big hands, small bedside manner', family: 'heretic', biome: 8, hp: 1.15, dmg: 1.1, speed: 0.45, armour: 0.7, type: 'phys', res: { venom: 20, storm: -15 }, weight: 0.8, pack: [1, 1], traits: ['stunning'],
-      desc: 'Carries a bedpan for emergencies. You are the emergency.' },
-    { id: 'pesthouse_doctor', name: 'Plague doctor', tag: 'not a real doctor', family: 'heretic', biome: 8, hp: 0.8, dmg: 0.8, speed: 0.7, armour: 0.4, type: 'venom', res: { venom: 50, fire: -10 }, weight: 0.8, pack: [1, 2], traits: ['venomous'],
-      desc: 'The mask keeps the bad air out. Nobody has asked what he keeps in it.' },
-    { id: 'pesthouse_matron', name: 'The Matron', tag: 'visiting hours are over', family: 'undead', biome: 8, boss: true, hp: 1.05, dmg: 1.0, speed: 0.55, armour: 1.0, type: 'venom', res: { venom: 50, fire: -10 }, weight: 1, pack: [1, 1], traits: ['venomous', 'summoner'],
-      desc: 'Has never lost a patient. They are all still here. She will find you a bed.' },
+    { id: 'pesthouse_leech', name: 'Ward leech', tag: '', family: 'beast', biome: 8, hp: 0.6, dmg: 0.6, speed: 0.85, armour: 0.1, type: 'phys', res: { fire: -25, venom: 20 }, weight: 1.3, pack: [1, 2], traits: ['draining'],
+      desc: '' },
+    { id: 'pesthouse_outpatient', name: 'Outpatient', tag: '', family: 'undead', biome: 8, hp: 1.15, dmg: 1.05, speed: 0.45, armour: 0.4, type: 'phys', res: { fire: -20, venom: 50 }, weight: 1.2, pack: [1, 2], traits: [],
+      desc: '' },
+    { id: 'pesthouse_orderly', name: 'Orderly', tag: '', family: 'heretic', biome: 8, hp: 1.15, dmg: 1.1, speed: 0.45, armour: 0.7, type: 'phys', res: { venom: 20, storm: -15 }, weight: 0.8, pack: [1, 1], traits: ['stunning'],
+      desc: '' },
+    { id: 'pesthouse_doctor', name: 'Plague doctor', tag: '', family: 'heretic', biome: 8, hp: 0.8, dmg: 0.8, speed: 0.7, armour: 0.4, type: 'venom', res: { venom: 50, fire: -10 }, weight: 0.8, pack: [1, 2], traits: ['venomous'],
+      desc: '' },
+    { id: 'pesthouse_matron', name: 'The Matron', tag: 'boss', family: 'undead', biome: 8, boss: true, hp: 1.05, dmg: 1.0, speed: 0.55, armour: 1.0, type: 'venom', res: { venom: 50, fire: -10 }, weight: 1, pack: [1, 1], traits: ['venomous', 'summoner'],
+      desc: '' },
 
     /* 9 The Humming Tombs: sweet, quick, numerous */
     { id: 'apiary_bee', name: 'Crypt bee', tag: 'the size of a spaniel', family: 'beast', biome: 9, hp: 0.6, dmg: 0.8, speed: 1.0, armour: 0.4, type: 'venom', res: { venom: 30, frost: -25 }, weight: 1.3, pack: [2, 3], traits: ['swift', 'evasive'],

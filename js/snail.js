@@ -117,17 +117,9 @@
 
   /* ================= the stone: now and then a line, and only when something has changed between the two of them ================= */
   const GAP = 6, NEWS = 2, LONG = 12, FAR = 15;          // descents between two lines at least; floors he must have come on since, when they have changed places, and when they have not; from here on he is far ahead
-  const SAY = {
-    ahead: ['The snail is on floor {n}. It overtook you while you were lying down.', 'The snail went by. It is on floor {n} now.', 'The snail is on floor {n}. It did not wait for you.'],
-    behind: ['You are ahead of the snail. It is on floor {n}, and in no hurry.', 'You have passed the snail. It is on floor {n}. It moved over for you.', 'The snail is on floor {n}, behind you. It has seen you hurry before.'],
-    here: ['The snail is on floor {n} as well. It went round you.'],
-    far: ['The snail is on floor {n}. It does not lie down as often as you do.', 'The snail is on floor {n}. It has not stopped once.'],
-    near: ['You are catching up with the snail. It is on floor {n}.'],
-    wait: ['The snail is on floor {n}. It says it can wait.'], home: ['The snail has got to the bottom. It is sitting on the doorstep.'],
-    still: ['The snail is on floor {n}.', 'The snail is on floor {n}. It has not once gone back for anything.', 'The snail is on floor {n}, and well.']
-  };
+  const ON = ['The snail is on floor {n}.'], SAY = { ahead: ON, behind: ON, here: ON, far: ON, near: ON, wait: ON, home: ['The snail has reached the bottom.'], still: ON };
   /* the first time it has to be clear what he is up to */
-  const FIRST = { ahead: 'A snail is going to the bottom as well. It is on floor {n} already.', behind: 'A snail is going to the bottom as well. It has got to floor {n}.', here: 'A snail is going to the bottom as well. Today it got as far as you did.', far: 'A snail is going to the bottom as well. It is on floor {n} already.', wait: 'A snail was going to the bottom as well. It is on floor {n}, and says it can wait.', home: 'A snail was going to the bottom as well. It is sitting on the doorstep.' };
+  const ALSO = 'A snail is also going down. It is on floor {n}.', FIRST = { ahead: ALSO, behind: ALSO, here: ALSO, far: ALSO, wait: ALSO, home: 'A snail was also going down. It has reached the bottom.' };
   const said = new WeakMap();
   /* the line for this summary, or ''. The same one however often it is asked; nothing is written down before N.told(sum) */
   N.stone = function (sum) {

@@ -17,10 +17,10 @@
     if (U.up) U.drop(); U.up = true; U.after = null; const m = $('modal'), back = doc.activeElement, born = performance.now(); let hat = may && N.text() || N.roll();
     delete m.dataset.soft; m.onclick = m.onkeydown = null; m.hidden = false;
     m.innerHTML = '<div class="sheet naming" role="dialog" aria-modal="true" aria-labelledby="nm-h" tabindex="-1"><canvas class="nm-sky" aria-hidden="true"></canvas><div class="nm-in"><div class="nm-stone"><canvas aria-hidden="true"></canvas></div><div class="nm-side">' +
-      '<h2 id="nm-h">' + (may ? 'A different name' : 'What are you called?') + '</h2><p id="nm-p">It goes on your stone. Leave the line empty and it keeps the name that is on it now.</p>' +
+      '<h2 id="nm-h">' + (may ? 'Change name' : 'Your name') + '</h2><p id="nm-p">Shown on your tombstone. Leave it empty to keep the suggested name.</p>' +
       '<div class="nm-box"><input id="md-name" type="text" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-labelledby="nm-h" aria-describedby="nm-p"><i class="nm-caret" aria-hidden="true"></i></div><p class="nm-said" role="status"></p>' +
       '<div class="nm-keys" role="group" aria-label="Keys to write with">' + ROWS.map(r => '<div>' + r.map(key).join('') + '</div>').join('') + '</div>' +
-      '<div class="acts"><button type="button" class="btn" data-a="hat">Random</button>' + (may ? '<button type="button" class="btn ghost" data-a="no">Leave it</button>' : '') + '<button type="button" class="btn primary" data-a="yes">Carve it</button></div></div></div></div>';
+      '<div class="acts"><button type="button" class="btn" data-a="hat">Random</button>' + (may ? '<button type="button" class="btn ghost" data-a="no">Cancel</button>' : '') + '<button type="button" class="btn primary" data-a="yes">Confirm</button></div></div></div></div>';
     const sheet = m.firstChild, line = $('md-name'), keys = sheet.querySelector('.nm-keys'), said = sheet.querySelector('.nm-said'), caret = sheet.querySelector('.nm-caret'), stone = sheet.querySelector('.nm-stone canvas'), sky = sheet.querySelector('.nm-sky');
     const ks = [...keys.querySelectorAll('button')], of = k => ks.find(b => b.dataset.k === k), at = () => (writing() ? line.selectionStart : where), writing = () => doc.activeElement === line;
     let was = '', where = 0, end = 0, cap = null, num = false, roving = of('g'), cut = '', drawn = '', due = 0; const old = [];
@@ -35,12 +35,12 @@
     function tidy() {
       const raw = line.value, long = N.typed(raw, true), odd = N.odd(raw); let v = N.typed(raw), to = Math.min(N.typed(raw.slice(0, line.selectionStart), true).length, v.length);
       if (long.length > v.length && was && line.selectionStart < raw.length) { to = Math.max(0, to - (long.length - was.length)); v = was; }      // full: what is typed into the middle does not push the end out
-      if (raw !== v) { line.value = v; if (writing()) line.setSelectionRange(to, to); } if (v !== was) cap = null; keep(v); was = v; where = end = to; tell(odd ? 'The mason only has plain letters.' : long.length > v.length ? 'That is all the room there is.' : ''); show();
+      if (raw !== v) { line.value = v; if (writing()) line.setSelectionRange(to, to); } if (v !== was) cap = null; keep(v); was = v; where = end = to; tell(odd ? 'Only plain letters and digits.' : long.length > v.length ? 'Maximum length reached.' : ''); show();
     }
     /* the keys of bone write where the pen stands, with or without the pen in his hand */
     function put(s) {
       const a = at(), b = writing() ? line.selectionEnd : Math.max(a, end), v = line.value.slice(0, a) + s + line.value.slice(b), full = s && N.typed(v, true).length > N.typed(v).length, t = full ? line.value : N.typed(v), to = full ? a : Math.min(t.length, a + s.length);
-      keep(t); line.value = was = t; where = end = to; if (writing()) line.setSelectionRange(to, to); cap = null; tell(full ? 'That is all the room there is.' : ''); show();
+      keep(t); line.value = was = t; where = end = to; if (writing()) line.setSelectionRange(to, to); cap = null; tell(full ? 'Maximum length reached.' : ''); show();
     }
     function rub() { const a = at(), b = writing() ? line.selectionEnd : Math.max(a, end); if (a === b && !a) return; if (a === b) { where = a - 1; end = a; if (writing()) line.setSelectionRange(a - 1, a); } put(''); }
     const upper = () => (cap === null ? /(^|[ '\-])$/.test(line.value.slice(0, at())) : cap);
@@ -54,7 +54,7 @@
     function carve() {
       if (!U.up || !sheet.isConnected) return; const box = stone.parentNode, d = root.devicePixelRatio || 1, name = N.line(line.value) || hat, w = box.clientWidth, h = box.clientHeight, id = [name, w, h, d].join('/');
       if (id !== cut) {
-        cut = id; const t = F.tomb({ top: 'Reserved for', name, text: 'No hurry.', foot: '', spare: true, seed: 12 }, 108); let k = 0; for (const want of [3, 2.5, 2, 1.5, 1.25, 1]) { const q = Math.max(1, Math.round(want * d)) / d; if (t.w * q <= w && t.h * q <= h) { k = q; break; } }
+        cut = id; const t = F.tomb({ top: 'Reserved for', name, text: '', foot: '', spare: true, seed: 12 }, 108); let k = 0; for (const want of [3, 2.5, 2, 1.5, 1.25, 1]) { const q = Math.max(1, Math.round(want * d)) / d; if (t.w * q <= w && t.h * q <= h) { k = q; break; } }
         stone.hidden = !k; if (k) { stone.width = t.w; stone.height = t.h; stone.style.width = t.w * k + 'px'; stone.style.height = t.h * k + 'px'; stone.getContext('2d').drawImage(t.canvas, 0, 0); }
       }
       night();
@@ -110,7 +110,7 @@
       if (y > 0 && !btn && keys.offsetHeight) { e.preventDefault(); return rove(roving); } if (y < 0 && btn && !bone && keys.offsetHeight) { e.preventDefault(); return rove(roving); }
       if (btn && !bone && x) { e.preventDefault(); const l = [...sheet.querySelectorAll('.acts button')], to = l[l.indexOf(on) + x]; if (to) to.focus({ preventScroll: true }); return; }
       if (writing()) { if (k.length === 1) flash(k === ' ' ? 'space' : k.toLowerCase()); else if (k === 'Backspace') flash('back'); return; }
-      if (k === ' ' && btn) return; if (k === 'Backspace') { e.preventDefault(); flash('back'); rub(); } else if (k.length === 1) { e.preventDefault(); flash(k === ' ' ? 'space' : k.toLowerCase()); if (N.odd(k)) tell('The mason only has plain letters.'); else put(k); } else return;
+      if (k === ' ' && btn) return; if (k === 'Backspace') { e.preventDefault(); flash('back'); rub(); } else if (k.length === 1) { e.preventDefault(); flash(k === ' ' ? 'space' : k.toLowerCase()); if (N.odd(k)) tell('Only plain letters and digits.'); else put(k); } else return;
       if (!root.matchMedia('(pointer:coarse)').matches) line.focus({ preventScroll: true });       // so that the next space or Enter belongs to the line
     }
     const mute = e => e.stopPropagation(); doc.addEventListener('keydown', hear, true); doc.addEventListener('keyup', mute, true);

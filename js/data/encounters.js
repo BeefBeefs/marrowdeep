@@ -25,361 +25,361 @@
 
   /* ==================== anywhere ==================== */
 
-  meet('riddle', 'skull', 'A skull with a question', { light: [0.6, 2.4, 0.6, '#63d3b4', 0.05], again: 'The same skull. “A new one,” it says. “What goes down every night and never learns?” It is not a new one.' },
-    'A skull on a pile of books clears the throat it does not have. “What goes down every night and never learns?”', 1,
-    pick('“A gravedigger”', { odds: 45, help: ['wit', 35],
-      win: ['“Correct. I was hoping it would hurt.” It lets you have the book it was sitting on.', { xp: 9, marrow: 4 }],
-      lose: ['“The answer was the sun. But I like yours better.” It hums at you until you leave, and then a bit more.', { curse: ['Hummed at', 'skull', 2, [['critChance', 'add', -4]]] }] }),
-    pick('Admit you do not know', { win: ['“Honest,” it says. “Dull, but honest.” It has a little marrow put by for people who own up.', { xp: 4, marrow: 3 }] }),
-    pick('Kick it down the corridor', { win: ['It sails beautifully. You hear it land, and then you hear it swear. The books were hollow.', { gold: 5, flag: '#kicked', gone: 1 }] }));
+  meet('riddle', 'skull', 'A skull with a question', { light: [0.6, 2.4, 0.6, '#63d3b4', 0.05] },
+    'A skull asks: what goes down every night and never learns?', 1,
+    pick('Answer “a gravedigger”', { odds: 45, help: ['wit', 35],
+      win: ['That is the right answer.', { xp: 9, marrow: 4 }],
+      lose: ['That is the wrong answer.', { curse: ['Hummed at', 'skull', 2, [['critChance', 'add', -4]]] }] }),
+    pick('Admit you do not know', { win: ['The skull rewards your honesty.', { xp: 4, marrow: 3 }] }),
+    pick('Kick the skull away', { win: ['You find gold under its books.', { gold: 5, flag: '#kicked', gone: 1 }] }));
   meet('riddle2', 'skeleton', 'The skull you kicked', { w: 60, need: { flag: '#kicked', floor: 3 } },
-    'The skull you kicked has found a body. The body has found a spade.', 1,
+    'It is back with a body and a spade.', 1,
     pick('Apologise', { odds: 55, help: ['luck', 25],
-      win: ['“Well,” it says. “Nobody ever does that part.” It shakes your hand and lets you keep the hand.', { marrow: 7, clear: '#kicked' }],
-      lose: ['“And the books?” it says. You had not thought about the books.', { clear: '#kicked', fight: { who: 'skeleton', rank: 'elite', name: 'The skull you kicked' } }] }),
-    pick('Let it kick you back', { win: ['Fair is fair. It has excellent form.', { hurt: 6, xp: 8, clear: '#kicked', gone: 1 }] }),
-    pick('Kick it again', { win: ['It saw that coming. It has had nothing else to think about.', { clear: '#kicked', fight: { who: 'skeleton', rank: 'elite', name: 'The skull you kicked', pay: 1.5 } }] }));
+      win: ['It forgives you.', { marrow: 7, clear: '#kicked' }],
+      lose: ['It attacks.', { clear: '#kicked', fight: { who: 'skeleton', rank: 'elite', name: 'The skull you kicked' } }] }),
+    pick('Let it kick you', { win: ['It kicks you and leaves.', { hurt: 6, xp: 8, clear: '#kicked', gone: 1 }] }),
+    pick('Kick it again', { win: ['It attacks.', { clear: '#kicked', fight: { who: 'skeleton', rank: 'elite', name: 'The skull you kicked', pay: 1.5 } }] }));
 
-  meet('ferryman', 'ferryman', 'The ferryman', { need: { floor: 3 }, light: [0.8, 2.6, 0.7, '#ffcf7a', 0.08], again: 'The ferryman again, in another dry corridor. “Still late,” he says, of the river.' },
-    'A ferryman leans on his pole in a bone-dry corridor. “River’s late,” he says. “Fare’s the same.”', 3,
-    pick('Pay the fare', { cost: { gold: 10 }, win: ['You sit in the boat. It goes down, which is not what boats are for.', { skip: 1, flag: '#ferry' }] }),
-    pick('Wave, like a regular', { need: { flag: '#ferry', times: 3 }, win: ['He tips his hood. The fourth one is free. He has never had to say that before.', { skip: 1, clear: '#ferry' }] }),
-    pick('Offer to row', { cost: { life: 10 }, win: ['No water, so mostly you drag. He says you have the shoulders for it.', { xp: 3, buff: ['Boatman’s shoulders', 'chain', 3, [['attackDamage', 'more', 12]]] }] }),
-    pick('Wait with him a while', { win: ['No river. It is oddly restful. He shares his sandwich, which is also dry.', { heal: 10, xp: 2, learn: { rests: 1 } }] }));
+  meet('ferryman', 'ferryman', 'The ferryman', { need: { floor: 3 }, light: [0.8, 2.6, 0.7, '#ffcf7a', 0.08] },
+    'A ferryman offers to take you down for a fare.', 3,
+    pick('Pay the fare', { cost: { gold: 10 }, win: ['He takes you down.', { skip: 1, flag: '#ferry' }] }),
+    pick('Ask for a free ride', { need: { flag: '#ferry', times: 3 }, win: ['He takes you down for free.', { skip: 1, clear: '#ferry' }] }),
+    pick('Offer to row', { cost: { life: 10 }, win: ['You row for him.', { xp: 3, buff: ['Boatman’s shoulders', 'chain', 3, [['attackDamage', 'more', 12]]] }] }),
+    pick('Wait with him', { win: ['You rest together.', { heal: 10, xp: 2, learn: { rests: 1 } }] }));
 
-  meet('maud', 'maud', 'Maud, also a gravedigger', { need: { floor: 2 }, light: [0.5, 2.4, 0.6, '#ffb060', 0.1], again: 'Maud, up to her waist. “Oh, it’s you,” she says, moving her sandwiches out of reach.' },
-    'Another gravedigger is already at work here. Same hat. Better spade. “This one’s taken,” she says.', 0,
-    pick('Split the plot', { win: ['Half each. She counts it twice, out of respect.', { marrow: 4 }] }),
-    pick('Race her to the stairs', { win: ['You shake on it. She is already running.', { buff: ['Racing Maud', 'boots', 2, [['moveSpeed', 'inc', 25]]], next: ['maud2', 2], gone: 1 }] }),
-    pick('Offer for the spade', { cost: { gold: 12 }, win: ['“I’ve got another,” she says. She has nine.', { buff: ['Maud’s second best', 'spade', 4, [['physDamage', 'more', 16], ['spellDamage', 'more', 16]]] }] }));
+  meet('maud', 'maud', 'Maud, also a gravedigger', { need: { floor: 2 }, light: [0.5, 2.4, 0.6, '#ffb060', 0.1] },
+    'Maud, another gravedigger, is already digging here.', 0,
+    pick('Share the plot', { win: ['You each take half.', { marrow: 4 }] }),
+    pick('Race her to the stairs', { win: ['The race is on.', { buff: ['Racing Maud', 'boots', 2, [['moveSpeed', 'inc', 25]]], next: ['maud2', 2], gone: 1 }] }),
+    pick('Buy her spade', { cost: { gold: 12 }, win: ['She sells you her second one.', { buff: ['Maud’s second best', 'spade', 4, [['physDamage', 'more', 16], ['spellDamage', 'more', 16]]] }] }));
   meet('maud2', 'maud', 'Maud, waiting', { only: 1, light: [0.5, 2.4, 0.6, '#ffb060', 0.1] },
-    'Maud is sitting on a crate, eating an apple. “I’d have waited,” she says. “I did wait.”', 0,
-    pick('Admit defeat', { win: ['She gives you the core. There is good eating on a core.', { heal: 8, xp: 5 }] }),
-    pick('Say you won and came back', { odds: 35, help: ['luck', 30],
-      win: ['She thinks about it for a long time. Then she pays up, one coin of bone at a time.', { marrow: 12 }],
-      lose: ['She laughs so hard that something further down joins in.', { curse: ['Laughed at', 'mask', 2, [['allDamage', 'more', -8]]] }] }),
-    pick('“Double or nothing”', { win: ['“Double what?” she says, but she is gone, and so is your lunch.', { buff: ['Racing Maud', 'boots', 2, [['moveSpeed', 'inc', 25]]], next: ['maud3', 2], gone: 1 }] }));
+    'Maud has won the race and waits for you.', 0,
+    pick('Admit defeat', { win: ['She shares her apple.', { heal: 8, xp: 5 }] }),
+    pick('Claim you won', { odds: 35, help: ['luck', 30],
+      win: ['She believes you.', { marrow: 12 }],
+      lose: ['She laughs at you.', { curse: ['Laughed at', 'mask', 2, [['allDamage', 'more', -8]]] }] }),
+    pick('Ask for a rematch', { win: ['The next race is on.', { buff: ['Racing Maud', 'boots', 2, [['moveSpeed', 'inc', 25]]], next: ['maud3', 2], gone: 1 }] }));
   meet('maud3', 'maudsnare', 'Maud, upside down', { only: 1 },
-    'Maud is hanging by one foot from a snare. She has clearly been there a while. “Don’t,” she says.', 0,
-    pick('Cut her down', { win: ['“We never speak of this,” she says, and pays you not to. She will remember it, though.', { marrow: 8, flag: '#maud', gone: 1 }] }),
-    pick('Go through her pockets first', { win: ['Gold, string, and a note that says PUT IT BACK.', { gold: 18, flag: '#maudcross', gone: 1 }] }),
-    pick('Eat her lunch, slowly, in front of her', { win: ['Cheese and pickle. You cut her down after. You are not a monster.', { heal: 30, xp: 6, gone: 1 }] }));
+    'Maud hangs by one foot from a snare.', 0,
+    pick('Cut her down', { win: ['She owes you a favour.', { marrow: 8, flag: '#maud', gone: 1 }] }),
+    pick('Rob her', { win: ['You take her gold.', { gold: 18, flag: '#maudcross', gone: 1 }] }),
+    pick('Eat her lunch first', { win: ['You eat, then cut her down.', { heal: 30, xp: 6, gone: 1 }] }));
   meet('maud4', 'maud', 'Maud owes you one', { w: 45, need: { flag: '#maud', floor: 4 }, light: [0.5, 2.4, 0.7, '#ffb060', 0.1] },
-    'Maud has the kettle on. “Sit,” she says. “I owe you one, and I hate it.”', 0,
-    pick('Call it in', { win: ['She opens the good bag, sighs, and tells you to take one. One.', { draft: 1, clear: '#maud' }] }),
-    pick('Take the tea', { win: ['It is grey and it could wake the dead. In the next room, it does.', { heal: 45, mana: 100, map: 1, clear: '#maud' }] }),
-    pick('“Marrow will do”', { win: ['She pays by weight. She has been putting it by. She does not look at you.', { marrow: 14, clear: '#maud' }] }));
+    'She wants to repay you.', 0,
+    pick('Ask for a boon', { win: ['She lets you choose.', { draft: 1, clear: '#maud' }] }),
+    pick('Drink her tea', { win: ['The tea is strong.', { heal: 45, mana: 100, map: 1, clear: '#maud' }] }),
+    pick('Ask for marrow', { win: ['She pays in marrow.', { marrow: 14, clear: '#maud' }] }));
   meet('maud5', 'hole', 'A suspicious hole', { w: 45, need: { flag: '#maudcross', floor: 4 } },
-    'Somebody has dug a hole exactly where you were about to stand. A familiar hat is watching from behind a pillar.', 0,
-    pick('Step round it', { win: ['“Worth a try,” says the hat, and flicks you a bit of bone for being quick.', { xp: 5, marrow: 4, clear: '#maudcross' }] }),
-    pick('Fall in, to be polite', { cost: { life: 6 }, win: ['You fall for some time. She waves. She has very good manners, considering.', { skip: 1, clear: '#maudcross' }] }),
-    pick('Give the gold back', { cost: { gold: 12 }, win: ['She counts it, then counts you. “Fine,” she says. “Now I owe you one.”', { flag: '#maud', clear: '#maudcross' }] }));
+    'Maud has dug a trap in front of you.', 0,
+    pick('Step around it', { win: ['She pays you for noticing.', { xp: 5, marrow: 4, clear: '#maudcross' }] }),
+    pick('Fall in', { cost: { life: 6 }, win: ['You fall a long way.', { skip: 1, clear: '#maudcross' }] }),
+    pick('Return her gold', { cost: { gold: 12 }, win: ['She owes you a favour.', { flag: '#maud', clear: '#maudcross' }] }));
 
-  meet('years', 'merchant', 'A buyer of years', { need: { floor: 2 }, light: [0.8, 2.4, 0.6, '#d9b25f', 0.04], again: ['The hat has got taller. One of the jars behind him has your handwriting on it.', 'The hat now scrapes the ceiling. There are years in the window that look like yours, at half price.'] },
-    'A merchant in a very tall hat buys years. Yours, for preference. The jars behind him tick.', 3,
-    pick('Sell him one', { win: ['He pulls it out of your ear. You cannot remember which year it was. It had a dog in it.', { marrow: 9, flag: '#years', curse: ['A year short', 'hourglass', 'run', [['maxHp', 'more', -7]]] }] }),
-    pick('Sell him five', { win: ['Your twenties, he says, holding them to the light. You had wondered where those went.', { marrow: 30, flag: '#years', curse: ['Five years short', 'hourglass', 'run', [['maxHp', 'more', -28]]] }] }),
-    pick('Buy one', { cost: { gold: 16 }, win: ['It is not one of yours. Whoever had it was good at dancing.', { buff: ['Somebody’s best year', 'hourglass', 'run', [['maxHp', 'more', 12]]] }] }),
-    pick('Keep your years', { win: ['“They all go in the end,” he says, “and I pay better.” He gives you ten minutes, as a sample.', { xp: 3, heal: 12 }] }));
+  meet('years', 'merchant', 'A buyer of years', { need: { floor: 2 }, light: [0.8, 2.4, 0.6, '#d9b25f', 0.04] },
+    'A merchant buys years of your life.', 3,
+    pick('Sell 1 year', { win: ['He takes 1 year.', { marrow: 9, flag: '#years', curse: ['A year short', 'hourglass', 'run', [['maxHp', 'more', -7]]] }] }),
+    pick('Sell 5 years', { win: ['He takes 5 years.', { marrow: 30, flag: '#years', curse: ['Five years short', 'hourglass', 'run', [['maxHp', 'more', -28]]] }] }),
+    pick('Buy a year', { cost: { gold: 16 }, win: ['You get somebody’s best year.', { buff: ['Somebody’s best year', 'hourglass', 'run', [['maxHp', 'more', 12]]] }] }),
+    pick('Refuse', { win: ['He gives you a free sample.', { xp: 3, heal: 12 }] }));
 
-  meet('knight', 'knight', 'A wounded knight', { need: { floor: 2, not: '#knight' }, again: 'The knight is in a different puddle. “Much better,” he says. This one is deeper.' },
-    'A knight is sitting in a puddle of himself. “It’s not as bad as it looks,” he says. He is right. It is worse.', 2,
-    pick('Bandage him', { cost: { life: 8 }, win: ['You use your own scarf, and some of your own skin. He swears to repay you. They all swear.', { xp: 5, flag: '#knight' }] }),
-    pick('Give him a flask', { need: { flask: 1 }, cost: { flask: 1 }, win: ['He drinks it all, then looks at the empty bottle, then at you. He will remember this.', { xp: 9, marrow: 4, flag: '#knight' }] }),
-    pick('Sit with him', { win: ['He tells you about his horse. It was a very good horse.', { heal: 8, xp: 3, learn: { rests: 1 } }] }),
-    pick('Ask if he needs all that armour', { odds: 50, help: ['luck', 25],
-      win: ['“Take it,” he says. “It was squeaking.”', { gold: 6, buff: ['Second-hand plate', 'shield', 4, [['armour', 'inc', 35], ['damageTaken', 'more', -4]]] }],
-      lose: ['He finds the strength to hit you with some of it.', { hurt: 12 }] }));
+  meet('knight', 'knight', 'A wounded knight', { need: { floor: 2, not: '#knight' } },
+    'He is bleeding and asks for help.', 2,
+    pick('Bandage him', { cost: { life: 8 }, win: ['He promises to repay you.', { xp: 5, flag: '#knight' }] }),
+    pick('Give him a flask', { need: { flask: 1 }, cost: { flask: 1 }, win: ['He promises to repay you.', { xp: 9, marrow: 4, flag: '#knight' }] }),
+    pick('Sit with him', { win: ['You rest together.', { heal: 8, xp: 3, learn: { rests: 1 } }] }),
+    pick('Ask for his armour', { odds: 50, help: ['luck', 25],
+      win: ['He gives it to you.', { gold: 6, buff: ['Second-hand plate', 'shield', 4, [['armour', 'inc', 35], ['damageTaken', 'more', -4]]] }],
+      lose: ['He hits you with it.', { hurt: 12 }] }));
   meet('knight2', 'knightup', 'The knight, on his feet', { w: 55, need: { flag: '#knight', floor: 3 } },
-    'The knight you patched up is back on his feet. He has told everybody about you. Nobody down here was asking.', 0,
-    pick('Let him come along', { win: ['He goes in front. He narrates.', { buff: ['A grateful knight', 'sword', 4, [['allDamage', 'more', 12], ['damageTaken', 'more', -8]]], clear: '#knight', gone: 1 }] }),
-    pick('Ask for it in marrow', { win: ['He gives you a rib. He says he was not using that one.', { marrow: 11, clear: '#knight' }] }),
-    pick('Send him home', { win: ['He leaves you his pack, so as to run faster.', { xp: 7, loot: 'cache', clear: '#knight', gone: 1 }] }));
+    'The knight you helped can walk again.', 0,
+    pick('Let him join you', { win: ['He comes along.', { buff: ['A grateful knight', 'sword', 4, [['allDamage', 'more', 12], ['damageTaken', 'more', -8]]], clear: '#knight', gone: 1 }] }),
+    pick('Ask for marrow', { win: ['He pays you.', { marrow: 11, clear: '#knight' }] }),
+    pick('Send him home', { win: ['He leaves you his pack.', { xp: 7, loot: 'cache', clear: '#knight', gone: 1 }] }));
 
-  meet('cards', 'cards', 'A quiet game', { light: [0.6, 2.6, 0.8, '#ffcf7a', 0.1], again: 'The dead men are still playing. The same hand, by the look of it. Your chair pulls itself out.' },
-    'Four dead men are playing cards on a coffin lid. An empty chair pulls itself out for you.', 3,
-    pick('Play for gold', { cost: { gold: 8 }, odds: 45, help: ['luck', 28],
-      win: ['Three queens. One of them is looking at you.', { gold: 21, flag: '#cards' }],
-      lose: ['They had five aces between them, and no shame.', {}] }),
-    pick('Play for marrow', { cost: { marrow: 6 }, odds: 42, help: ['luck', 28],
-      win: ['You win a shin. Its owner asks to be excused from the next hand.', { marrow: 18, flag: '#cards' }],
-      lose: ['“House wins,” they say. You had wondered what the walls were made of.', {}] }),
-    pick('Deal from the bottom', { need: { stat: ['finesse', 14] }, odds: 60, help: ['finesse', 30],
-      win: ['It is a coffin lid. Everything on it is from the bottom.', { gold: 16, marrow: 5, flag: '#cards' }],
-      lose: ['One of them is still a very good shot.', { fight: { who: ['skeleton', 'shambler', 'skeleton'], n: 3, name: 'Sore loser', hp: 0.7, pay: 1.3 } }] }),
-    pick('Watch a few hands', { win: ['You learn a lot. Chiefly that nobody down here has blood pressure.', { xp: 4, buff: ['A feel for the cards', 'dice', 3, [['luck', 'add', 6]]] }] }));
+  meet('cards', 'cards', 'A quiet game', { light: [0.6, 2.6, 0.8, '#ffcf7a', 0.1] },
+    '4 dead men play cards and offer you a chair.', 3,
+    pick('Bet gold', { cost: { gold: 8 }, odds: 45, help: ['luck', 28],
+      win: ['You win.', { gold: 21, flag: '#cards' }],
+      lose: ['You lose your bet.', {}] }),
+    pick('Bet marrow', { cost: { marrow: 6 }, odds: 42, help: ['luck', 28],
+      win: ['You win.', { marrow: 18, flag: '#cards' }],
+      lose: ['You lose your bet.', {}] }),
+    pick('Cheat', { need: { stat: ['finesse', 14] }, odds: 60, help: ['finesse', 30],
+      win: ['You win.', { gold: 16, marrow: 5, flag: '#cards' }],
+      lose: ['They notice and attack.', { fight: { who: ['skeleton', 'shambler', 'skeleton'], n: 3, name: 'Sore loser', hp: 0.7, pay: 1.3 } }] }),
+    pick('Watch', { win: ['You learn the game.', { xp: 4, buff: ['A feel for the cards', 'dice', 3, [['luck', 'add', 6]]] }] }));
   meet('cards2', 'cards', 'Barred', { w: 40, need: { flag: '#cards', times: 3 }, light: [0.6, 2.6, 0.8, '#ffcf7a', 0.1] },
-    'The dead men have put up a sign. It has your face on it, quite a good likeness, and the word NO.', 0,
-    pick('Take the hint', { win: ['They have a collection, and pay you to keep walking. It is more than you ever won.', { gold: 14, clear: '#cards' }] }),
-    pick('One last hand', { cost: { gold: 20 }, odds: 42, help: ['luck', 30],
-      win: ['Five queens. All of them are looking at you.', { gold: 60, boon: 1, clear: '#cards' }],
-      lose: ['You leave with your hat. They let you keep the hat.', { clear: '#cards' }] }),
-    pick('Flip the coffin', { win: ['The man inside it had been keeping score.', { clear: '#cards', fight: { who: ['skeleton', 'shambler', 'shambler', 'skeleton'], n: 4, name: 'Card player', hp: 0.7, pay: 2 } }] }));
+    'The card players do not want you back.', 0,
+    pick('Leave', { win: ['They pay you to go.', { gold: 14, clear: '#cards' }] }),
+    pick('Play 1 more hand', { cost: { gold: 20 }, odds: 42, help: ['luck', 30],
+      win: ['You win a lot.', { gold: 60, boon: 1, clear: '#cards' }],
+      lose: ['You lose your bet.', { clear: '#cards' }] }),
+    pick('Knock the table over', { win: ['They attack.', { clear: '#cards', fight: { who: ['skeleton', 'shambler', 'shambler', 'skeleton'], n: 4, name: 'Card player', hp: 0.7, pay: 2 } }] }));
 
-  meet('door', 'door', 'A locked door', { again: 'The door again, or its brother. The breathing has a cold.' },
-    'A locked door. Something behind it is breathing. It has just stopped, to listen.', 1,
+  meet('door', 'door', 'A locked door', {},
+    'Something breathes behind it.', 1,
     pick('Pick the lock', { odds: 45, help: ['luck', 25],
-      win: ['A very old man, holding a box and his breath. “Take it,” he says. “I thought you were her.”', { gold: 9, marrow: 3, loot: 'cache' }],
-      lose: ['It was breathing because it was resting. It has finished resting.', { fight: { rank: 'elite', name: 'What was behind the door' } }] }),
-    pick('Knock', { win: ['It knocks back. You both feel a little better.', { heal: 8, xp: 3 }] }),
-    pick('Put a shoulder to it', { need: { stat: ['might', 14] }, odds: 65, help: ['might', 30],
-      win: ['The door gives up. Behind it is a cupboard, some gold, and somebody else’s hat, still warm.', { gold: 7, marrow: 6 }],
-      lose: ['It opens outwards. It opens outwards onto you.', { hurt: 12 }] }),
-    pick('Slide some gold under it', { cost: { gold: 5 }, win: ['A hand slides out a key, a button and a note. The note says NOT TONIGHT.', { xp: 3, flag: '#key' }] }));
+      win: ['An old man gives you his box.', { gold: 9, marrow: 3, loot: 'cache' }],
+      lose: ['An enemy comes out.', { fight: { rank: 'elite', name: 'What was behind the door' } }] }),
+    pick('Knock', { win: ['Something knocks back.', { heal: 8, xp: 3 }] }),
+    pick('Break it down', { need: { stat: ['might', 14] }, odds: 65, help: ['might', 30],
+      win: ['You find a cupboard.', { gold: 7, marrow: 6 }],
+      lose: ['The door hits you.', { hurt: 12 }] }),
+    pick('Slide gold under it', { cost: { gold: 5 }, win: ['You get a key back.', { xp: 3, flag: '#key' }] }));
   meet('door2', 'door', 'The other side of the door', { w: 50, need: { flag: '#key', floor: 4 } },
-    'A locked door. You know this breathing. In your pocket, the key turns over by itself.', 0,
-    pick('Use the key', { win: ['“You came,” it says. Nobody should be that pleased to see you. It has been saving you something.', { draft: 1, clear: '#key' }] }),
-    pick('Post the key back', { win: ['A long silence. Then a great deal of marrow comes under the door, wrapped as a present.', { marrow: 13, clear: '#key' }] }),
-    pick('Lock it twice', { win: ['The breathing stops. Yours gets much easier.', { heal: 35, buff: ['Locked in', 'key', 3, [['damageTaken', 'more', -8]]], clear: '#key' }] }));
+    'Your key fits this locked door.', 0,
+    pick('Use the key', { win: ['Somebody has a gift for you.', { draft: 1, clear: '#key' }] }),
+    pick('Return the key', { win: ['Marrow comes out under the door.', { marrow: 13, clear: '#key' }] }),
+    pick('Lock it twice', { win: ['You rest in safety.', { heal: 35, buff: ['Locked in', 'key', 3, [['damageTaken', 'more', -8]]], clear: '#key' }] }));
 
-  meet('altar', 'altar', 'A thirsty altar', { light: [0.8, 2.8, 0.8, '#e2533a', 0.08], again: 'The altar has been cleaned. It has put out a slightly larger bowl.' },
-    'An altar with a bowl. The bowl is empty, and seems to feel that this is your fault.', 3,
-    pick('Bleed in it', { cost: { life: 18 }, win: ['The bowl warms up. So do you.', { buff: ['Paid in blood', 'blood', 4, [['allDamage', 'more', 20]]], learn: { lowHpTime: 3 } }] }),
-    pick('Fill it with gold', { cost: { gold: 14 }, odds: 60, help: ['luck', 25],
-      win: ['It eats the gold with a noise like a drawer of spoons, and gives you something it had been saving.', { boon: 0 }],
-      lose: ['It wanted blood. It keeps the gold.', {}] }),
-    pick('Open a vein properly', { need: { voc: 'flagellant' }, cost: { life: 45 }, win: ['The altar asks if you are all right. Altars do not ask that.', { boon: 1, buff: ['Showing off', 'blood', 4, [['desperateDamage', 'more', 30]]] }] }),
-    pick('Leave it empty', { win: ['It sulks. A thing that sulks is strangely good company.', { ward: 12, xp: 2, learn: { shrines: 1 } }] }));
+  meet('altar', 'altar', 'A thirsty altar', { light: [0.8, 2.8, 0.8, '#e2533a', 0.08] },
+    'Its bowl is empty.', 3,
+    pick('Give blood', { cost: { life: 18 }, win: ['The altar accepts.', { buff: ['Paid in blood', 'blood', 4, [['allDamage', 'more', 20]]], learn: { lowHpTime: 3 } }] }),
+    pick('Give gold', { cost: { gold: 14 }, odds: 60, help: ['luck', 25],
+      win: ['The altar accepts.', { boon: 0 }],
+      lose: ['The altar only wanted blood.', {}] }),
+    pick('Give a lot of blood', { need: { voc: 'flagellant' }, cost: { life: 45 }, win: ['The altar accepts.', { boon: 1, buff: ['Showing off', 'blood', 4, [['desperateDamage', 'more', 30]]] }] }),
+    pick('Leave it empty', { win: ['You keep the altar company.', { ward: 12, xp: 2, learn: { shrines: 1 } }] }));
 
-  meet('well', 'well', 'A wishing well', { again: 'The well. Somebody at the bottom has started a list, and would like to go through it.' },
-    'A wishing well. Somebody at the bottom is taking the wishes personally.', 1,
+  meet('well', 'well', 'A wishing well', {},
+    'A coin might grant a wish.', 1,
     pick('Drop a coin', { cost: { gold: 3 }, odds: 55, help: ['luck', 25],
-      win: ['“Granted,” says the well, wearily.', { buff: ['Granted', 'star', 4, [['marrowGain', 'inc', 25], ['goldGain', 'inc', 25]]] }],
-      lose: ['It throws the coin back. There is an arm attached.', { hurt: 6, gold: 3 }] }),
-    pick('Shout down it', { win: ['The echo gives directions. It sounds like you, but better informed.', { map: 1, xp: 3 }] }),
-    pick('Climb down', { cost: { life: 10 }, win: ['There was a rope. Halfway down there was no longer a rope.', { skip: 1 }] }));
+      win: ['Your wish comes true.', { buff: ['Granted', 'star', 4, [['marrowGain', 'inc', 25], ['goldGain', 'inc', 25]]] }],
+      lose: ['An arm throws it back.', { hurt: 6, gold: 3 }] }),
+    pick('Shout into it', { win: ['The echo tells you the way.', { map: 1, xp: 3 }] }),
+    pick('Climb down', { cost: { life: 10 }, win: ['The rope ends early and you fall.', { skip: 1 }] }));
 
-  meet('mirror', 'mirror', 'A tall mirror', { light: [0.8, 2.2, 0.5, '#9ad4ff', 0.03], again: ['The mirror again. Your reflection is already there, waiting, with its arms folded.', 'The mirror. Your reflection has sent somebody else.'] },
-    'A tall mirror. Your reflection is a moment late, and looks better rested.', 3,
-    pick('Swap places', { win: ['It is lovely in there. Everything is on the wrong side, including your heart.', { heal: 70, curse: ['The wrong way round', 'eye', 3, [['attackSpeed', 'more', -10]]] }] }),
-    pick('Break it', { win: ['Seven years, all at once. The bits are worth something.', { marrow: 9, curse: ['Seven years', 'brokenshield', 5, [['luck', 'add', -10], ['critChance', 'add', -3]]] }] }),
-    pick('Demand your boots back', { win: ['It steps out. It really does look well.', { fight: { who: 'shade', rank: 'elite', name: 'You, but rested', pay: 1.5 } }] }),
-    pick('Straighten your hat', { win: ['“Better,” says the reflection.', { ward: 12, xp: 3 }] }));
+  meet('mirror', 'mirror', 'A tall mirror', { light: [0.8, 2.2, 0.5, '#9ad4ff', 0.03] },
+    'Your reflection looks healthier than you.', 3,
+    pick('Swap places', { win: ['You take its place.', { heal: 70, curse: ['The wrong way round', 'eye', 3, [['attackSpeed', 'more', -10]]] }] }),
+    pick('Break the mirror', { win: ['You sell the pieces.', { marrow: 9, curse: ['Seven years', 'brokenshield', 5, [['luck', 'add', -10], ['critChance', 'add', -3]]] }] }),
+    pick('Challenge it', { win: ['Your reflection attacks.', { fight: { who: 'shade', rank: 'elite', name: 'You, but rested', pay: 1.5 } }] }),
+    pick('Straighten your hat', { win: ['Your reflection approves.', { ward: 12, xp: 3 }] }));
 
-  meet('hanged', 'hanged', 'A hanged man', { again: 'The hanged man, a little longer than before. “You should try it,” he says. “Marvellous for the back.”' },
-    'A hanged man, in good spirits. “Don’t get up,” he says.', 1,
+  meet('hanged', 'hanged', 'A hanged man', {},
+    'He greets you.', 1,
     pick('Cut him down', { odds: 62, help: ['finesse', 20],
-      win: ['“Been up there since the war,” he says. “Who won?” He falls in behind you.', { buff: ['The hanged man', 'ghost', 2, [['minionCount', 'add', 1]]], gone: 1 }],
-      lose: ['He had been holding up the ceiling.', { hurt: 12 }] }),
-    pick('Ask about the view', { win: ['He can see the whole floor from there. He turns slowly while he tells you.', { map: 1, xp: 3 }] }),
-    pick('Go through his pockets', { win: ['He cannot stop you. He tuts, though, and it stays with you.', { gold: 9, curse: ['Tutted at', 'eye', 2, [['luck', 'add', -6]]] }] }));
+      win: ['He joins you.', { buff: ['The hanged man', 'ghost', 2, [['minionCount', 'add', 1]]], gone: 1 }],
+      lose: ['The ceiling falls on you.', { hurt: 12 }] }),
+    pick('Ask about the view', { win: ['He describes the floor.', { map: 1, xp: 3 }] }),
+    pick('Rob him', { win: ['You take his gold.', { gold: 9, curse: ['Tutted at', 'eye', 2, [['luck', 'add', -6]]] }] }));
 
-  meet('ghostgirl', 'ghostgirl', 'A small ghost', { gone: 1, light: [0.6, 2.4, 0.7, '#9fd8e8', 0.05], again: 'The small ghost has lost her ball again. She is looking at your feet and trying not to laugh.' },
-    'A small ghost has lost her ball. You are standing on it.', 0,
-    pick('Give it back', { win: ['She says thank you, which is more than the big ones do.', { heal: 10, xp: 3 }] }),
-    pick('Play for a while', { win: ['She wins forty to nothing. She can go through walls, and you feel that should have come up earlier.', { xp: 9, curse: ['Out of breath', 'wing', 1, [['attackSpeed', 'more', -10]]] }] }),
-    pick('Keep it. It is a good ball', { win: ['It bounces exactly right. Behind you, something very quiet starts looking for a grown-up.', { buff: ['A good ball', 'gem', 4, [['dodge', 'add', 7]]], flag: '#ball' }] }));
+  meet('ghostgirl', 'ghostgirl', 'A small ghost', { gone: 1, light: [0.6, 2.4, 0.7, '#9fd8e8', 0.05] },
+    'She has lost her ball.', 0,
+    pick('Give it back', { win: ['She thanks you.', { heal: 10, xp: 3 }] }),
+    pick('Play with her', { win: ['She wins.', { xp: 9, curse: ['Out of breath', 'wing', 1, [['attackSpeed', 'more', -10]]] }] }),
+    pick('Keep the ball', { win: ['Her mother starts to look for you.', { buff: ['A good ball', 'gem', 4, [['dodge', 'add', 7]]], flag: '#ball' }] }));
   meet('ghostmum', 'ghostmum', 'A tall ghost', { w: 55, gone: 1, need: { flag: '#ball', floor: 3 }, light: [1, 3, 0.9, '#9fd8e8', 0.05] },
-    'A very tall ghost asks if you have seen a ball. She is asking calmly. The walls are not calm.', 0,
-    pick('Hand it over', { win: ['She pats your head. You will get the feeling back by spring.', { mana: 100, xp: 5, clear: '#ball' }] }),
-    pick('“What ball?”', { odds: 35, help: ['luck', 35],
-      win: ['“My mistake,” she says, and tips you for your trouble. You will think about this at night.', { marrow: 15, clear: '#ball' }],
-      lose: ['It bounces, once, in your pocket.', { clear: '#ball', fight: { who: 'shade', rank: 'elite', name: 'Somebody’s mother', pay: 1.3 } }] }),
-    pick('Tell her how well her girl plays', { need: { stat: ['wit', 12] }, win: ['Forty to nothing, you say. She glows. It is difficult to look at.', { heal: 40, xp: 8, buff: ['A proud mother', 'moon', 3, [['damageTaken', 'more', -8]]], clear: '#ball' }] }));
+    'She looks for her daughter’s ball.', 0,
+    pick('Hand it over', { win: ['She thanks you.', { mana: 100, xp: 5, clear: '#ball' }] }),
+    pick('Lie', { odds: 35, help: ['luck', 35],
+      win: ['She believes you.', { marrow: 15, clear: '#ball' }],
+      lose: ['She hears the ball and attacks.', { clear: '#ball', fight: { who: 'shade', rank: 'elite', name: 'Somebody’s mother', pay: 1.3 } }] }),
+    pick('Praise her daughter', { need: { stat: ['wit', 12] }, win: ['She is proud.', { heal: 40, xp: 8, buff: ['A proud mother', 'moon', 3, [['damageTaken', 'more', -8]]], clear: '#ball' }] }));
 
-  meet('taxman', 'clerk', 'Death duties', { need: { deaths: 5 }, light: [0.8, 2.2, 0.6, '#ffcf7a', 0.06], again: 'The same clerk, a thicker file. “{deaths} now,” he says, and licks his pencil.' },
-    'A clerk has your file open on his desk. “{deaths} deaths,” he says, “and not one of them declared.”', 2,
-    pick('Pay up', { cost: { gold: 8 }, win: ['Stamp, stamp, stamp. You have never felt so legally dead.', { buff: ['Fully stamped', 'scroll', 'run', [['marrowGain', 'inc', 10]]] }] }),
+  meet('taxman', 'clerk', 'A tax clerk', { need: { deaths: 5 }, light: [0.8, 2.2, 0.6, '#ffcf7a', 0.06] },
+    'A clerk demands taxes on your deaths ({deaths}).', 2,
+    pick('Pay', { cost: { gold: 8 }, win: ['Your papers are in order.', { buff: ['Fully stamped', 'scroll', 'run', [['marrowGain', 'inc', 10]]] }] }),
     pick('Dispute it', { odds: 40, help: ['wit', 40],
-      win: ['“It appears that we owe you,” he says. It causes him real pain.', { gold: 20 }],
-      lose: ['He finds two more.', { curse: ['Under audit', 'scales', 4, [['goldGain', 'inc', -35]]] }] }),
-    pick('Run for it', { win: ['He does not chase you. He writes down which way you went.', { xp: 2, buff: ['Fleeing the scene', 'footprints', 3, [['moveSpeed', 'inc', 20]]] }] }),
-    pick('Invoice him for the interruption', { need: { voc: 'tollkeeper' }, win: ['“Professional courtesy,” he says, paying. You both nod for slightly too long.', { gold: 18, xp: 4 }] }));
+      win: ['He pays you back.', { gold: 20 }],
+      lose: ['He starts an audit.', { curse: ['Under audit', 'scales', 4, [['goldGain', 'inc', -35]]] }] }),
+    pick('Run away', { win: ['He does not follow you.', { xp: 2, buff: ['Fleeing the scene', 'footprints', 3, [['moveSpeed', 'inc', 20]]] }] }),
+    pick('Send him a bill', { need: { voc: 'tollkeeper' }, win: ['He pays it.', { gold: 18, xp: 4 }] }));
 
-  meet('owngrave', 'owngrave', 'A fresh grave', { need: { deaths: 3 }, again: ['Your grave. Somebody has been keeping it nice.', 'Your grave. There is a bench now.'] },
-    'A fresh grave with your name on the stone. For once they have spelled it right.', 2,
-    pick('Lie down for a minute', { odds: 75, help: ['vigor', 20],
-      win: ['It fits. You get up anyway, out of habit.', { heal: 40, learn: { rests: 1 } }],
-      lose: ['Somebody starts filling it in.', { heal: 15, curse: ['Half buried', 'coffin', 2, [['moveSpeed', 'inc', -20], ['attackSpeed', 'more', -6]]] }] }),
+  meet('owngrave', 'owngrave', 'A fresh grave', { need: { deaths: 3 } },
+    'It has your name on it.', 2,
+    pick('Lie down', { odds: 75, help: ['vigor', 20],
+      win: ['You rest well.', { heal: 40, learn: { rests: 1 } }],
+      lose: ['Somebody starts to fill it in.', { heal: 15, curse: ['Half buried', 'coffin', 2, [['moveSpeed', 'inc', -20], ['attackSpeed', 'more', -6]]] }] }),
     pick('Dig it up', { odds: 58, help: ['might', 25],
-      win: ['It is you. You had some good things.', { marrow: 9, loot: 'chest' }],
-      lose: ['It is you. You are cross about it.', { fight: { who: 'shambler', rank: 'elite', name: 'You, from a while ago' } }] }),
-    pick('Correct the date', { win: ['You put tomorrow. It never hurts to be ready. There turns out to be a deposit.', { xp: 4, marrow: 3 }] }),
-    pick('Leave flowers', { need: { burials: 1 }, win: ['You have been buried before. You know what you like.', { marrow: 8, heal: 10 }] }));
+      win: ['You find your old belongings.', { marrow: 9, loot: 'chest' }],
+      lose: ['Your old body attacks.', { fight: { who: 'shambler', rank: 'elite', name: 'You, from a while ago' } }] }),
+    pick('Correct the date', { win: ['You find some marrow.', { xp: 4, marrow: 3 }] }),
+    pick('Leave flowers', { need: { burials: 1 }, win: ['You pay your respects.', { marrow: 8, heal: 10 }] }));
 
-  meet('campfire', 'campfire', 'A fire and no cook', { w: 9, light: [0.4, 4, 1.4, '#ff9a48', 0.18], again: 'The fire again, and the stew. There is an extra bowl. It has a name on it, and the name is Next.' },
-    'A campfire, still lit, with a stew on it. One set of footprints leads up to it. None lead away.', 1,
+  meet('campfire', 'campfire', 'A campfire', { w: 9, light: [0.4, 4, 1.4, '#ff9a48', 0.18] },
+    'A stew cooks on an unattended fire.', 1,
     pick('Eat the stew', { odds: 68, help: ['vigor', 22],
-      win: ['Excellent. Slightly gamey.', { heal: 45, buff: ['Well fed', 'flame', 3, [['maxHp', 'more', 8]]] }],
-      lose: ['You find a boot. You find what was in the boot.', { hurt: 10, curse: ['Stew', 'vial', 2, [['healPower', 'more', -25]]] }] }),
-    pick('Warm your hands', { win: ['Ten good minutes. The pot bubbles your name, but only once.', { heal: 15, learn: { rests: 1 } }] }),
-    pick('Look in the pot first', { win: ['A boot, and the gold that was in the boot. You are no longer hungry.', { gold: 7, xp: 2 }] }));
+      win: ['The stew is good.', { heal: 45, buff: ['Well fed', 'flame', 3, [['maxHp', 'more', 8]]] }],
+      lose: ['The stew is bad.', { hurt: 10, curse: ['Stew', 'vial', 2, [['healPower', 'more', -25]]] }] }),
+    pick('Warm your hands', { win: ['You rest.', { heal: 15, learn: { rests: 1 } }] }),
+    pick('Search the pot', { win: ['You find a boot with gold.', { gold: 7, xp: 2 }] }));
 
-  meet('dog', 'dog', 'A dog, or the frame of one', { need: { not: '#dog' }, again: 'The dog again. It has brought you another bone. It is the same man.' },
-    'A dog, or the frame of one. It has brought you a thigh bone, and would like it thrown.', 0,
+  meet('dog', 'dog', 'A bone dog', { need: { not: '#dog' } },
+    'A bone dog brings you a bone to throw.', 0,
     pick('Throw it', { odds: 55, help: ['luck', 25],
-      win: ['It comes back with something else entirely.', { gold: 8, loot: 'chest' }],
-      lose: ['It comes back with the same bone. It is so happy.', { xp: 4, heal: 4 }] }),
-    pick('Keep the bone', { win: ['The dog watches you put it in the bag. You feel that.', { marrow: 6 }] }),
-    pick('Scratch where its ear was', { win: ['Its tail falls off from wagging. It brings you the tail.', { heal: 6, xp: 2, flag: '#dog' }] }));
+      win: ['It brings back something better.', { gold: 8, loot: 'chest' }],
+      lose: ['It brings back the same bone.', { xp: 4, heal: 4 }] }),
+    pick('Keep the bone', { win: ['You put it in your bag.', { marrow: 6 }] }),
+    pick('Scratch its ear', { win: ['It likes you.', { heal: 6, xp: 2, flag: '#dog' }] }));
   meet('dog2', 'dog', 'The same dog', { w: 50, need: { flag: '#dog', floor: 3 } },
-    'The bone dog has followed you down. It has a stick now. The stick is a rib.', 0,
-    pick('Take it along', { win: ['It walks to heel, or to where your heel will be if you keep this up.', { buff: ['A bone dog', 'bone', 3, [['minionCount', 'add', 1], ['minionDamage', 'inc', 15]]], clear: '#dog', gone: 1 }] }),
-    pick('Say “fetch”', { win: ['It is gone for some time. You hear a scream, and then paws.', { gold: 6, loot: 'cache', clear: '#dog' }] }),
-    pick('Send it home', { win: ['It goes. It looks back eleven times. It has left you the rib.', { marrow: 11, clear: '#dog', gone: 1 }] }));
+    'The bone dog has followed you.', 0,
+    pick('Take it along', { win: ['It joins you.', { buff: ['A bone dog', 'bone', 3, [['minionCount', 'add', 1], ['minionDamage', 'inc', 15]]], clear: '#dog', gone: 1 }] }),
+    pick('Say “fetch”', { win: ['It brings you loot.', { gold: 6, loot: 'cache', clear: '#dog' }] }),
+    pick('Send it home', { win: ['It leaves you a rib.', { marrow: 11, clear: '#dog', gone: 1 }] }));
 
-  meet('mimic', 'mimic', 'A chest, honestly', { need: { floor: 2 }, again: 'A chest with a bow on it. It has been practising.' },
-    'A chest. It is trying very hard to look like a chest.', 2,
-    pick('Open it anyway', { win: ['It opens you back.', { fight: { who: 'reliquary', rank: 'elite', name: 'The chest', pay: 1.5 } }] }),
-    pick('Feed it', { cost: { gold: 3 }, odds: 58, help: ['luck', 25],
-      win: ['It chews, considers, and coughs up the last customer’s effects.', { gold: 13, loot: 'cache' }],
-      lose: ['It prefers fingers.', { hurt: 9 }] }),
-    pick('Admire the woodwork', { win: ['The hinges squeak. The lid goes a little pink. It tips you.', { xp: 4, gold: 3, marrow: 2 }] }));
+  meet('mimic', 'mimic', 'A living chest', { need: { floor: 2 } },
+    'This chest looks alive.', 2,
+    pick('Open it', { win: ['It attacks.', { fight: { who: 'reliquary', rank: 'elite', name: 'The chest', pay: 1.5 } }] }),
+    pick('Feed it gold', { cost: { gold: 3 }, odds: 58, help: ['luck', 25],
+      win: ['It spits out loot.', { gold: 13, loot: 'cache' }],
+      lose: ['It bites you.', { hurt: 9 }] }),
+    pick('Praise it', { win: ['It pays you.', { xp: 4, gold: 3, marrow: 2 }] }));
 
-  meet('fiddler', 'fiddler', 'A dead fiddler', { again: 'The dead fiddler has been rehearsing. He now knows one tune, and more of the other.' },
-    'A dead fiddler knows one tune, and most of another.', 2,
-    pick('Throw him some gold', { cost: { gold: 5 }, win: ['It is the quick one. Your feet find out before you do.', { buff: ['A catchy tune', 'speed', 4, [['attackSpeed', 'more', 10], ['moveSpeed', 'inc', 10]]] }] }),
-    pick('Ask for the other one', { odds: 50, help: ['wit', 30],
-      win: ['Tonight he finds the ending. You both cry, he from the ears.', { xp: 7, mana: 100, buff: ['A finished tune', 'moon', 4, [['cooldownRate', 'inc', 20], ['healPower', 'more', 10]]] }],
-      lose: ['It stops just before the end. It will do that in your head for hours.', { curse: ['An unfinished tune', 'hourglass', 2, [['cooldownRate', 'inc', -15], ['critChance', 'add', -3]]] }] }),
-    pick('Listen politely', { win: ['He plays the one he knows, slowly, so as to have something for the evening.', { mana: 50, heal: 8, xp: 1 }] }));
+  meet('fiddler', 'fiddler', 'A dead fiddler', {},
+    'He knows 1 tune and most of another.', 2,
+    pick('Pay for the first', { cost: { gold: 5 }, win: ['He plays a fast tune.', { buff: ['A catchy tune', 'speed', 4, [['attackSpeed', 'more', 10], ['moveSpeed', 'inc', 10]]] }] }),
+    pick('Ask for the second', { odds: 50, help: ['wit', 30],
+      win: ['He remembers the ending.', { xp: 7, mana: 100, buff: ['A finished tune', 'moon', 4, [['cooldownRate', 'inc', 20], ['healPower', 'more', 10]]] }],
+      lose: ['He forgets the ending.', { curse: ['An unfinished tune', 'hourglass', 2, [['cooldownRate', 'inc', -15], ['critChance', 'add', -3]]] }] }),
+    pick('Listen', { win: ['He plays slowly.', { mana: 50, heal: 8, xp: 1 }] }));
 
-  meet('scribe', 'scribe', 'A collector of last words', { need: { runs: 2 }, light: [0.7, 2, 0.5, '#ffcf7a', 0.08], again: 'The scribe turns to your page. There are several entries. “We can always use the best one,” he says.' },
-    'A scribe is collecting last words. “No hurry,” he says, looking at your boots, then your wounds. “Well.”', 1,
+  meet('scribe', 'scribe', 'A collector of last words', { need: { runs: 2 }, light: [0.7, 2, 0.5, '#ffcf7a', 0.08] },
+    'A scribe wants to write down yours.', 1,
     pick('Say something noble', { odds: 45, help: ['wit', 35],
-      win: ['“Oh, that’s good,” he says, and spells it wrong.', { xp: 13 }],
-      lose: ['“I’ve got that one nine times,” he says. “Four of them are yours.”', { xp: 2 }] }),
-    pick('Read what the others said', { win: ['Mostly “what was that” and “it’s fine”. You take notes.', { xp: 2, buff: ['Forewarned', 'book', 2, [['damageTaken', 'more', -6]]] }] }),
-    pick('Sign for collection on death', { cost: { life: 6 }, win: ['The form asks for a reason for leaving. You write: pending.', { buff: ['Paid on death', 'quill', 'run', [['deathMarrow', 'add', 10]]] }] }));
+      win: ['He writes it down.', { xp: 13 }],
+      lose: ['He has heard it before.', { xp: 2 }] }),
+    pick('Read his book', { win: ['You learn how others died.', { xp: 2, buff: ['Forewarned', 'book', 2, [['damageTaken', 'more', -6]]] }] }),
+    pick('Sign up for a payout', { cost: { life: 6 }, win: ['You are paid when you die.', { buff: ['Paid on death', 'quill', 'run', [['deathMarrow', 'add', 10]]] }] }));
 
-  meet('coffinman', 'coffinman', 'A salesman', { need: { floor: 3 }, again: 'The salesman remembers you. “You have a look of oak about you now,” he says.' },
-    'A salesman invites you to try a coffin. “No obligation,” he says. “Everyone buys in the end.”', 2,
-    pick('Try it for size', { odds: 68, help: ['vigor', 15],
-      win: ['Silk. Actual silk. He has to knock twice to get you out.', { heal: 35 }],
-      lose: ['The lid is self-closing. It is a feature.', { curse: ['Shut in', 'coffin', 2, [['lightRadius', 'inc', -30], ['moveSpeed', 'inc', -15]]] }] }),
-    pick('Buy the insurance', { need: { floor: 5 }, cost: { gold: 38 }, win: ['You read the small print. The small print says ONCE.', { revive: 1 }] }),
-    pick('Take a brochure', { win: ['It is thick card. You put it down your shirt.', { xp: 2, buff: ['Good card stock', 'chest', 3, [['armour', 'inc', 15], ['damageTaken', 'more', -3]]] }] }));
+  meet('coffinman', 'coffinman', 'A salesman', { need: { floor: 3 } },
+    'A salesman invites you to try a coffin.', 2,
+    pick('Try it', { odds: 68, help: ['vigor', 15],
+      win: ['You rest well.', { heal: 35 }],
+      lose: ['The lid locks you in.', { curse: ['Shut in', 'coffin', 2, [['lightRadius', 'inc', -30], ['moveSpeed', 'inc', -15]]] }] }),
+    pick('Buy life insurance', { need: { floor: 5 }, cost: { gold: 38 }, win: ['It brings you back once.', { revive: 1 }] }),
+    pick('Take a brochure', { win: ['You wear it under your shirt.', { xp: 2, buff: ['Good card stock', 'chest', 3, [['armour', 'inc', 15], ['damageTaken', 'more', -3]]] }] }));
 
-  meet('tapeboy', 'tapeboy', 'The undertaker’s boy', { w: 60, need: { low: 0.5 }, again: 'The boy with the tape is back. “You have shrunk,” he says. “It happens. We allow for it.”' },
-    'A boy with a tape measure has been following you for some time. “No rush,” he says.', 0,
-    pick('Hold still for him', { win: ['He writes it down, relieved. For some reason so are you.', { heal: 25 }] }),
-    pick('Pay for the good box', { cost: { gold: 8 }, win: ['“For cash we can hold off a bit,” he says. He is about nine.', { heal: 65 }] }),
-    pick('Give him the wrong height', { win: ['They cannot bury you until it is sorted out.', { heal: 8, buff: ['Wrong size', 'tombstone', 4, [['lastStand', 'add', 20], ['desperateDamage', 'more', 25]]] }] }));
+  meet('tapeboy', 'tapeboy', 'The undertaker’s boy', { w: 60, need: { low: 0.5 } },
+    'He wants to measure you.', 0,
+    pick('Hold still', { win: ['He measures you.', { heal: 25 }] }),
+    pick('Pay for a good coffin', { cost: { gold: 8 }, win: ['He agrees to wait.', { heal: 65 }] }),
+    pick('Give a wrong height', { win: ['Your funeral is delayed.', { heal: 8, buff: ['Wrong size', 'tombstone', 4, [['lastStand', 'add', 20], ['desperateDamage', 'more', 25]]] }] }));
 
-  meet('hole', 'hole', 'A hole', { again: 'A hole. The sign now says HOLE, SEE OVER.' },
-    'A hole. Next to it is a sign that says HOLE.', 1,
-    pick('Jump in', { cost: { life: 10 }, win: ['The sign was accurate. It could have said more.', { skip: 1 }] }),
-    pick('Fill it in', { win: ['Force of habit. From the bottom, something says “oh, come on”.', { xp: 3, marrow: 2 }] }),
-    pick('Read the back of the sign', { odds: 50,
-      win: ['It is a map. Somebody was going to do this properly and then lost heart.', { map: 1, gold: 6 }],
-      lose: ['It says HOLE again, for people coming the other way.', { xp: 2 }] }));
+  meet('hole', 'hole', 'A hole', {},
+    'It leads down, and a sign stands next to it.', 1,
+    pick('Jump in', { cost: { life: 10 }, win: ['You fall a long way.', { skip: 1 }] }),
+    pick('Fill it in', { win: ['You find some marrow.', { xp: 3, marrow: 2 }] }),
+    pick('Read the sign', { odds: 50,
+      win: ['It shows a map.', { map: 1, gold: 6 }],
+      lose: ['It only says HOLE.', { xp: 2 }] }));
 
-  meet('teeth', 'teeth', 'The going rate for teeth', { need: { floor: 2 }, again: 'The woman with the sack looks at your mouth the way a farmer looks at a field.' },
-    'A woman with a heavy sack pays the going rate for teeth. The sack chatters.', 2,
-    pick('Sell one', { cost: { life: 7 }, win: ['She gives you a string and points at a door. She has done this before.', { gold: 13 }] }),
-    pick('Sell the lot', { win: ['You say it’s been a pleasure. It comes out as weather.', { gold: 42, curse: ['Toothless', 'tooth', 'run', [['healPower', 'more', -30]]] }] }),
-    pick('Smile with your mouth shut', { win: ['“Shy,” she says, and gives you her card. The card is a molar.', { xp: 3, marrow: 1 }] }));
+  meet('teeth', 'teeth', 'A tooth buyer', { need: { floor: 2 } },
+    'A woman buys teeth.', 2,
+    pick('Sell 1 tooth', { cost: { life: 7 }, win: ['She pulls it out.', { gold: 13 }] }),
+    pick('Sell all your teeth', { win: ['She pulls them all out.', { gold: 42, curse: ['Toothless', 'tooth', 'run', [['healPower', 'more', -30]]] }] }),
+    pick('Refuse', { win: ['She gives you a tooth.', { xp: 3, marrow: 1 }] }));
 
-  meet('guards', 'guards', 'Two guards, one door', { again: '“One of us always lies,” says the first guard. “Last time it was him. He is on his break again.”' },
-    '“One of us always lies,” says the first guard. “The other one’s on his break.”', 1,
-    pick('Believe the liar', { odds: 50, help: ['wit', 35],
-      win: ['He says there is nothing in there. There is a great deal in there.', { gold: 10, loot: 'chest' }],
-      lose: ['He says mind the step. There is no step. There is no floor.', { hurt: 10 }] }),
-    pick('Ask the one on his break', { win: ['He tells you everything. He is not being paid to lie.', { map: 1, xp: 3 }] }),
-    pick('Point out that the wall ends', { need: { stat: ['wit', 13] }, win: ['They look at the end of the wall. They look at each other. It has been forty years.', { xp: 10, marrow: 5 }] }));
+  meet('guards', 'guards', 'Two guards, one door', {},
+    '1 of them always lies.', 1,
+    pick('Trust the liar', { odds: 50, help: ['wit', 35],
+      win: ['You find what he denied.', { gold: 10, loot: 'chest' }],
+      lose: ['You fall into a hole.', { hurt: 10 }] }),
+    pick('Ask the other one', { win: ['He describes the floor.', { map: 1, xp: 3 }] }),
+    pick('Walk around the wall', { need: { stat: ['wit', 13] }, win: ['They never noticed the gap.', { xp: 10, marrow: 5 }] }));
 
-  meet('beggarking', 'beggarking', 'A king, he says', { need: { gold: 25 }, again: 'The king has a second paper crown, for visits abroad. He still asks for a tenth. He calls it an eighth.' },
-    'A beggar in a paper crown asks for a tenth. He has been listening to you walk, and you clink.', 2,
-    pick('Give him a tenth', { cost: { goldPct: 10 }, win: ['He knights you with a spoon.', { buff: ['Knighted, in a way', 'crown', 4, [['itemFind', 'inc', 60], ['luck', 'add', 8]]] }] }),
-    pick('Give him all of it', { cost: { goldPct: 100 }, win: ['“Nobody ever has,” he says. He takes off the crown and gives it to you. It was not paper.', { boon: 2, gone: 1 }] }),
-    pick('Keep walking', { win: ['He salutes. You clink. Later you find that he has put something in your pocket.', { xp: 3, marrow: 5 }] }));
+  meet('beggarking', 'beggarking', 'A beggar king', { need: { gold: 25 } },
+    'A beggar in a paper crown asks for gold.', 2,
+    pick('Give a tenth', { cost: { goldPct: 10 }, win: ['He knights you.', { buff: ['Knighted, in a way', 'crown', 4, [['itemFind', 'inc', 60], ['luck', 'add', 8]]] }] }),
+    pick('Give all of it', { cost: { goldPct: 100 }, win: ['He gives you his crown.', { boon: 2, gone: 1 }] }),
+    pick('Walk on', { win: ['You find marrow in your pocket.', { xp: 3, marrow: 5 }] }));
 
-  meet('lastbody', 'lastbody', 'Somebody you know', { need: { runs: 4, deaths: 3 }, again: 'You have found yourself again. You are getting better at it. This one was done rather neatly, by {killer}.' },
-    'You have found yourself. It is the one from last time, and {killer} did a thorough job.', 1,
-    pick('Go through your pockets', { win: ['Some marrow, two buttons and a list headed THINGS TO AVOID. You were on number three.', { marrow: 7 }] }),
-    pick('Bury it properly', { win: ['You say a few words. You were always a good listener.', { xp: 2, marrow: 1, buff: ['Decent burial', 'tombstone', 2, [['damageTaken', 'more', -6]]], gone: 1 }] }),
+  meet('lastbody', 'lastbody', 'Your last body', { need: { runs: 4, deaths: 3 } },
+    'You find your last body, killed by {killer}.', 1,
+    pick('Search its pockets', { win: ['You find some marrow.', { marrow: 7 }] }),
+    pick('Bury it', { win: ['You give it a proper grave.', { xp: 2, marrow: 1, buff: ['Decent burial', 'tombstone', 2, [['damageTaken', 'more', -6]]], gone: 1 }] }),
     pick('Ask what went wrong', { odds: 50, help: ['wit', 30],
-      win: ['“You did,” it says, but after that it is quite helpful.', { xp: 7, buff: ['Learned from it', 'skull', 4, [['allDamage', 'more', 12]]] }],
-      lose: ['It points at you. Fair, but not useful.', { xp: 2 }] }));
+      win: ['It gives you advice.', { xp: 7, buff: ['Learned from it', 'skull', 4, [['allDamage', 'more', 12]]] }],
+      lose: ['It points at you.', { xp: 2 }] }));
 
-  meet('union', 'union', 'The Amalgamated Gravediggers', { need: { runs: 3, not: '#union' }, again: 'The woman with the clipboard has news. There are four rights now. The fourth is under discussion.' },
-    'A woman with a clipboard is signing up gravediggers. “Do you know your rights?” You do not. There are three.', 1,
-    pick('Join', { cost: { gold: 6 }, win: ['You get a badge, a song and the right to be buried on a Tuesday.', { flag: '#union', buff: ['Paid-up member', 'spade', 'run', [['xpGain', 'inc', 12], ['marrowGain', 'inc', 5]]] }] }),
-    pick('Take a leaflet', { win: ['It is called So You Have Been Eaten. There is a free sample stuck to page two.', { xp: 4, marrow: 3 }] }),
-    pick('Complain about Maud', { win: ['She writes it all down. She asks how to spell Maud. She already had a page for Maud.', { gold: 4, xp: 1 }] }));
+  meet('union', 'union', 'The Amalgamated Gravediggers', { need: { runs: 3, not: '#union' } },
+    'A woman signs up members for the gravediggers’ union.', 1,
+    pick('Join', { cost: { gold: 6 }, win: ['You are a member.', { flag: '#union', buff: ['Paid-up member', 'spade', 'run', [['xpGain', 'inc', 12], ['marrowGain', 'inc', 5]]] }] }),
+    pick('Take a leaflet', { win: ['There is a sample inside.', { xp: 4, marrow: 3 }] }),
+    pick('Complain about Maud', { win: ['She writes it down.', { gold: 4, xp: 1 }] }));
   meet('strike', 'strike', 'A picket line', { w: 45, need: { flag: '#union', floor: 4 } },
-    'The Amalgamated Gravediggers are on strike. A picket line of the dead asks where you think you are going.', 0,
-    pick('Join the picket', { win: ['You stand about with a sign. Nothing is dug. Nothing changes. It is wonderful.', { heal: 40, xp: 4, clear: '#union' }] }),
-    pick('Cross the line', { win: ['Nobody hits you. They just say your name, one after the other, in a disappointed voice.', { marrow: 14, clear: '#union', curse: ['Scab', 'bone', 3, [['damageTaken', 'more', 10]]] }] }),
-    pick('Offer to negotiate', { odds: 45, help: ['wit', 35],
-      win: ['You win a longer lunch and a shallower grave. They carry you round the room.', { draft: 1, clear: '#union' }],
-      lose: ['Management will not come to the table. Management ate the table.', { xp: 5, clear: '#union' }] }));
+    'The gravediggers’ union is on strike and blocks the way.', 0,
+    pick('Join the strike', { win: ['You rest with the others.', { heal: 40, xp: 4, clear: '#union' }] }),
+    pick('Walk through', { win: ['They shame you.', { marrow: 14, clear: '#union', curse: ['Scab', 'bone', 3, [['damageTaken', 'more', 10]]] }] }),
+    pick('Negotiate', { odds: 45, help: ['wit', 35],
+      win: ['You win better terms.', { draft: 1, clear: '#union' }],
+      lose: ['The talks fail.', { xp: 5, clear: '#union' }] }));
 
-  meet('candle', 'candle', 'A candle with your name on it', { light: [0.6, 2.8, 0.9, '#ffbe6a', 0.14], again: 'The shelf of candles. Yours still has its inch. Somebody has been swapping labels.' },
-    'A shelf of candles, each with a name on the label. Yours has about an inch left.', 0,
-    pick('Shield it from the draught', { win: ['It steadies. So do you.', { heal: 8, buff: ['A steady flame', 'candle', 3, [['regenPct', 'add', 0.25]]] }] }),
-    pick('Swap labels with a tall one', { odds: 48, help: ['finesse', 30],
-      win: ['Somewhere above you, a banker sits down suddenly.', { buff: ['Somebody else’s candle', 'candle', 'run', [['maxHp', 'more', 12]]] }],
-      lose: ['The tall one was the Sexton’s. He notices.', { hurt: 15 }] }),
+  meet('candle', 'candle', 'A candle with your name on it', { light: [0.6, 2.8, 0.9, '#ffbe6a', 0.14] },
+    'It has almost burned down.', 0,
+    pick('Shield it', { win: ['The flame steadies.', { heal: 8, buff: ['A steady flame', 'candle', 3, [['regenPct', 'add', 0.25]]] }] }),
+    pick('Swap the labels', { odds: 48, help: ['finesse', 30],
+      win: ['You get a longer candle.', { buff: ['Somebody else’s candle', 'candle', 'run', [['maxHp', 'more', 12]]] }],
+      lose: ['The owner hits you.', { hurt: 15 }] }),
     pick('Blow it out', { odds: 25, help: ['luck', 20],
-      win: ['Nothing happens. You have just called a very old bluff.', { boon: 2 }],
-      lose: ['Nothing happens, for about a second.', { hurt: 60 }] }),
-    pick('Trim the wick', { need: { voc: 'lamplighter' }, win: ['Never let an amateur near a wick.', { buff: ['A trimmed wick', 'lantern', 'run', [['lightRadius', 'inc', 40], ['regenPct', 'add', 0.3]]] }] }));
+      win: ['You survive.', { boon: 2 }],
+      lose: ['You nearly die.', { hurt: 60 }] }),
+    pick('Trim the wick', { need: { voc: 'lamplighter' }, win: ['It burns brighter.', { buff: ['A trimmed wick', 'lantern', 'run', [['lightRadius', 'inc', 40], ['regenPct', 'add', 0.3]]] }] }));
 
-  meet('grinder', 'grinder', 'A blind man at a grindstone', { light: [0.5, 2, 0.6, '#ffb050', 0.3], again: 'The blind man holds out his hand before you speak. “Handle first,” he says. “You remembered. Or you are about to.”' },
-    'A blind man turns a grindstone. “Give it here,” he says. “Handle first. Everyone forgets handle first.”', 2,
-    pick('Have it sharpened', { need: { weapon: ['spade', 'sword', 'axe', 'dagger', 'spear', 'scythe', 'pickaxe', 'cleaver', 'crossbow'] }, cost: { gold: 6 }, win: ['He tests it on his thumb. He has several thumbs, in a jar, for this.', { buff: ['A proper edge', 'sword', 5, [['attackDamage', 'more', 14], ['bleedChance', 'add', 8]]] }] }),
-    pick('Have it polished', { need: { weapon: ['mace', 'staff', 'flail', 'wand', 'censer', 'bell'] }, cost: { gold: 6 }, win: ['“There’s no edge on this,” he says, hurt. He does what he can.', { buff: ['A proper shine', 'mace', 5, [['attackDamage', 'more', 12], ['spellDamage', 'more', 12], ['stunChance', 'add', 4]]] }] }),
-    pick('Turn the wheel for him', { win: ['He sharpens a spoon with great care, and pays you for the company.', { xp: 4, marrow: 3, learn: { hits: 25 } }] }));
+  meet('grinder', 'grinder', 'A blind man at a grindstone', { light: [0.5, 2, 0.6, '#ffb050', 0.3] },
+    'A blind man offers to work on your weapon.', 2,
+    pick('Sharpen it', { need: { weapon: ['spade', 'sword', 'axe', 'dagger', 'spear', 'scythe', 'pickaxe', 'cleaver', 'crossbow'] }, cost: { gold: 6 }, win: ['Your weapon is sharp.', { buff: ['A proper edge', 'sword', 5, [['attackDamage', 'more', 14], ['bleedChance', 'add', 8]]] }] }),
+    pick('Polish it', { need: { weapon: ['mace', 'staff', 'flail', 'wand', 'censer', 'bell'] }, cost: { gold: 6 }, win: ['Your weapon shines.', { buff: ['A proper shine', 'mace', 5, [['attackDamage', 'more', 12], ['spellDamage', 'more', 12], ['stunChance', 'add', 4]]] }] }),
+    pick('Turn the wheel', { win: ['He pays for your help.', { xp: 4, marrow: 3, learn: { hits: 25 } }] }));
 
-  meet('softground', 'mound', 'Soft ground', { need: { weapon: 'spade' }, again: 'Soft ground again. There are spade marks. They are yours. You do not recall it.' },
-    'The floor here is soft. Professionally speaking, you cannot just walk past it.', 1,
+  meet('softground', 'mound', 'Soft ground', { need: { weapon: 'spade' } },
+    'You can dig here.', 1,
     pick('Dig', { odds: 62, help: ['might', 25],
-      win: ['Six feet, square corners. You had forgotten that you are good at this.', { marrow: 10, loot: 'chest' }],
-      lose: ['Occupied.', { fight: { n: 2, name: 'The occupant', hp: 0.8, pay: 1.2 } }] }),
-    pick('Dig without looking', { win: ['Something holds your hand for a moment, and lets go.', { marrow: 4 }] }),
-    pick('Plant something', { win: ['A seed from your pocket. It is probably a seed.', { xp: 3, flag: '#planted' }] }));
+      win: ['You find a chest.', { marrow: 10, loot: 'chest' }],
+      lose: ['You wake the dead.', { fight: { n: 2, name: 'The occupant', hp: 0.8, pay: 1.2 } }] }),
+    pick('Reach in blindly', { win: ['You find some marrow.', { marrow: 4 }] }),
+    pick('Plant a seed', { win: ['It will grow.', { xp: 3, flag: '#planted' }] }));
   meet('planted', 'planted', 'Something came up', { w: 55, need: { flag: '#planted', floor: 3 } },
-    'What you planted has come up, on a different floor, out of a different hole. It has your eyes.', 2,
-    pick('Pick it', { win: ['“Ow,” it says, in your voice.', { marrow: 14, clear: '#planted', gone: 1 }] }),
-    pick('Water it with what you have', { cost: { life: 15 }, win: ['It knew you would come back. It has grown you something.', { boon: 0, clear: '#planted' }] }),
-    pick('Tell it about your day', { win: ['It listens with its whole face. It is mostly face.', { heal: 20, xp: 5, clear: '#planted' }] }));
+    'Your seed has grown on this floor.', 2,
+    pick('Pick the plant', { win: ['You harvest it.', { marrow: 14, clear: '#planted', gone: 1 }] }),
+    pick('Water it with blood', { cost: { life: 15 }, win: ['It bears fruit.', { boon: 0, clear: '#planted' }] }),
+    pick('Talk to it', { win: ['It listens.', { heal: 20, xp: 5, clear: '#planted' }] }));
 
-  meet('book', 'book', 'A book reading itself', { light: [0.8, 2.4, 0.7, '#b48cff', 0.05], again: 'The book has got to chapter two, and is getting that wrong as well.' },
-    'A spellbook is reading itself aloud, and getting it wrong.', 1,
+  meet('book', 'book', 'A book reading itself', { light: [0.8, 2.4, 0.7, '#b48cff', 0.05] },
+    'A spellbook reads itself aloud and makes mistakes.', 1,
     pick('Correct it', { odds: 45, help: ['wit', 40],
-      win: ['It thanks you, coldly, and lets you see the footnotes.', { mana: 100, buff: ['Footnotes', 'book', 5, [['spellDamage', 'more', 18], ['attackDamage', 'more', 10]]] }],
-      lose: ['“Say that again,” says the book, and you cannot.', { hurt: 6, curse: ['Lost for words', 'scroll', 2, [['cooldownRate', 'inc', -20], ['critChance', 'add', -3]]] }] }),
-    pick('Shut it', { win: ['It mumbles on, muffled. For days you will feel pages turn.', { mana: 60, xp: 3 }] }),
-    pick('Tear a page out', { odds: 45, help: ['finesse', 20],
-      win: ['It was a good page.', { boon: 0 }],
-      lose: ['Paper cuts, all of them deliberate.', { hurt: 14 }] }),
-    pick('Threaten it with a match', { need: { voc: 'ashwitch' }, win: ['It learns the last word very quickly, and gets it right.', { mana: 100, buff: ['The last word', 'flame', 'run', [['fireDamage', 'inc', 30]]] }] }));
+      win: ['It shows you its footnotes.', { mana: 100, buff: ['Footnotes', 'book', 5, [['spellDamage', 'more', 18], ['attackDamage', 'more', 10]]] }],
+      lose: ['You lose your voice.', { hurt: 6, curse: ['Lost for words', 'scroll', 2, [['cooldownRate', 'inc', -20], ['critChance', 'add', -3]]] }] }),
+    pick('Close it', { win: ['It goes quiet.', { mana: 60, xp: 3 }] }),
+    pick('Tear out a page', { odds: 45, help: ['finesse', 20],
+      win: ['The page is useful.', { boon: 0 }],
+      lose: ['The paper cuts you.', { hurt: 14 }] }),
+    pick('Threaten it with fire', { need: { voc: 'ashwitch' }, win: ['It obeys.', { mana: 100, buff: ['The last word', 'flame', 'run', [['fireDamage', 'inc', 30]]] }] }));
 
   meet('wrote', 'bottle', 'A second bottle', { w: 50, need: { flag: '#wrote', floor: 4 } },
-    'Another bottle, another note, your handwriting. It begins: “Dear idiot”.', 0,
-    pick('Take the advice', { win: ['It says to hit them harder. You had not thought of putting it like that.', { buff: ['Good advice', 'scroll', 4, [['allDamage', 'more', 15]]], clear: '#wrote' }] }),
-    pick('Take the enclosed gold', { win: ['It says DO NOT SPEND THIS. It is dated after you have spent it.', { gold: 20, clear: '#wrote' }] }),
-    pick('Write back again', { win: ['You have the same argument you always have. This time you let yourself win.', { xp: 7, marrow: 3 }] }));
+    'You find a second note in your own handwriting.', 0,
+    pick('Take the advice', { win: ['It tells you to hit harder.', { buff: ['Good advice', 'scroll', 4, [['allDamage', 'more', 15]]], clear: '#wrote' }] }),
+    pick('Take the gold', { win: ['It comes with the note.', { gold: 20, clear: '#wrote' }] }),
+    pick('Write back', { win: ['You send an answer.', { xp: 7, marrow: 3 }] }));
 
   /* ==================== 0 Potter's Field ==================== */
   biome = 0;
   meet('unclaimed', 'queue', 'The unclaimed', {},
-    'A queue of the unclaimed dead. They are under the impression that you are the front of it.', 1,
-    pick('Claim one', { win: ['He has a ticket. He has had it since the flood. He is yours now, he says.', { buff: ['Next of kin', 'ghost', 2, [['minionCount', 'add', 1]]] }] }),
-    pick('Stamp their tickets', { win: ['You do not have a stamp. You use a potato.', { marrow: 3, xp: 3 }] }),
-    pick('“We are closed”', { win: ['They have been waiting ninety years to complain to somebody.', { fight: { who: 'shambler', n: 2, name: 'Disappointed customer', hp: 0.8, pay: 1.8 } }] }));
+    'Unclaimed dead stand in a queue.', 1,
+    pick('Claim 1 of them', { win: ['He joins you.', { buff: ['Next of kin', 'ghost', 2, [['minionCount', 'add', 1]]] }] }),
+    pick('Stamp their tickets', { win: ['They pay you.', { marrow: 3, xp: 3 }] }),
+    pick('Send them away', { win: ['They attack.', { fight: { who: 'shambler', n: 2, name: 'Disappointed customer', hp: 0.8, pay: 1.8 } }] }));
   meet('widow', 'widow', 'The wrong grave', {},
-    'A widow is weeping at the wrong grave. The man in it has not liked to say.', 0,
-    pick('Point out the right one', { win: ['She thanks you, moves two feet to the left and resumes.', { marrow: 3, heal: 5 }] }),
-    pick('Join in', { win: ['It is catching. You get through most of your childhood.', { heal: 18, curse: ['Puffy eyes', 'eye', 1, [['critChance', 'add', -3]]] }] }),
-    pick('Sell her some flowers', { odds: 55, help: ['luck', 25],
-      win: ['They are from the next grave along. So, it turns out, is she.', { gold: 12 }],
-      lose: ['She knows the next grave along. She was his favourite.', { curse: ['A widow’s look', 'mask', 2, [['luck', 'add', -8]]] }] }));
+    'A widow weeps at the wrong grave.', 0,
+    pick('Show her the right one', { win: ['She thanks you.', { marrow: 3, heal: 5 }] }),
+    pick('Weep with her', { win: ['You feel better.', { heal: 18, curse: ['Puffy eyes', 'eye', 1, [['critChance', 'add', -3]]] }] }),
+    pick('Sell her flowers', { odds: 55, help: ['luck', 25],
+      win: ['She pays.', { gold: 12 }],
+      lose: ['She knows you stole them.', { curse: ['A widow’s look', 'mask', 2, [['luck', 'add', -8]]] }] }));
   meet('bellgrave', 'bellgrave', 'A bell on a string', {},
-    'A little brass bell is ringing. Its string goes into the ground.', 1,
+    'A bell rings on a string from inside a grave.', 1,
     pick('Dig', { odds: 55, help: ['luck', 20],
-      win: ['A banker, alive and furious. He pays you to say nothing about the crying.', { gold: 16 }],
-      lose: ['It was not a mistake, then.', { fight: { who: 'skeleton', rank: 'elite', name: 'Rightly buried' } }] }),
-    pick('Ring back', { win: ['You have a short, polite conversation in bell. It tells you where it hid its savings.', { xp: 4, marrow: 3 }] }),
-    pick('Take the bell', { win: ['The ringing stops. Then it starts again, from your pocket.', { marrow: 6, curse: ['Ringing', 'hourglass', 2, [['critChance', 'add', -4]]] }] }));
+      win: ['A living banker pays you.', { gold: 16 }],
+      lose: ['A skeleton attacks.', { fight: { who: 'skeleton', rank: 'elite', name: 'Rightly buried' } }] }),
+    pick('Ring back', { win: ['The dead man tells you of his savings.', { xp: 4, marrow: 3 }] }),
+    pick('Take the bell', { win: ['It keeps ringing in your pocket.', { marrow: 6, curse: ['Ringing', 'hourglass', 2, [['critChance', 'add', -4]]] }] }));
   meet('shed', 'shed', 'The Sexton’s shed', {},
-    'The Sexton’s shed. The sign says BACK SOON. It is dated the year of the plague.', 1,
-    pick('Borrow the good spade', { odds: 60, help: ['finesse', 25],
-      win: ['It is a lovely thing. His initials are on it. So are his fingers.', { buff: ['The good spade', 'spade', 'run', [['bossDamage', 'more', 20], ['allDamage', 'more', 4]]] }],
-      lose: ['He left somebody in charge.', { fight: { who: 'skeleton', rank: 'elite', name: 'The Sexton’s apprentice' } }] }),
-    pick('Read his diary', { win: ['It is all weather, until it is not.', { xp: 3, buff: ['His habits', 'book', 3, [['vsUndead', 'inc', 12]]] }] }),
-    pick('Leave a note about the state of it', { win: ['You sign it Maud.', { gold: 3, heal: 5 }] }));
+    'The Sexton is away.', 1,
+    pick('Take the good spade', { odds: 60, help: ['finesse', 25],
+      win: ['You keep it for this descent.', { buff: ['The good spade', 'spade', 'run', [['bossDamage', 'more', 20], ['allDamage', 'more', 4]]] }],
+      lose: ['His apprentice attacks.', { fight: { who: 'skeleton', rank: 'elite', name: 'The Sexton’s apprentice' } }] }),
+    pick('Read his diary', { win: ['You learn his habits.', { xp: 3, buff: ['His habits', 'book', 3, [['vsUndead', 'inc', 12]]] }] }),
+    pick('Leave a note', { win: ['You sign it as Maud.', { gold: 3, heal: 5 }] }));
 
   /* ==================== 1 Root Cellar ==================== */
   biome = 1;
@@ -612,25 +612,25 @@
 
   /* ==================== hardly ever ==================== */
   biome = null;
-  meet('devil', 'devil', 'A very polite devil', { w: 2.5, need: { floor: 6 }, light: [0.9, 3, 0.9, '#e2533a', 0.08], again: 'The polite devil stands up when you come in. “Same terms,” he says. “The letters are larger. You looked like you needed it.”' },
-    'A very polite devil has a contract, a pen and all night. “Do read it,” he says. “Nobody does.”', 2,
-    pick('Sign', { win: ['He blows on the ink. You feel the weight come off you, along with some of the rest.', { boon: 3, gone: 1, curse: ['Under contract', 'quill', 'run', [['maxHp', 'more', -35]]] }] }),
+  meet('devil', 'devil', 'A very polite devil', { w: 2.5, need: { floor: 6 }, light: [0.9, 3, 0.9, '#e2533a', 0.08] },
+    'A polite devil offers you a contract.', 2,
+    pick('Sign', { win: ['He takes part of your life.', { boon: 3, gone: 1, curse: ['Under contract', 'quill', 'run', [['maxHp', 'more', -35]]] }] }),
     pick('Read it', { odds: 30, help: ['wit', 45],
-      win: ['There is a spelling mistake in clause nine. He goes pale, then red, then pays.', { boon: 2, gone: 1 }],
-      lose: ['It is forty pages. He waits. It is all perfectly in order, and you now know what will happen to you.', { xp: 9 }] }),
-    pick('Decline', { win: ['“Same time next death, then,” he says, and holds the door.', { xp: 6, heal: 10, gone: 1 }] }));
-  meet('death', 'death', 'Somebody on her lunch', { w: 2.5, need: { deaths: 10 }, again: 'Death again, with soup. “{deaths} now,” she says. “I’m not counting. Well, I am.”' },
-    'Death is on her lunch break. “{deaths} times,” she says, “and you have never once said hello.”', 0,
-    pick('Say hello', { win: ['She gives you half her sandwich. It is egg. It is the best thing that has happened to you down here.', { heal: 60, xp: 7 }] }),
-    pick('Ask how long you have', { win: ['“Not until Thursday,” she says. You forget to ask which.', { buff: ['Not until Thursday', 'hourglass', 4, [['damageTaken', 'more', -18]]] }] }),
-    pick('Play her at chess', { odds: 20, help: ['wit', 45],
-      win: ['She lets you win. She will not say why, and it bothers you.', { revive: 1, boon: 1 }],
-      lose: ['Eleven moves. She says you were very brave, in the tone people use for dogs.', { hurt: 35, xp: 5 }] }));
-  meet('goose', 'goose', 'A goose', { w: 2.5, need: { floor: 3 }, again: 'The goose. It remembers you. You can tell from the neck.' },
-    'A goose. There is no explanation for the goose.', 0,
-    pick('Let it pass', { win: ['It takes its time. It leaves something behind. You choose to call it marrow.', { xp: 7, marrow: 6 }] }),
-    pick('Offer it some gold', { cost: { gold: 5 }, odds: 50, help: ['luck', 30],
-      win: ['It lays something. You decide not to have questions.', { gold: 32, loot: 'boss' }],
-      lose: ['It eats the gold. It eats a button. It looks at the next button.', { hurt: 15 }] }),
-    pick('Raise your weapon', { win: ['The goose raises nothing. The goose does not need to.', { gone: 1, fight: { who: 'direboar', rank: 'elite', name: 'The goose', hp: 1.8, dmg: 1.3, pay: 4 } }] }));
+      win: ['You find a mistake.', { boon: 2, gone: 1 }],
+      lose: ['You find no mistake.', { xp: 9 }] }),
+    pick('Refuse', { win: ['He lets you go.', { xp: 6, heal: 10, gone: 1 }] }));
+  meet('death', 'death', 'Death', { w: 2.5, need: { deaths: 10 } },
+    'Death is on her lunch break.', 0,
+    pick('Say hello', { win: ['She shares her lunch.', { heal: 60, xp: 7 }] }),
+    pick('Ask about your death', { win: ['She says you have time.', { buff: ['Not until Thursday', 'hourglass', 4, [['damageTaken', 'more', -18]]] }] }),
+    pick('Play chess', { odds: 20, help: ['wit', 45],
+      win: ['She lets you win.', { revive: 1, boon: 1 }],
+      lose: ['You lose.', { hurt: 35, xp: 5 }] }));
+  meet('goose', 'goose', 'A goose', { w: 2.5, need: { floor: 3 } },
+    'It stands in your way.', 0,
+    pick('Let it pass', { win: ['It leaves some marrow.', { xp: 7, marrow: 6 }] }),
+    pick('Offer it gold', { cost: { gold: 5 }, odds: 50, help: ['luck', 30],
+      win: ['It lays something valuable.', { gold: 32, loot: 'boss' }],
+      lose: ['It eats the gold and bites.', { hurt: 15 }] }),
+    pick('Attack it', { win: ['It fights back.', { gone: 1, fight: { who: 'direboar', rank: 'elite', name: 'The goose', hp: 1.8, dmg: 1.3, pay: 4 } }] }));
 })(typeof window !== 'undefined' ? window : globalThis);

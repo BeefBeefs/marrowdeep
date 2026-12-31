@@ -17,35 +17,35 @@
 
   /* ==================== 8 The Pest House ==================== */
   biome = 8;
-  meet('waiting', 'waiting', 'The waiting room', { light: [0.8, 2.4, 0.6, '#f3eb9c', 0.04], again: 'The waiting room. The same three patients, and a new number for you. It is a longer number.' },
-    'Three dead patients on a bench, holding tickets. The sign says NOW SERVING 3. You are handed 4,012.', 0,
-    pick('Take a seat', { win: ['You read a leaflet about your symptoms. You have all of them. The rest does you good, though.', { heal: 14, xp: 2, learn: { rests: 1 } }] }),
-    pick('Swap tickets with your neighbour', { odds: 55, help: ['finesse', 30],
-      win: ['Number four. He will not be needing it. He has not needed anything since the spring.', { marrow: 3, flag: '#ticket', next: ['surgeon', 2] }],
-      lose: ['He has a firm grip on it, and something catching. You come away with that instead.', { curse: ['Under the weather', 'vial', 2, [['maxHp', 'more', -8]]] }] }),
-    pick('Push to the front', { win: ['Nobody shouts. They only stand up, all together, for the first time in years.', { fight: { who: 'pesthouse_outpatient', n: 2, name: 'Next in line', hp: 0.8, pay: 1.8 } }] }));
-  meet('surgeon', 'surgeon', 'The doctor will see you now', { light: [0.8, 2.4, 0.7, '#c8f08a', 0.05], again: 'The plague doctor again. “Back so soon,” he says. “They never come back. I had rather planned on that.”' },
-    'A plague doctor is wiping down a table. “And what seems to be the trouble?” he asks your legs.', 1,
-    pick('Let him bleed you', { cost: { life: 18 }, win: ['He takes out the bad blood. It turns out that you are mostly bad blood, and quicker without it.', { buff: ['Balanced humours', 'blood', 5, [['attackSpeed', 'more', 10], ['allDamage', 'more', 9]]] }] }),
-    pick('Ask for a second opinion', { win: ['He turns the mask round and thinks again. “Still dying,” he says, and gives you a sweet for being brave.', { heal: 10, xp: 3 }] }),
-    pick('Operate on him instead', { odds: 50, help: ['finesse', 28],
-      win: ['Straw, lavender, and eleven wedding rings. He talks you through the stitches.', { gold: 13, loot: 'chest' }],
-      lose: ['“You are not a real doctor either,” he says. Now it is professional.', { fight: { who: 'pesthouse_doctor', rank: 'elite', name: 'The locum' } }] }),
-    pick('Hand over number four', { need: { flag: '#ticket' }, win: ['He checks it twice. Nobody has ever been number four. He unlocks the good cabinet and lets you choose.', { draft: 1, clear: '#ticket' }] }));
+  meet('waiting', 'waiting', 'The waiting room', { light: [0.8, 2.4, 0.6, '#f3eb9c', 0.04] },
+    'Dead patients wait for a doctor, and you get a number.', 0,
+    pick('Take a seat', { win: ['You rest.', { heal: 14, xp: 2, learn: { rests: 1 } }] }),
+    pick('Swap numbers', { odds: 55, help: ['finesse', 30],
+      win: ['You get number 4.', { marrow: 3, flag: '#ticket', next: ['surgeon', 2] }],
+      lose: ['You catch an illness.', { curse: ['Under the weather', 'vial', 2, [['maxHp', 'more', -8]]] }] }),
+    pick('Push to the front', { win: ['The patients attack.', { fight: { who: 'pesthouse_outpatient', n: 2, name: 'Next in line', hp: 0.8, pay: 1.8 } }] }));
+  meet('surgeon', 'surgeon', 'The doctor will see you now', { light: [0.8, 2.4, 0.7, '#c8f08a', 0.05] },
+    'A plague doctor offers to treat you.', 1,
+    pick('Let him bleed you', { cost: { life: 18 }, win: ['You feel lighter.', { buff: ['Balanced humours', 'blood', 5, [['attackSpeed', 'more', 10], ['allDamage', 'more', 9]]] }] }),
+    pick('Ask for another opinion', { win: ['He gives you a sweet.', { heal: 10, xp: 3 }] }),
+    pick('Operate on him', { odds: 50, help: ['finesse', 28],
+      win: ['You find valuables inside.', { gold: 13, loot: 'chest' }],
+      lose: ['He attacks.', { fight: { who: 'pesthouse_doctor', rank: 'elite', name: 'The locum' } }] }),
+    pick('Show number 4', { need: { flag: '#ticket' }, win: ['He lets you choose from his cabinet.', { draft: 1, clear: '#ticket' }] }));
   meet('leech', 'leechcot', 'A growing leech', {},
-    'A leech the size of a bolster is tucked up in a cot. The chart on the end says UNDERFED.', 1,
-    pick('Feed it', { cost: { life: 14 }, win: ['It takes a pint and looks up at you with something close to love. It will not be left behind.', { buff: ['A grateful leech', 'blood', 5, [['lifesteal', 'add', 3], ['allDamage', 'more', 8]]] }] }),
-    pick('Correct the chart', { win: ['You write OVERFED. It reads this, goes quiet, and pushes what is left of its supper towards you.', { xp: 3, marrow: 3 }] }),
-    pick('Wring it out', { odds: 50, help: ['might', 32],
-      win: ['Four pints, none of them yours, and a glass eye.', { heal: 30, marrow: 7 }],
-      lose: ['It had been hoping to do the same to you. It is better at it.', { hurt: 15 }] }));
+    'A giant leech lies in a cot marked UNDERFED.', 1,
+    pick('Feed it blood', { cost: { life: 14 }, win: ['It follows you.', { buff: ['A grateful leech', 'blood', 5, [['lifesteal', 'add', 3], ['allDamage', 'more', 8]]] }] }),
+    pick('Mark it as overfed', { win: ['It gives you its food.', { xp: 3, marrow: 3 }] }),
+    pick('Squeeze it', { odds: 50, help: ['might', 32],
+      win: ['You drink what comes out.', { heal: 30, marrow: 7 }],
+      lose: ['It bites you.', { hurt: 15 }] }));
   meet('visitor', 'visitor', 'Visiting hours', {},
-    'A patient is sitting up in bed. No grapes, no visitors, nothing below the waist. “You came,” he says.', 0,
-    pick('Pretend to be family', { win: ['You ask after the legs. They were discharged on Tuesday. They write.', { heal: 9, xp: 3 }] }),
-    pick('Finish his supper', { odds: 56, help: ['vigor', 26],
-      win: ['Broth. It is good, which surprises you both.', { heal: 45, buff: ['Hospital broth', 'vial', 3, [['resVenom', 'add', 20], ['maxHp', 'more', 6]]] }],
-      lose: ['That was not his supper. That was what they took out.', { hurt: 8, curse: ['Second helpings', 'vial', 2, [['healPower', 'more', -25]]] }] }),
-    pick('Take his pulse', { win: ['He asks for it back. By then you are at the door with it.', { buff: ['Two pulses', 'heart', 4, [['maxHp', 'more', 9], ['regenPct', 'add', 0.25]]], curse: ['Missed by a patient', 'eye', 4, [['luck', 'add', -7]]] }] }));
+    'A patient takes you for a visitor.', 0,
+    pick('Pretend to be family', { win: ['He is happy.', { heal: 9, xp: 3 }] }),
+    pick('Eat his supper', { odds: 56, help: ['vigor', 26],
+      win: ['The broth is good.', { heal: 45, buff: ['Hospital broth', 'vial', 3, [['resVenom', 'add', 20], ['maxHp', 'more', 6]]] }],
+      lose: ['The food is bad.', { hurt: 8, curse: ['Second helpings', 'vial', 2, [['healPower', 'more', -25]]] }] }),
+    pick('Steal his pulse', { win: ['You have 2 now.', { buff: ['Two pulses', 'heart', 4, [['maxHp', 'more', 9], ['regenPct', 'add', 0.25]]], curse: ['Missed by a patient', 'eye', 4, [['luck', 'add', -7]]] }] }));
 
   /* ==================== 9 The Humming Tombs ==================== */
   biome = 9;

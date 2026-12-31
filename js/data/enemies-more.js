@@ -7,16 +7,16 @@
   const MD = root.MD, E = MD.DATA.enemies = MD.DATA.enemies || {};
   const list = [
     /* ---------- 0 Potter's Field: still slow, still plain ---------- */
-    { id: 'gravecrow', name: 'Mourning crow', tag: 'dressed for it', family: 'beast', biome: 0, hp: 0.55, dmg: 0.8, speed: 0.95, armour: 0.1, type: 'phys', res: { frost: -15 }, weight: 1.1, pack: [1, 2], traits: [],
-      desc: 'Attends every funeral. Leaves with a little something each time.' },
-    { id: 'coffincrab', name: 'Coffin crab', tag: 'upwardly mobile', family: 'beast', biome: 0, hp: 1.1, dmg: 0.9, speed: 0.5, armour: 0.9, type: 'phys', res: { frost: 15, storm: -20 }, weight: 0.8, pack: [1, 1], traits: ['armoured'],
-      desc: 'Moved in when the last tenant went soft. Carries the house, and the last tenant.' },
-    { id: 'corpselight', name: 'Corpse candle', tag: 'burning at one end', family: 'undead', biome: 0, hp: 0.7, dmg: 0.9, speed: 0.6, armour: 0.2, type: 'fire', res: { fire: 50, frost: -30, venom: 40 }, weight: 0.8, pack: [1, 2], traits: ['burning'],
-      desc: 'Lit to guide the dead home. It has guided several living there as well.' },
-    { id: 'mourner', name: 'Professional mourner', tag: 'paid by the tear', family: 'heretic', biome: 0, hp: 1.05, dmg: 1.0, speed: 0.5, armour: 0.3, type: 'phys', res: { shadow: 15, fire: -15 }, weight: 0.7, pack: [1, 2], traits: ['cursing'],
-      desc: 'Weeps beautifully. Will start on you early, as a courtesy.' },
-    { id: 'hearse', name: 'The Hearse', tag: 'it comes to you now', family: 'construct', biome: 0, boss: true, hp: 1.05, dmg: 1.1, speed: 0.45, armour: 1.1, type: 'phys', res: { venom: 60, fire: -20 }, weight: 1, pack: [1, 1], traits: ['enraging'],
-      desc: 'Lost its driver, its horses and its patience, in that order. There is room for one more.' },
+    { id: 'gravecrow', name: 'Mourning crow', tag: '', family: 'beast', biome: 0, hp: 0.55, dmg: 0.8, speed: 0.95, armour: 0.1, type: 'phys', res: { frost: -15 }, weight: 1.1, pack: [1, 2], traits: [],
+      desc: '' },
+    { id: 'coffincrab', name: 'Coffin crab', tag: '', family: 'beast', biome: 0, hp: 1.1, dmg: 0.9, speed: 0.5, armour: 0.9, type: 'phys', res: { frost: 15, storm: -20 }, weight: 0.8, pack: [1, 1], traits: ['armoured'],
+      desc: '' },
+    { id: 'corpselight', name: 'Corpse candle', tag: '', family: 'undead', biome: 0, hp: 0.7, dmg: 0.9, speed: 0.6, armour: 0.2, type: 'fire', res: { fire: 50, frost: -30, venom: 40 }, weight: 0.8, pack: [1, 2], traits: ['burning'],
+      desc: '' },
+    { id: 'mourner', name: 'Professional mourner', tag: '', family: 'heretic', biome: 0, hp: 1.05, dmg: 1.0, speed: 0.5, armour: 0.3, type: 'phys', res: { shadow: 15, fire: -15 }, weight: 0.7, pack: [1, 2], traits: ['cursing'],
+      desc: '' },
+    { id: 'hearse', name: 'The Hearse', tag: 'boss', family: 'construct', biome: 0, boss: true, hp: 1.05, dmg: 1.1, speed: 0.45, armour: 1.1, type: 'phys', res: { venom: 60, fire: -20 }, weight: 1, pack: [1, 1], traits: ['enraging'],
+      desc: '' },
 
     /* ---------- 1 Root Cellar: preserves, vegetables, a landlord ---------- */
     { id: 'preserve', name: 'Bad preserve', tag: 'best before the flood', family: 'aberration', biome: 1, hp: 0.55, dmg: 1.05, speed: 0.6, armour: 0.3, type: 'venom', res: { venom: 60, frost: -25 }, weight: 1.0, pack: [2, 3], traits: ['exploding'],

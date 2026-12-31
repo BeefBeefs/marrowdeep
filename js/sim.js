@@ -802,19 +802,21 @@
       return out;
     }
     run.envelopes = () => pendingDrafts.length;      // boons earned and not dealt yet (js/late.js)
+    /* whose list it goes by, and into whose collection every card goes that he has been offered: only the player's own, never that of some other save a test or a balance run brings. Watched or not makes no difference */
+    const his = () => !!MD.Meta && MD.Meta.save === (opts.owner || save), met = ids => { if (MD.Boons && MD.Boons.meet && his()) MD.Boons.meet(ids); };
     let rerolls = 0, hand = 0;                 // hand: which one of the choices that were waiting together this is
     /* run.draft = { choices, t, max, rerolls, reason: 'level' | 'boss' | 'start' | 'meeting' | 'second', n, of: the third of six on this board,
          will: what the clock takes, mine: because he asked for it (js/boons.js), quick: at once } */
     function openDraft(reason) {
       const choices = rollBoons(); if (!choices.length) return false;
       hand++; run.draft = { choices, t: 0, max: 0, rerolls, reason, n: hand, of: hand + pendingDrafts.length }; run.state = 'draft'; vel = 0;
-      judge(); wind();
+      met(choices); judge(); wind();
       if (live) emit('draft', { choices, n: run.draft.n, of: run.draft.of, reason });
       return true;
     }
     /* what the clock is going to take, and whether it has to think about it */
     function judge() {
-      const d = run.draft, B = MD.Boons, own = B && B.will && !run.autoDraft && MD.Meta && MD.Meta.save === (opts.owner || save), id = own ? B.dearest(d.choices) : null;
+      const d = run.draft, B = MD.Boons, own = B && B.will && !run.autoDraft && his(), id = own ? B.dearest(d.choices) : null;
       d._auto = run.autoDraft; d.mine = id != null; d.will = d.mine ? d.choices.indexOf(id) : B && B.best ? B.best(d.choices, B.ctx(run)) : bestBoon();
       if (!d.mine && law && law.will) { const w = law.will(d.choices); if (w != null) d.will = w; }
       d.quick = run.autoDraft || d.mine && !!B.habit();
@@ -842,7 +844,7 @@
       const flasks = hero.flask.max, before = Math.floor(S.revives), rr = Math.floor(S.boonRerolls); recompute();
       hero.revives += Math.max(0, Math.floor(S.revives) - before); rerolls += Math.max(0, Math.floor(S.boonRerolls) - rr);
       hero.flask.n += Math.max(0, hero.flask.max - flasks);
-      if (o && o.keep && MD.Boons && MD.Boons.remember && MD.Meta && MD.Meta.save === (opts.owner || save)) MD.Boons.remember(id, d.choices);
+      met(d.choices); if (o && o.keep && MD.Boons && MD.Boons.remember && his()) MD.Boons.remember(id, d.choices);      // met: what a stranger hands over was never on a board
       if (live) emit('boon', { id, i, choices: d.choices, by: o && o.by || 'you', reason: d.reason });
       if (law) law.boon(d, i);
       if (!board) return true;
@@ -853,7 +855,7 @@
     };
     run.reroll = function () {
       const d = run.draft; if (!d || d.take || d.rerolls <= 0 || run.ended) return false;
-      rerolls = --d.rerolls; d.choices = rollBoons(d.choices); const quick = d.quick; judge(); if (d.quick !== quick) wind(); else d.t = d.max;
+      rerolls = --d.rerolls; d.choices = rollBoons(d.choices); met(d.choices); const quick = d.quick; judge(); if (d.quick !== quick) wind(); else d.t = d.max;
       if (live) emit('draft', { choices: d.choices, n: d.n, of: d.of, reason: d.reason });
       return true;
     };
@@ -1287,7 +1289,7 @@
     }
     function fall(by) {
       if (S.ks_undying && !undyingUsed) {
-        undyingUsed = true; hero.hp = 1; safeT = safeDur = 2; badge('undying', 'Not yet', 'hourglass', 2); if (live) emit('undying', {}); return;
+        undyingUsed = true; hero.hp = 1; safeT = safeDur = 2; badge('undying', 'Death prevented', 'hourglass', 2); if (live) emit('undying', {}); return;
       }
       if (hero.revives > 0) {
         hero.revives--; hero.hp = Math.max(1, hero.maxHp * S.reviveHp / 100); safeT = safeDur = 1.5; clearAilments(); count('revives');

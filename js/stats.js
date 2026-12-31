@@ -49,23 +49,23 @@
   s('eliteDamage', 'Damage to elites', 'mult', 1, 'Multiplies damage to elites.');
   s('openerDamage', 'Damage to unhurt enemies', 'mult', 1, 'Multiplies damage to enemies at full life.');
   s('desperateDamage', 'Desperate damage', 'mult', 1, 'Multiplies damage while you are below 35% life.');
-  s('comboDamage', 'Combo damage', 'pct', 0, 'More damage per consecutive hit on the same enemy, up to 10 hits.');
-  s('killRage', 'Rage per kill', 'pct', 0, 'More damage per kill in the last 8 seconds, up to 10 kills.');
+  s('comboDamage', 'Combo damage', 'pct', 0, 'Extra damage per hit in a row on one enemy, up to 10 hits.');
+  s('killRage', 'Rage per kill', 'pct', 0, 'Extra damage per kill in the last 8 seconds, up to 10 kills.');
   for (const [f, n] of [['Undead', 'the undead'], ['Beast', 'beasts'], ['Construct', 'constructs'], ['Heretic', 'heretics'], ['Aberration', 'aberrations'], ['Demon', 'demons']])
     s('vs' + f, 'Damage to ' + n, 'mult', 1, 'Multiplies damage to ' + n + '.');
 
   g('Ailments');
-  s('bleedChance', 'Bleed chance', 'pct', 0, 'Chance for physical hits to cause bleeding: 60% of the hit over 5s, stacks 5 times.', { max: 100 });
+  s('bleedChance', 'Bleed chance', 'pct', 0, 'Physical hits can bleed: 60% of the hit over 5s, stacks 5 times.', { max: 100 });
   s('bleedPower', 'Bleed damage', 'mult', 1, 'Multiplies bleeding damage.');
-  s('burnChance', 'Burn chance', 'pct', 0, 'Chance for hits to ignite: 90% of the hit as fire over 4s, strongest burn applies.', { max: 100 });
+  s('burnChance', 'Burn chance', 'pct', 0, 'Hits can burn: 90% of the hit over 4s, only the strongest counts.', { max: 100 });
   s('burnPower', 'Burn damage', 'mult', 1, 'Multiplies burning damage.');
-  s('poisonChance', 'Poison chance', 'pct', 0, 'Chance for hits to poison: 40% of the hit as venom over 6s, stacks without limit.', { max: 100 });
+  s('poisonChance', 'Poison chance', 'pct', 0, 'Hits can poison: 40% of the hit over 6s, stacks without limit.', { max: 100 });
   s('poisonPower', 'Poison damage', 'mult', 1, 'Multiplies poison damage.');
-  s('chillChance', 'Chill chance', 'pct', 0, 'Chance for hits to chill: enemies act 25% slower for 4s.', { max: 100 });
+  s('chillChance', 'Chill chance', 'pct', 0, 'Hits can chill: enemies act 25% slower for 4s.', { max: 100 });
   s('chillPower', 'Chill strength', 'mult', 1, 'Multiplies how much chill slows, up to 70%.');
-  s('shockChance', 'Shock chance', 'pct', 0, 'Chance for hits to shock: enemies take 20% more damage for 4s.', { max: 100 });
+  s('shockChance', 'Shock chance', 'pct', 0, 'Hits can shock: enemies take 20% more damage for 4s.', { max: 100 });
   s('shockPower', 'Shock strength', 'mult', 1, 'Multiplies the extra damage shocked enemies take, up to 100%.');
-  s('stunChance', 'Stun chance', 'pct', 0, 'Chance for attacks to stun for 1s. Bosses are stunned half as long.', { max: 60 });
+  s('stunChance', 'Stun chance', 'pct', 0, 'Attacks can stun for 1s, bosses for half as long.', { max: 60 });
   s('statusDuration', 'Ailment duration', 'mult', 1, 'Multiplies how long ailments last on enemies.');
 
   g('Defence');
@@ -91,7 +91,7 @@
   g('Recovery');
   s('hpRegen', 'Life regeneration', 'flat', 0.2, 'Life restored each second.', { dp: 1 });
   s('regenPct', 'Life regenerated each second', 'pct', 0, 'Share of maximum life restored each second.', { dp: 2, max: 20 });
-  s('lifesteal', 'Life steal', 'pct', 0, 'Share of damage dealt by attacks returned as life. At most 25% of life each second.', { dp: 1 });
+  s('lifesteal', 'Life steal', 'pct', 0, 'Share of attack damage returned as life, at most 25% of life each second.', { dp: 1 });
   s('lifeOnHit', 'Life on hit', 'flat', 0, 'Life gained per attack that lands.', { dp: 1 });
   s('lifeOnKill', 'Life on kill', 'flat', 0, 'Life gained per kill.', { dp: 1 });
   s('killHealPct', 'Feast', 'pct', 0, 'Share of maximum life restored per kill.', { dp: 1, max: 30 });
@@ -115,7 +115,7 @@
 
   g('Minions');
   s('minionCount', 'Bound dead', 'flat', 0, 'Spirits that fight beside you.', { max: 12 });
-  s('minionDamage', 'Minion damage', 'mult', 1, 'Multiplies minion damage. A minion hit starts from 40% of your weapon damage plus 40% of ability power.');
+  s('minionDamage', 'Minion damage', 'mult', 1, 'Multiplies minion damage. Base hit: 40% of weapon damage plus 40% of ability power.');
   s('minionSpeed', 'Minion attack speed', 'mult', 1, 'Minions strike 0.8 times a second at 1.');
   s('minionGuard', 'Guardian dead', 'pct', 0, 'Chance that a minion takes an attack for you.', { max: 50 });
 
@@ -126,14 +126,14 @@
   s('chestChance', 'Chest chance', 'pct', 25, 'Chance that a side room holds a chest.', { max: 100 });
   s('shrinePower', 'Shrine power', 'mult', 1, 'Multiplies shrine blessings.');
   s('lightRadius', 'Lantern light', 'mult', 1, 'How far you see. Every 10% above normal gives 1% more marrow.', { max: 3 });
-  s('startFloor', 'Shortcut', 'flat', 0, 'Floors skipped at the start, never past half the deepest floor of this life.');
+  s('startFloor', 'Shortcut', 'flat', 0, 'Floors skipped at the start, up to half your deepest floor this life.');
   s('startLevel', 'Starting level', 'flat', 0, 'Run levels you begin with.');
   s('eliteChance', 'Elite chance', 'pct', 6, 'Chance that a pack is led by an elite, worth triple rewards.', { max: 60 });
   s('boonChoices', 'Boon choices', 'flat', 3, 'Boons offered at each draft.', { max: 5 });
   s('boonRarity', 'Boon quality', 'mult', 1, 'Better odds of rare boons.');
   s('boonRerolls', 'Boon rerolls', 'flat', 0, 'Rerolls per descent.');
-  s('boonRecall', 'Force of habit', 'flag', 0, 'Boons you have remembered can be taken at once when they are on offer. The switch is on the boon cards and in Settings.', { max: 1 });
-  s('speedTier', 'Top game speed', 'flat', 1, 'Highest game speed you can choose. Two and three are burial rites, four and five are epitaphs.', { max: 5 });
+  s('boonRecall', 'Force of habit', 'flag', 0, 'Boons on your priority list can be taken at once.', { max: 1 });
+  s('speedTier', 'Top game speed', 'flat', 1, 'Highest game speed. Rites unlock 2 and 3, epitaphs 4 and 5.', { max: 5 });
 
   g('Fortune');
   s('marrowGain', 'Marrow gained', 'mult', 1, 'Multiplies marrow.');
@@ -142,35 +142,35 @@
   s('xpGain', 'Experience gained', 'mult', 1, 'Multiplies run experience.');
   s('disciplineGain', 'Discipline gained', 'mult', 1, 'Multiplies discipline experience.');
   s('masteryGain', 'Mastery gained', 'mult', 1, 'Multiplies ability and vocation experience.');
-  s('itemFind', 'Item find', 'mult', 1, 'How often items turn up. It wears thin: four times the item find is twice the finds.');
+  s('itemFind', 'Item find', 'mult', 1, 'How often items drop. 4 times the item find gives 2 times the drops.');
   s('itemRarity', 'Item rarity', 'mult', 1, 'Better odds of rare items.');
   s('bossMarrow', 'Boss marrow', 'mult', 1, 'Multiplies marrow from bosses and wardens.');
   s('deathMarrow', 'Last rites', 'pct', 0, 'Bonus marrow when a descent ends in death.');
   s('thrift', 'Tree thrift', 'pct', 0, 'Reduces the marrow cost of tree nodes.', { max: 50 });
   s('enhanceThrift', 'Smith’s favour', 'pct', 0, 'Reduces the cost of enhancing gear.', { max: 75 });
-  s('offlineRate', 'Offline rate', 'pct', 5, 'Share of your normal income earned while away, once the first three minutes are over. 25% at most.', { max: 25 });
+  s('offlineRate', 'Offline rate', 'pct', 5, 'Share of normal income while away, after the first 3 minutes. At most 25%.', { max: 25 });
   s('offlineCap', 'Offline hours', 'flat', 4, 'Longest absence that still pays out, in hours.', { max: 72 });
 
   g('Keystones');
   const k = (key, name, desc) => s(key, name, 'flag', 0, desc, { max: 1 });
-  k('ks_bloodPrice', 'Blood price', 'Abilities cost life instead of mana, at a quarter of the mana cost as a percentage of your life.');
-  k('ks_undying', 'Not yet', 'Once per floor, a killing blow leaves you at 1 life and untouchable for 2 seconds.');
-  k('ks_perfectEdge', 'Perfect edge', 'You cannot land critical hits. Each 1% of critical chance gives 1.5% more damage instead.');
+  k('ks_bloodPrice', 'Blood price', 'Abilities cost life, not mana. 4 mana becomes 1% of your life.');
+  k('ks_undying', 'Not yet', 'Once per floor, a deadly hit leaves you at 1 life. You are immune for 2 seconds.');
+  k('ks_perfectEdge', 'Perfect edge', 'No critical hits. Each 1% of critical chance gives 1.5% more damage.');
   k('ks_openWounds', 'Open wounds', 'Bleeding stacks without limit.');
-  k('ks_wildfire', 'Wildfire', 'When a burning enemy dies, its burn spreads to every other enemy.');
-  k('ks_plague', 'Plague bearer', 'When a poisoned enemy dies, half its poison spreads to every other enemy.');
-  k('ks_shatter', 'Shatter', 'Chilled enemies burst when they die, dealing 25% of their maximum life as frost to the rest.');
-  k('ks_thunderhead', 'Thunderhead', 'Every fifth attack calls lightning on all enemies for 150% of the hit as storm damage.');
-  k('ks_ironMaiden', 'Iron maiden', 'Your armour is added to your thorns, and thorns can be critical.');
-  k('ks_unmoving', 'Unmoving', 'You never dodge. Your dodge chance is added to your block chance.');
+  k('ks_wildfire', 'Wildfire', 'A burning enemy spreads its burn to all others when it dies.');
+  k('ks_plague', 'Plague bearer', 'A poisoned enemy spreads half its poison to all others when it dies.');
+  k('ks_shatter', 'Shatter', 'Chilled enemies explode on death. Other enemies take 25% of its maximum life as frost damage.');
+  k('ks_thunderhead', 'Thunderhead', 'Every 5th attack hits all enemies for 150% of the hit as storm damage.');
+  k('ks_ironMaiden', 'Iron maiden', 'Armour is added to thorns. Thorns can be critical.');
+  k('ks_unmoving', 'Unmoving', 'No dodging. Dodge chance is added to block chance.');
   k('ks_ghostStep', 'Ghost step', 'After you dodge, your next attack is always critical.');
   k('ks_vampire', 'Vampire', 'Healing beyond full life becomes ward, up to half your maximum life.');
   k('ks_miser', 'Miser', 'Deal 3% more damage for each digit in your gold total.');
-  k('ks_legion', 'Legion', 'You bind twice as many dead. Your own attacks deal 40% less damage.');
-  k('ks_loneWolf', 'Lone wolf', 'You bind no dead. Each one you would have had gives 12% more damage.');
+  k('ks_legion', 'Legion', 'Twice as many minions. Your own attacks deal 40% less damage.');
+  k('ks_loneWolf', 'Lone wolf', 'No minions. Each one you would have gives 12% more damage.');
   k('ks_timeDebt', 'Time debt', 'Using an ability takes 1 second off your other cooldowns.');
   k('ks_berserk', 'Berserk', 'Deal up to 100% more damage as your life falls.');
-  k('ks_executioner', 'Executioner', 'A kill readies your next attack at once and gives 30% more attack speed for 2 seconds.');
+  k('ks_executioner', 'Executioner', 'Each kill makes your next attack instant. 30% more attack speed for 2 seconds.');
   k('ks_spellblade', 'Spellblade', 'Half of your increased ability damage also applies to attacks.');
   k('ks_colossus', 'Colossus', '1.5% of your maximum life is added to your weapon damage.');
   k('ks_manaShield', 'Mana shield', 'A third of damage taken drains mana first.');

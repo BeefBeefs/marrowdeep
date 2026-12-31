@@ -24,7 +24,5 @@
   office('soup', 'Second cook', 'breath', 'It is still hot', 'It wants salt, and you are sweating.', 'He is scraping the bottom now. You are the bottom.');
   office('spades', 'Holder of the other spade', 'volley', 'Shows you how', 'He would like a word about your edges.', 'Now he is using both hands. It is a joy to watch.');
 
-  W.hints.push('Somebody downstairs is sharpening something. Slowly.', 'The rats are going up.', 'There is a smell of polish. Somebody expects a visitor.', 'The stairs have been swept. For you, or by the last one.',
-    'A chair is being moved. A large one.', 'Someone below is clearing his throat. It takes a while.', 'There are flowers on the stairs. No card.', 'It has gone quiet. The quiet has weight.',
-    'You can hear your name being practised.', 'The next floor has a doormat.', 'Something down there has stopped to listen.', 'A bell. Once. That is you announced.');
+  W.hints.push('The next floor has a boss.');
 })(typeof window !== 'undefined' ? window : globalThis);

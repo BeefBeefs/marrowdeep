@@ -62,10 +62,10 @@ h1,h2,h3{font-weight:400;line-height:1.05}
 #tabs:is(.more-l,.more-r){-webkit-mask-image:none!important;mask-image:none!important} #tabs.more-l::before,#tabs.more-r::after,.tv-jump.more-l::before,.tv-jump.more-r::after{content:"";position:sticky;z-index:2;flex:none;--w:calc(var(--u)*15);width:var(--w);background:var(--px-next) 50%/calc(var(--u)*5) calc(var(--u)*8) no-repeat,#1c1216;box-shadow:inset var(--u) 0 0 #0e080b,inset calc(var(--u)*2) 0 0 #6b4c39,inset calc(var(--u)*3) 0 0 #3b2823;image-rendering:pixelated;cursor:pointer}
 #tabs.more-r::after{right:-4px;margin:-4px 0 -4px calc(var(--w)*-1 - 4px)} .tv-jump.more-r::after{right:-6px;margin:-4px 0 -6px calc(var(--w)*-1 - 4px)} #tabs.more-l::before{left:-4px;margin:-4px calc(var(--w)*-1 - 4px) -4px 0} .tv-jump.more-l::before{left:-6px;margin:-4px calc(var(--w)*-1 - 4px) -6px 0} #tabs.more-l::before,.tv-jump.more-l::before{transform:scaleX(-1)}
 
-/* ---------- boons he asks for, and the switch that has to be learned ---------- */
+/* ---------- the priority list of boons (js/ui/boons.js), and the switch that has to be learned ---------- */
 .tog.shut{cursor:default;color:var(--dim)} .tog.shut>span:nth-child(2){flex:1} .tog.shut b{color:#c9b3a2} .tog-lock{flex:none;width:calc(var(--u)*12);display:grid;place-items:center} .tog.shut .btn{flex:none}
 .asks ol{list-style:none;margin:2px 0 0;padding:0} .asks li{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:2px 11px;align-items:center;padding:7px 0;border-top:var(--u) solid #1a0f13}
-.ask-n{font:400 var(--t1)/1 var(--display);color:var(--marrow);min-width:calc(var(--lu)*10);text-align:right} .ask-t b{display:block;font:400 var(--s1)/1.15 var(--pix);color:var(--c)} .ask-t small{display:block;font-size:calc(15px*var(--ts));line-height:1.25;color:var(--bone)}
+.ask-n{font:400 var(--t1)/1 var(--display);color:var(--marrow);min-width:calc(var(--lu)*10);text-align:right}
 .ask-b{display:flex;align-items:center;gap:2px} .ask-m{width:44px;height:44px;border:0;padding:0;background:none;display:grid;place-items:center} .ask-m:hover:not([aria-disabled]){filter:brightness(1.4)} .ask-m[aria-disabled]{cursor:default} .ask-m.down .ico{transform:rotate(180deg)} .asks .tools{margin:6px 0 0}
 @container panels (max-width:499px){.asks li{grid-template-columns:auto auto minmax(0,1fr)} .ask-b{grid-column:3;margin-left:-12px}}
 

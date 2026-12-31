@@ -5,7 +5,7 @@
   'use strict';
   const MD = root.MD;
   MD.DATA.biomes = [
-    { id: 'pottersfield', name: 'Potter’s Field', desc: 'Where the parish buries people nobody claimed. Lately they have been claiming themselves.',
+    { id: 'pottersfield', name: 'Potter’s Field', desc: '',
       wall: '#5e4048', floor: '#4b3833', ceil: '#2c1e25', trim: '#84605c', fog: '#170d14', torch: '#63d3b4', ambient: 0.22,
       propset: ['torch', 'coffin', 'tombstone', 'bones', 'candles'], music: { root: 38, scale: [0, 2, 3, 5, 7, 8, 10], tempo: 62, mood: 'mournful' } },
     { id: 'rootcellar', name: 'Root Cellar', desc: 'The jam has gone off. So have the shelves, the walls and the staff.',

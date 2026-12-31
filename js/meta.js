@@ -35,7 +35,8 @@
       plan: { skip: {}, keys: {} },                       // what M.buyAll leaves out, and the keystones it may buy: those once bought by hand
       rest: {},                                           // keystones laid to rest: owned, but doing nothing until they are taken up again
       want: [],                                           // abilities chosen by hand, best first. They find their way back into the slots after a burial
-      recall: [],                                         // boons he asks for, the dearest first (js/boons.js)
+      recall: [],                                         // boons that are switched on, highest priority first (js/boons.js)
+      boons: { met: [], fresh: [], told: 0 },             // every boon ever offered to him, which of them he has not looked at, and how many he has been told about (js/boons.js)
       book: { u: {}, s: {} },                             // every named piece ever held, and how deep that was (js/finds.js)
       lastLife: null, lifeT: 0,                           // { sigils, min, floor } of the life before, and real seconds in this one
       lives: [], downBy: {},                              // one short entry for each life that is over (written()), and who put him down in this one, how often
@@ -104,7 +105,7 @@
     else for (const id in s.tree) if (own(nodes, id) && nodes[id].type === 'keystone' && s.tree[id] > 0) s.plan.keys[id] = 1;
     if (isObj(raw.rest)) for (const id of Object.keys(raw.rest)) if (raw.rest[id] && own(nodes, id) && nodes[id].type === 'keystone') s.rest[id] = 1;
     const A = D.abilities || {}, any = Object.keys(A).length; s.want = [...new Set(Array.isArray(raw.want) ? raw.want : s.loadout)].filter(id => typeof id === 'string' && (!any || own(A, id))).slice(0, 6);
-    if (MD.Boons) s.recall = MD.Boons.clean(raw.recall);
+    if (MD.Boons) { s.recall = MD.Boons.clean(raw.recall); s.boons = MD.Boons.record(raw, s); }
     if (MD.Finds) s.book = MD.Finds.clean(raw.book, s);
     if (isObj(raw.lastLife) && pos(raw.lastLife.sigils)) s.lastLife = { sigils: Math.floor(pos(raw.lastLife.sigils)), min: Math.round(pos(raw.lastLife.min)), floor: Math.floor(pos(raw.lastLife.floor)) };
     s.lifeT = typeof raw.lifeT === 'number' ? pos(raw.lifeT) : Math.round(s.history.reduce((t, h) => t + h.rt, 0));       // an old save: at least what is still written down
@@ -974,13 +975,13 @@
     const nth = data('biomes'), first = (kind, id, name, text) => sum.firsts.push({ kind, id, name, text });
     for (const id in run.killsBy || {}) {
       const e = data('enemies')[id], n = Math.floor(pos(run.killsBy[id])); if (!n) continue;
-      if (!save.beasts[id] && e) first(e.boss ? 'boss' : 'beast', id, e.name, e.boss ? 'First time putting down ' + e.name + '.' : 'New in the bestiary: ' + e.name + '.');
+      if (!save.beasts[id] && e) first(e.boss ? 'boss' : 'beast', id, e.name, e.boss ? 'First kill: ' + e.name + '.' : 'New in the bestiary: ' + e.name + '.');
       const r0 = beastRank(save.beasts[id] || 0); save.beasts[id] = (save.beasts[id] || 0) + n;
-      const k1 = cfg.knows(save.beasts[id], !!(e && e.boss)); if (e && k1 > cfg.knows(save.beasts[id] - n, !!e.boss)) first('know', id, e.name, k1 >= cfg.know.most ? 'You know ' + e.name + ' by heart: +' + k1 + '%.' : e.name + ' +' + k1 + '%');
-      const r1 = beastRank(save.beasts[id]); if (r1 > r0) { invalidate(); if (e && r0) first('rank', id, e.name, e.name + ' is now bestiary rank ' + r1 + '.'); }
+      const k1 = cfg.knows(save.beasts[id], !!(e && e.boss)); if (e && k1 > cfg.knows(save.beasts[id] - n, !!e.boss)) first('know', id, e.name, k1 >= cfg.know.most ? e.name + ' +' + k1 + '%, the maximum.' : e.name + ' +' + k1 + '%');
+      const r1 = beastRank(save.beasts[id]); if (r1 > r0) { invalidate(); if (e && r0) first('rank', id, e.name, e.name + ' reached bestiary rank ' + r1 + '.'); }
     }
     const oldBest = save.maxFloorEver; sum.newBest = !run.place && !guest && sum.floor > oldBest;
-    if (sum.newBest && oldBest) { const b0 = Math.floor((oldBest - 1) / cfg.biomeFloors), b1 = Math.floor((sum.floor - 1) / cfg.biomeFloors); for (let b = b0 + 1; b <= b1 && (b < 8 || b > 9); b++) { const i = MD.biomeFor ? MD.biomeFor(b * cfg.biomeFloors + 1, run.seed, { maxFloorEver: oldBest }) : b; if (nth[i]) first('biome', i, nth[i].name, 'First look at ' + nth[i].name + '.'); } }
+    if (sum.newBest && oldBest) { const b0 = Math.floor((oldBest - 1) / cfg.biomeFloors), b1 = Math.floor((sum.floor - 1) / cfg.biomeFloors); for (let b = b0 + 1; b <= b1 && (b < 8 || b > 9); b++) { const i = MD.biomeFor ? MD.biomeFor(b * cfg.biomeFloors + 1, run.seed, { maxFloorEver: oldBest }) : b; if (nth[i]) first('biome', i, nth[i].name, 'New area: ' + nth[i].name + '.'); } }
     if (guest) guest.finish(run, sum); else if (run.place) MD.Exhume.finish(run, sum); else { save.maxFloorEver = Math.max(save.maxFloorEver, sum.floor); save.maxFloorThisLife = Math.max(save.maxFloorThisLife, sum.floor); sum.bestFloor = save.maxFloorEver; }
     if (MD.Endgame && !guest) MD.Endgame.finish(run, sum);
     if (MD.Known && run.won) MD.Known.down(run, save);      // no stairs lead down from there

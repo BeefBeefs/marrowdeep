@@ -1,8 +1,12 @@
-/* Marrowdeep boons, remembered and judged. The cards themselves are in js/data/boons.js, the draft is in js/sim.js, the screen in js/ui/draft.js.
-   save.recall = [boon ids], the dearest first: what the player ticked "Remember my choice" for. It outlives burials and exhumations.
-   What the clock takes when it runs out: the dearest remembered boon on offer, or else best(), the one that suits this hero.
+/* Marrowdeep boons, collected, put in order and judged. The cards themselves are in js/data/boons.js, the draft is in js/sim.js, the board in js/ui/draft.js, the Boons page in js/ui/boons.js.
+   save.recall = [boon ids], the priority list, highest first: the boons that are switched on.
+   save.boons = { met: [ids], every boon ever offered to him in the order he met them, fresh: [ids] not yet seen on the Boons page, told: how many of met have been announced after a descent, tidy: true while the list is kept in order of rarity }.
+   Both outlive burials and exhumations. Everything in recall is in met.
+   What the clock takes when it runs out: the highest boon of the list on offer, or else best(), the one that suits this hero.
 
-   MD.Boons = { clean(raw) -> [ids], list() -> ids, knows(id), remember(id, offered), forget(id), move(id, dir), clear(),   (these four tell change{what:'recall'} and save)
+   MD.Boons = { clean(raw) -> [ids], blank() -> an empty save.boons, record(raw save, save) -> save.boons, read and tidied,
+                meet(ids) -> the new ones among them (change{what:'boons'}), met() -> ids, fresh() -> ids, seen(ids), untold() -> ids, tell() -> untold(), and from now on they are told, count() -> { have, of },
+                list() -> ids, knows(id), remember(id, offered), on(ids), off(ids), forget(id), move(id, dir), top(id), sorted() -> is it in order of rarity?, sort(), canUndo(), undo(), clear(),   (whatever changes the list tells change{what:'recall'} and saves)
                 dearest(offered) -> id | null, best(offered, ctx) -> index, will(offered, ctx) -> { i, mine },
                 ctx(run) -> { S, kit, life }, score(id, ctx), against(id, ctx) -> '' | why not,
                 fits(boon, run, S, out) -> may it be dealt (js/sim.js asks before every card), can(what, run, S) -> has he anything for a rule to work on, leans(id, run) -> the two cards a companion card leans on,
@@ -14,22 +18,58 @@
   const MD = root.MD, B = MD.Boons = {};
   const data = () => MD.DATA.boons || {}, own = (o, k) => Object.prototype.hasOwnProperty.call(o, k), saved = () => (MD.Meta && MD.Meta.save) || null;
 
-  /* ================= what he asks for ================= */
+  /* ================= the collection ================= */
   B.clean = raw => (Array.isArray(raw) ? [...new Set(raw)] : []).filter(id => typeof id === 'string' && own(data(), id));
+  const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+  B.blank = () => ({ met: [], fresh: [], told: 0 });
+  /* A save from before the collection starts with what it can prove: everything on the list, and a boon that struck by itself in the last descent (save.dealt), unless an ability or a keystone goes by the same name.
+     Nothing of that is news, and where the menu has grown already the page is simply there */
+  B.record = function (raw, s) {
+    const o = isObj(raw) && isObj(raw.boons) ? raw.boons : null, list = B.clean(s.recall), old = o ? B.clean(o.met) : [], more = list.filter(id => !old.includes(id)), dealt = !o && isObj(raw) && isObj(raw.dealt) ? raw.dealt : {};
+    if (!o) for (const id of B.clean(Object.keys(dealt))) if (dealt[id] > 0 && !own(MD.DATA.abilities || {}, id) && !own(MD.STATS, 'ks_' + id) && !more.includes(id)) more.push(id);
+    const met = more.concat(old), n = o && typeof o.told === 'number' && o.told > 0 ? Math.floor(o.told) : 0, tips = s.seenTips || {};
+    if (!o && (met.length || s.counters && s.counters.boonsTaken > 0) && Object.keys(tips).some(k => k.startsWith('tab-'))) tips['tab-boons'] = 1;
+    const tidy = !!(o && o.tidy) && ordered(list);
+    return { met, ...(tidy ? { tidy } : {}), fresh: o ? B.clean(o.fresh).filter(id => old.includes(id)) : [], told: more.length + (o && Array.isArray(o.met) ? B.clean(o.met.slice(0, n)).length : 0) };
+  };
+  const rec = () => { const s = saved(); if (!s) return B.blank(); if (!isObj(s.boons) || !Array.isArray(s.boons.met)) s.boons = B.record(null, s); return s.boons; }, keep = () => { if (MD.Meta && MD.Meta.persist) MD.Meta.persist(); };
+  B.meet = function (ids) {
+    if (!saved()) return []; const r = rec(), l = B.clean(ids).filter(id => !r.met.includes(id)); if (!l.length) return l;
+    r.met.push(...l); r.fresh.push(...l); MD.bus.emit('change', { what: 'boons' }); keep(); return l;
+  };
+  B.met = () => rec().met.slice(); B.fresh = () => rec().fresh.slice(); B.untold = () => rec().met.slice(rec().told); B.count = () => ({ have: rec().met.length, of: Object.keys(data()).length });
+  B.seen = function (ids) { const r = rec(), l = r.fresh.filter(id => !(ids || []).includes(id)); if (l.length === r.fresh.length) return false; r.fresh = l; MD.bus.emit('change', { what: 'boons' }); keep(); return true; };
+  B.tell = function () { const l = B.untold(); if (l.length) { rec().told = rec().met.length; keep(); } return l; };
+
+  /* ================= the priority list ================= */
   const live = () => { const s = saved(); if (!s) return []; if (!Array.isArray(s.recall)) s.recall = []; return s.recall; };
   B.list = () => live().slice();
   B.knows = id => live().includes(id);
   function told() { MD.bus.emit('change', { what: 'recall' }); if (MD.Meta && MD.Meta.persist) MD.Meta.persist(); }
-  /* taken over another one that is remembered too: then it goes directly before that one. Otherwise a new one goes to the end, and a known one stays where it is */
+  const rarity = id => (data()[id] || { rarity: 0 }).rarity, ordered = l => l.every((id, i) => !i || rarity(l[i - 1]) >= rarity(id));
+  /* a new one goes to the end. A list he has sorted, and not moved anything in since, stays in order */
+  const tidy = on => { const r = rec(); if (on) r.tidy = true; else delete r.tidy; };
+  function put(l, id) { let i = l.length; if (rec().tidy && ordered(l)) while (i && rarity(l[i - 1]) < rarity(id)) i--; l.splice(i, 0, id); }
+  /* taken over another one that is on the list too: then it goes directly before that one. Otherwise a new one is put in like any other, and a known one stays where it is */
   B.remember = function (id, offered) {
     if (!saved() || !own(data(), id)) return false; const l = live(), at = l.indexOf(id), rival = l.findIndex(o => o !== id && (offered || []).includes(o));
     if (at >= 0 && (rival < 0 || at < rival)) return true;
     if (at >= 0) l.splice(at, 1);
-    if (rival >= 0) l.splice(rival, 0, id); else l.push(id);
-    told(); return true;
+    if (rival >= 0) { l.splice(rival, 0, id); if (!ordered(l)) tidy(false); } else put(l, id);
+    B.meet([id]); told(); return true;
   };
-  B.forget = function (id) { const l = live(), i = l.indexOf(id); if (i < 0) return false; l.splice(i, 1); told(); return true; };
-  B.move = function (id, dir) { const l = live(), i = l.indexOf(id), j = i + (dir < 0 ? -1 : 1); if (i < 0 || j < 0 || j >= l.length) return false; l.splice(i, 1); l.splice(j, 0, id); told(); return true; };
+  const many = ids => (Array.isArray(ids) ? ids : [ids]);
+  B.on = function (ids) { const l = live(), met = rec().met, add = B.clean(many(ids)).filter(id => met.includes(id) && !l.includes(id)); if (!add.length) return 0; for (const id of add) put(l, id); told(); return add.length; };
+  B.off = function (ids) { const l = live(), out = many(ids), rest = l.filter(id => !out.includes(id)), n = l.length - rest.length; if (!n) return 0; const was = n > 1 ? l.slice() : null, kept = !!rec().tidy; l.splice(0, l.length, ...rest); if (was) before = { of: saved(), was, now: l.join(), tidy: kept, off: true }; told(); return n; };
+  B.forget = id => B.off(id) > 0;
+  B.top = function (id) { const l = live(), i = l.indexOf(id); if (i < 1) return false; l.splice(i, 1); l.unshift(id); tidy(false); told(); return true; };
+  /* the whole list by rarity, the best first, equals as they were. That, and turning off several at once, can be taken back once, for as long as nothing else has touched the list */
+  let before = null;
+  B.sorted = () => ordered(live()) && (!!rec().tidy || live().length < 2);
+  B.sort = function () { const l = live(); if (B.sorted()) return false; const was = l.slice(); l.sort((a, b) => rarity(b) - rarity(a)); before = was.join() === l.join() ? null : { of: saved(), was, now: l.join(), tidy: false }; tidy(true); told(); return true; };
+  B.canUndo = () => !!before && before.of === saved() && before.now === live().join();
+  B.undo = function () { if (!B.canUndo()) return false; const l = live(); l.splice(0, l.length, ...before.was); tidy(before.tidy); before = null; told(); return true; };
+  B.move = function (id, dir) { const l = live(), i = l.indexOf(id), j = i + (dir < 0 ? -1 : 1); if (i < 0 || j < 0 || j >= l.length) return false; l.splice(i, 1); l.splice(j, 0, id); tidy(false); told(); return true; };
   B.clear = function () { const l = live(); if (!l.length) return false; l.length = 0; told(); return true; };
   B.dearest = offered => live().find(id => (offered || []).includes(id)) || null;
 

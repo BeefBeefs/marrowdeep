@@ -10,6 +10,7 @@
   const curve = (early, late) => f => Math.pow(early, Math.min(f, 20) - 1) * Math.pow(late, Math.max(0, f - 20));
   const HP = curve(1.5, 1.4), DMG = curve(1.28, 1.24);
   MD.cfg = {
+    quips: false,             // lines that only have personality: the stone's epitaph, what bosses of the first ten floors say, the words on items. Off until the owner has written his own
     tick: 0.05,                 // sim step, seconds
     tilesPerSec: 1.0,           // hero walk speed at moveSpeed 1: a trudge. Worn boots and what follows them on the tree make it a walk
     chargePerSec: 2.6,          // the last few steps into a fight, which nobody dawdles over; faster once he walks faster than that

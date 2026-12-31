@@ -36,13 +36,13 @@
   const asked = run => !!(run.encounter || MD.DraftUI && MD.DraftUI.up || run.draft && run.draft._seen);
 
   /* ---------- the one line under the name ---------- */
-  const HELD = { lock: 'Better, but you locked what you wear.', kind: 'Better, but not your weapon.', door: 'Better, but not fit for the door.' };
+  const HELD = { lock: 'Better, but your worn item is locked.', kind: 'Better, but a different weapon type.', door: 'Better, but weaker against the last door.' };
   function line(it, o, up) {
-    if (o.claimed) return 'Somebody will want it back.'; if (o.from) return o.from + '.';
+    if (o.claimed) return ''; if (o.from) return o.from + '.';
     const F = MD.Finds, run = MD.run, same = q => q !== it && (it.unique ? q.unique === it.unique : it.set && q.set === it.set && q.slot === it.slot); if (F && F.has && (it.unique ? !F.has('unique', it.unique) : it.set && !F.has('set', it.set, it.slot)) && !(run && run.loot.items.some(same))) return 'New in the book of finds.';
-    if (up === 'up') return MD.Items.equipSlots(it).some(s => !MD.Meta.equipped(s)) ? 'You wear nothing there yet.' : 'Better than what you wear.';
-    if (up === 'held') { let h = null; try { h = MD.Meta.compare(it).held; } catch (e) { /* no word on it then */ } return h && HELD[h.why] || 'Better, at a price.'; }
-    return up === 'later' ? 'Better, once it has been improved.' : 'One for the sack.';
+    if (up === 'up') return MD.Items.equipSlots(it).some(s => !MD.Meta.equipped(s)) ? 'You wear nothing in this slot.' : 'Better than what you wear.';
+    if (up === 'held') { let h = null; try { h = MD.Meta.compare(it).held; } catch (e) { /* no word on it then */ } return h && HELD[h.why] || 'Better, but never equipped automatically.'; }
+    return up === 'later' ? 'Better at the same upgrade level.' : '';
   }
   const PART = { helm: 'headwear', chest: 'armour', gloves: 'gloves', boots: 'boots', belt: 'belt', amulet: 'amulet', ring: 'ring', offhand: 'off hand' };
   const what = it => { const b = MD.Items.baseName(it) || '', n = UI().itemName(it), same = b.toLowerCase() === n.toLowerCase(); return MD.RARITIES[it.rarity].name + ' ' + (same ? PART[it.slot] || it.type || 'thing' : b.toLowerCase()); };      // a Plain one is only called what it is: then say what sort of thing
@@ -111,7 +111,7 @@
   /* ---------- the board, and where everything goes ---------- */
   function open() {
     const e = now.list[0], it = e.it, c = MD.RARITIES[now.r].color, more = now.list.slice(1), calm = still(); now.phase = 'show'; now.t = 0; now.calm = calm; lastAt = performance.now(); lastRare = now.r; for (const q of now.list) seen.set(q.it, 1);
-    N.name.textContent = UI().itemName(it); N.what.textContent = what(it); N.rare.innerHTML = UI().pips(now.r); N.line.textContent = e.said; N.also.hidden = !more.length;
+    N.name.textContent = UI().itemName(it); N.what.textContent = what(it); N.rare.innerHTML = UI().pips(now.r); N.line.textContent = e.said; N.line.hidden = !e.said; N.also.hidden = !more.length;
     N.also.innerHTML = more.slice(0, FEW).map(q => '<i class="px" style="--c:' + MD.RARITIES[q.r].color + '"><img alt="" src="' + UI().itemUrl(q.it) + '">' + UI().pips(q.r) + '</i>').join('') + (more.length > FEW ? '<u class="rest">and ' + (more.length - FEW) + ' more</u>' : more.length > 1 ? '<u>and these</u>' : '<u>and this</u>');
     N.say.textContent = 'Found: ' + UI().itemName(it) + '. ' + what(it) + '. ' + e.said + (more.length ? ' Also ' + more.map(q => UI().itemName(q.it) + ', ' + what(q.it).toLowerCase()).join('; ') + '.' : '');
     N.box.style.setProperty('--c', c); N.box.style.setProperty('--veil', now.S.veil); N.box.className = 'find r' + now.r + (calm ? ' calm' : ''); N.box.hidden = false; $('#hud').classList.add('finding'); now.pic = cut(it, now.r); now.hue = hues(c); now.spots = scatter(now.S, now.r); place();

@@ -174,7 +174,7 @@
     /* ---------- when he does ---------- */
     const look = (from, to) => { for (const p of cur.scene.things) if (p.look === from) p.look = p.type = to; };
     /* none of those he had lately, also in the descents before this one (js/heard.js) */
-    const line = (id, l) => { if (!api.live() || told[id]) return ''; told[id] = 1; return l[MD.Heard && l.length > 1 ? MD.Heard.place(api.save, 'scene:' + id, l.length, api.wordRng) : api.wordRng.int(0, l.length - 1)]; };
+    const line = (id, l) => { if (!api.live() || told[id] || !l.length || !l[0]) return ''; told[id] = 1; return l[MD.Heard && l.length > 1 ? MD.Heard.place(api.save, 'scene:' + id, l.length, api.wordRng) : api.wordRng.int(0, l.length - 1)]; };
     const say = (id, word, text, who) => api.emit('scene', { id, word, line: text, uids: who.map(e => e.uid) });
     function fight(pack) {
       cur = null; for (const e of pack) if (guests.has(e)) { const from = guests.get(e); e.word = ''; guests.delete(e); say('stray', D.strayWord, line('stray:' + from, [D.strays[from]]), [e]); return; }

@@ -31,6 +31,7 @@
 <link rel="stylesheet" href="css/known.css">
 <link rel="stylesheet" href="css/late.css">
 <link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/boons.css">
 <link rel="stylesheet" href="css/fight.css">
 </head>
 <body>
@@ -39,9 +40,9 @@
     <canvas id="world"></canvas>
     <div id="hud"></div>
     <button id="paused" type="button" hidden>Paused<small>Press P or click to carry on</small></button>
-    <button id="unlit" type="button" hidden>The lantern went out.<small>Press to light it again.</small></button>
-    <button id="flatnote" type="button" hidden>This browser has no WebGL2, so the dungeon is drawn the cheap way. Everything still works.</button>
-    <div id="boot"><h1>Marrowdeep</h1><p id="bootmsg">Lighting the lantern</p><div class="bootbar"><i id="bootfill"></i></div></div>
+    <button id="unlit" type="button" hidden>The graphics stopped.<small>Press to restart them.</small></button>
+    <button id="flatnote" type="button" hidden>This browser has no WebGL2. The game uses simple graphics.</button>
+    <div id="boot"><h1>Marrowdeep</h1><p id="bootmsg">Loading</p><div class="bootbar"><i id="bootfill"></i></div></div>
   </main>
   <nav id="tabs" role="tablist" aria-label="Panels"></nav>
   <section id="side">
@@ -49,7 +50,7 @@
     <div id="coach" role="status" hidden></div>
     <div id="tree" class="pane" hidden></div>
     <div id="panels" class="pane" hidden></div>
-    <div id="again"><button type="button" class="pxbtn" id="again-back"><span class="vh">Back to the tombstone</span></button><button type="button" class="pxbtn" id="again-go"><span class="vh">Run again</span></button></div>
+    <div id="again"><button type="button" class="pxbtn" id="again-back"><span class="vh">Back to the tombstone</span></button><button type="button" class="pxbtn" id="again-go"><span class="vh">Descend</span></button></div>
   </section>
 </div>
 <div id="toasts" aria-live="polite"></div>
@@ -219,6 +220,7 @@
 <script src="js/ui/graves.js"></script>
 <script src="js/ui/late.js"></script>
 <script src="js/ui/draft.js"></script>
+<script src="js/ui/boons.js"></script>
 <script src="js/ui/doll.js"></script>
 <script src="js/ui/smith.js"></script>
 <script src="js/ui/panels.js"></script>

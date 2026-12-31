@@ -288,7 +288,7 @@
     const p = X.PLACES[run.place], x = mine(), a = x.area[run.place], s = M.save, b = D.biomes[p.biome]; sum.place = p.id; sum.where = p.of; sum.sigils = 0;
     // a floor counts once something was done there: a shortcut taken and left again proves nothing
     const beaten = (run.exh && run.exh.beaten) || [], went = sum.floor > (run.depthStart || 1) || beaten.includes(sum.floor) ? sum.floor : 0;
-    if (went && !a.ever) sum.firsts.push({ kind: 'biome', id: p.biome, name: b.name, text: 'First look at ' + b.name.replace(/^The /, 'the ') + '.' });
+    if (went && !a.ever) sum.firsts.push({ kind: 'biome', id: p.biome, name: b.name, text: 'New area: ' + b.name + '.' });
     if (went > a.ever) { sum.placeBest = a.ever > 0; a.ever = went; }
     a.life = Math.max(a.life, went); s.counters['deep_' + p.id] = Math.max(s.counters['deep_' + p.id] || 0, a.ever); sum.bestFloor = a.ever;
     if (p.id === 'museum') for (const f of unpaid(a, run)) if (f <= a.life) { a.paid.push(f); sum.sigils += cfg.relic(f); }

@@ -41,26 +41,26 @@
   function picture(e) { const k = e.art + e.biome; if (pics[k]) return pics[k]; const c = MD.EncounterArt && MD.EncounterArt.portrait(e); if (!c) return ''; const ks = Object.keys(pics); if (ks.length > 12) delete pics[ks[0]]; return pics[k] = c.toDataURL(); }
   const join = l => l.map((t, i) => esc(i ? t.replace(/^[A-Z](?=[a-z ])/, c => c.toLowerCase()) : t)).join(', ');
   /* the discipline an answer rests on: how good he is at it and what that is worth here */
-  const craft = d => '<span class="m-disc">' + (MD.Icons ? MD.Icons.html(d.icon, { size: 16, color: '#9fc4e8' }) : '') + '<i><span>' + esc(d.name + ' ' + d.level + (d.plus == null ? '' : d.level ? ', +' + d.plus : ', no help yet')) + '</span></i></span>';
+  const craft = d => '<span class="m-disc">' + (MD.Icons ? MD.Icons.html(d.icon, { size: 16, color: '#9fc4e8' }) : '') + '<i><span>' + esc(d.name + ' ' + d.level + (d.plus == null ? '' : d.level ? ', +' + d.plus : ', no bonus')) + '</span></i></span>';
   function choice(c, i) {
     const l = [];
     if (!c.ok) l.push('<span class="m-lock">' + esc(c.why) + '</span>');
     else {
-      if (c.odds == null) { if (c.good.length) l.push('<span class="m-good">' + join(c.good) + '</span>'); if (c.bad.length) l.push('<span class="m-bad">' + join(c.bad) + '</span>'); if (!l.length) l.push('<span>Nothing much</span>'); }
+      if (c.odds == null) { if (c.good.length) l.push('<span class="m-good">' + join(c.good) + '</span>'); if (c.bad.length) l.push('<span class="m-bad">' + join(c.bad) + '</span>'); if (!l.length) l.push('<span>No effect</span>'); }
       else {
         l.push('<span class="m-good">' + (join(c.good) || 'Nothing') + '</span>'); if (c.catch.length) l.push('<span class="m-bad">' + join(c.catch) + '</span>');
-        l.push('<span class="' + (c.badGood ? 'm-good' : 'm-bad') + '"><i>If not:</i> ' + join(c.bad) + '</span>');
+        l.push('<span class="' + (c.badGood ? 'm-good' : 'm-bad') + '"><i>Fail:</i> ' + join(c.bad) + '</span>');
       }
     }
-    const odds = c.ok && c.odds != null ? '<span class="m-odds" title="' + esc(c.help && c.helped ? c.help + ' adds ' + c.helped + '%' : 'Chance that it goes your way') + '"><b>' + c.odds + '%</b>' + (c.help && !c.disc ? '<small>' + esc(c.help) + (c.helped ? ' +' + c.helped : '') + '</small>' : '') + '</span>' : '';
+    const odds = c.ok && c.odds != null ? '<span class="m-odds" title="' + esc(c.help && c.helped ? c.help + ' adds ' + c.helped + '%' : 'Chance of success') + '"><b>' + c.odds + '%</b>' + (c.help && !c.disc ? '<small>' + esc(c.help) + (c.helped ? ' +' + c.helped : '') + '</small>' : '') + '</span>' : '';
     return '<button type="button" class="m-pick" data-i="' + i + '" style="--i:' + i + '"' + (c.ok ? '' : ' disabled') + '><kbd>' + (i + 1) + '</kbd><span class="m-what"><b>' + esc(c.label) + '</b>' +
-      (c.cost.length && c.ok ? '<em>Costs ' + esc(c.cost.join(' and ')) + '</em>' : '') + (i === en.idle ? '<u>if you say nothing</u>' : '') + (c.disc && c.ok ? craft(c.disc) : '') + (c.ok && c.both && c.both.length ? '<span class="m-both">' + (c.both.length < 2 && /^Trains /.test(c.both[0]) ? 'Trains anyway' : join(c.both) + ' either way') + '</span>' : '') + '</span>' + odds + '<span class="m-does">' + l.join('') + '</span></button>';
+      (c.cost.length && c.ok ? '<em>Costs ' + esc(c.cost.join(' and ')) + '</em>' : '') + (i === en.idle ? '<u>Default</u>' : '') + (c.disc && c.ok ? craft(c.disc) : '') + (c.ok && c.both && c.both.length ? '<span class="m-both">' + (c.both.length < 2 && /^Trains /.test(c.both[0]) ? 'Trains anyway' : join(c.both) + ' either way') + '</span>' : '') + '</span>' + odds + '<span class="m-does">' + l.join('') + '</span></button>';
   }
   function paint() {
     phase = en.result ? 'done' : 'ask'; const r = en.result, auto = byItself();
     const src = picture(en); let h = '<div class="m-card ' + phase + '">' + (src ? '<div class="m-pic"><img alt="" src="' + src + '"></div>' : '') + '<header><div class="h-ring" aria-hidden="true"><b></b></div><div><h3 id="meet-name">' + esc(en.name) + '</h3>';
     if (!r) h += '<p>' + esc(en.text) + '</p></div></header><div class="m-picks">' + en.choices.map(choice).join('') + '</div><i class="m-more" aria-hidden="true">' + (MD.Icons ? MD.Icons.html('arrowup', { size: 20, color: '#f3d9b8' }) : '') + '</i>';
-    else h += '<div class="m-told"><p class="m-said">' + esc(en.choices[r.choice].label) + '</p>' + (en.choices[r.choice].odds != null ? (r.win ? '<p class="m-out m-good">It works</p>' : '<p class="m-out m-bad">It does not</p>') : '') + '</div></div></header><div class="m-end" role="status"><p>' + esc(r.text) + '</p>' + (r.lines.length ? '<ul>' + r.lines.map((l, i) => '<li class="' + (l.good ? 'm-good' : 'm-bad') + '" style="--i:' + i + '">' + esc(l.text) + '</li>').join('') + '</ul>' : '') + '</div>';
+    else h += '<div class="m-told"><p class="m-said">' + esc(en.choices[r.choice].label) + '</p>' + (en.choices[r.choice].odds != null ? (r.win ? '<p class="m-out m-good">Success</p>' : '<p class="m-out m-bad">Failed</p>') : '') + '</div></div></header><div class="m-end" role="status"><p>' + esc(r.text) + '</p>' + (r.lines.length ? '<ul>' + r.lines.map((l, i) => '<li class="' + (l.good ? 'm-good' : 'm-bad') + '" style="--i:' + i + '">' + esc(l.text) + '</li>').join('') + '</ul>' : '') + '</div>';
     h += '<footer><button type="button" class="hold" data-act="hold"></button>' + (r ? '<button type="button" class="pxbtn" data-act="on"><span class="vh">' + (r.fight ? 'Get ready' : r.skip ? 'Go down' : 'Walk on') + '</span></button>' : '') + '<button type="button" class="pxbtn auto" data-act="auto" role="checkbox" aria-checked="' + auto + '"><span class="vh">Answer for me</span></button></footer></div>';
     const had = box.contains(doc.activeElement); box.innerHTML = h; box.scrollTop = 0; ring = box.querySelector('.h-ring'); cut = ''; if (list()) list().addEventListener('scroll', more, { passive: true }); if ((had || keyed) && r) box.querySelector('[data-act=on]').focus({ preventScroll: true });      // answered by key: Enter should walk on
     box.setAttribute('aria-live', 'polite'); clock();
@@ -80,7 +80,7 @@
   function dress(tight) {
     const P = MD.PixelUI, k = slim() ? 1.5 : 2, all = s => box.querySelectorAll(s), set = (s, o) => P.words(all(s), o), face = tight || slim() ? 'small' : 'tall'; box.firstChild.classList.toggle('tight', tight);
     set('h3', { face: tight && box.clientHeight < 400 && box.firstChild.classList.contains('full') ? 'small' : 'tall', k }); set('header p, .m-end p, .m-end li', { k }); set('kbd, .m-odds b, .m-odds small', { k, snug: true }); set('.m-odds b', { k, face, snug: true }); set('.m-what b', { k, face, snug: aside() }); all('.m-disc i span').forEach(n => P.words(n, { k, snug: true, room: n.closest('.m-what').clientWidth - 22 })); set('.m-what em, .m-what u, .m-both, .m-does span', { k, snug: true });
-    all('.m-pick').forEach((n, i) => { const tone = n.disabled ? 'off' : 'plank'; P.frame(n, { tone, seed: i + 20, k: 2 }); calm(n, P.TONES[tone].wood); }); const on = box.querySelector('[data-act=on]'), auto = box.querySelector('[data-act=auto]'), yes = auto.getAttribute('aria-checked') === 'true', answer = slim() || box.clientHeight < 620 && box.clientWidth >= 720 ? 'Answer for me' : 'Answer strangers for me'; auto.querySelector('.vh').textContent = answer;
+    all('.m-pick').forEach((n, i) => { const tone = n.disabled ? 'off' : 'plank'; P.frame(n, { tone, seed: i + 20, k: 2 }); calm(n, P.TONES[tone].wood); }); const on = box.querySelector('[data-act=on]'), auto = box.querySelector('[data-act=auto]'), yes = auto.getAttribute('aria-checked') === 'true', answer = 'Answer for me'; auto.querySelector('.vh').textContent = answer;
     const hold = box.querySelector('.hold'), held = stopped(); hold.setAttribute('aria-label', held ? 'Carry on' : 'Pause'); P.board(hold, { mark: held ? 'play' : 'pause', tone: held ? 'bone' : 'wood', seed: 32, k: 2 });
     if (on) P.button(on, { label: on.textContent, face: 'tall', tone: 'glow', seed: 30, k: 2, pad: 24 }); P.button(auto, { label: answer, mark: yes ? 'tick' : 'box', tone: yes ? 'lit' : 'wood', seed: 31, k: 2 }); rim();
   }
