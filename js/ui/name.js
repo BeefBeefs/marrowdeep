@@ -17,8 +17,8 @@
     if (U.up) U.drop(); U.up = true; U.after = null; const m = $('modal'), back = doc.activeElement, born = performance.now(); let hat = may && N.text() || N.roll();
     delete m.dataset.soft; m.onclick = m.onkeydown = null; m.hidden = false;
     m.innerHTML = '<div class="sheet naming" role="dialog" aria-modal="true" aria-labelledby="nm-h" tabindex="-1"><canvas class="nm-sky" aria-hidden="true"></canvas><div class="nm-in"><div class="nm-stone"><canvas aria-hidden="true"></canvas></div><div class="nm-side">' +
-      '<h2 id="nm-h">' + (may ? 'Change name' : 'Your name') + '</h2><p id="nm-p">Shown on your tombstone. Leave it empty to keep the suggested name.</p>' +
-      '<div class="nm-box"><input id="md-name" type="text" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-labelledby="nm-h" aria-describedby="nm-p"><i class="nm-caret" aria-hidden="true"></i></div><p class="nm-said" role="status"></p>' +
+      '<h2 id="nm-h">' + (may ? 'Change name' : 'Your name') + '</h2>' +
+      '<div class="nm-box"><input id="md-name" type="text" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-labelledby="nm-h"><i class="nm-caret" aria-hidden="true"></i></div><p class="nm-said" role="status"></p>' +
       '<div class="nm-keys" role="group" aria-label="Keys to write with">' + ROWS.map(r => '<div>' + r.map(key).join('') + '</div>').join('') + '</div>' +
       '<div class="acts"><button type="button" class="btn" data-a="hat">Random</button>' + (may ? '<button type="button" class="btn ghost" data-a="no">Cancel</button>' : '') + '<button type="button" class="btn primary" data-a="yes">Confirm</button></div></div></div></div>';
     const sheet = m.firstChild, line = $('md-name'), keys = sheet.querySelector('.nm-keys'), said = sheet.querySelector('.nm-said'), caret = sheet.querySelector('.nm-caret'), stone = sheet.querySelector('.nm-stone canvas'), sky = sheet.querySelector('.nm-sky');
@@ -54,7 +54,7 @@
     function carve() {
       if (!U.up || !sheet.isConnected) return; const box = stone.parentNode, d = root.devicePixelRatio || 1, name = N.line(line.value) || hat, w = box.clientWidth, h = box.clientHeight, id = [name, w, h, d].join('/');
       if (id !== cut) {
-        cut = id; const t = F.tomb({ top: 'Reserved for', name, text: '', foot: '', spare: true, seed: 12 }, 108); let k = 0; for (const want of [3, 2.5, 2, 1.5, 1.25, 1]) { const q = Math.max(1, Math.round(want * d)) / d; if (t.w * q <= w && t.h * q <= h) { k = q; break; } }
+        cut = id; const t = F.tomb({ top: 'Here lies', name, text: '', foot: '', spare: true, seed: 12 }, 108); let k = 0; for (const want of [3, 2.5, 2, 1.5, 1.25, 1]) { const q = Math.max(1, Math.round(want * d)) / d; if (t.w * q <= w && t.h * q <= h) { k = q; break; } }
         stone.hidden = !k; if (k) { stone.width = t.w; stone.height = t.h; stone.style.width = t.w * k + 'px'; stone.style.height = t.h * k + 'px'; stone.getContext('2d').drawImage(t.canvas, 0, 0); }
       }
       night();

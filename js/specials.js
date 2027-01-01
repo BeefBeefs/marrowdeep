@@ -102,26 +102,20 @@
 
   const plan = o => Object.assign({ late: true, odds: 0.02, walk: 0.74, lay, furnish, seats }, o);
   Object.assign(G.SPECIALS, {
-    table: plan({ name: 'A long table', text: 'Everybody came. The one they came for has the best seat.', min: 25, build: longTable, low: ['sp_table'], head: 'sp_guest', set: ['sp_wreath', 'sp_coats', 'candles', 'sp_wreath'], scene: 'table' }),
-    market: plan({ name: 'A flea market', text: 'Everything must go. Most of it has already gone once.', min: 45, build: c => squares(c, false), walk: 0.7, low: ['sp_stall', 'sp_stall', 'sp_rummage'], set: ['sp_rack', 'sp_crates', 'sp_rummage', 'barrel'], scene: 'market' }),
-    waiting: plan({ name: 'A waiting room', text: 'Please take a number. Theirs all come before yours.', min: 65, build: rows, walk: 0.66, low: ['sp_chairs'], set: ['sp_plant', 'sp_chairs', 'sp_papers', 'sp_plant'], sign: 'sp_board', scene: 'waiting' }),
-    staff: plan({ name: 'The staff plot', text: 'Reserved for gravediggers. One of the holes is your size.', min: 90, build: c => squares(c, true), walk: 0.72, low: ['sp_grave', 'sp_grave', 'sp_hole'], set: ['sp_barrow', 'sp_tools', 'sp_lunch', 'sp_tools'], sign: 'sp_yours', scene: 'staff' }),
-    first: { late: true, odds: 0.02, min: 130, name: 'Floor 1, again', text: 'The same rats, the same graves. They have been practising.', home: true, style: 'rooms', biome: 0, lay: (M, c) => M.rooms.length >= c.want, furnish(M, t) { sign(M, t, 'sp_again'); } }
+    table: plan({ name: 'A long table', text: '', min: 25, build: longTable, low: ['sp_table'], head: 'sp_guest', set: ['sp_wreath', 'sp_coats', 'candles', 'sp_wreath'], scene: 'table' }),
+    market: plan({ name: 'A flea market', text: '', min: 45, build: c => squares(c, false), walk: 0.7, low: ['sp_stall', 'sp_stall', 'sp_rummage'], set: ['sp_rack', 'sp_crates', 'sp_rummage', 'barrel'], scene: 'market' }),
+    waiting: plan({ name: 'A waiting room', text: 'They fight one at a time.', min: 65, build: rows, walk: 0.66, low: ['sp_chairs'], set: ['sp_plant', 'sp_chairs', 'sp_papers', 'sp_plant'], sign: 'sp_board', scene: 'waiting' }),
+    staff: plan({ name: 'The staff plot', text: '', min: 90, build: c => squares(c, true), walk: 0.72, low: ['sp_grave', 'sp_grave', 'sp_hole'], set: ['sp_barrow', 'sp_tools', 'sp_lunch', 'sp_tools'], sign: 'sp_yours', scene: 'staff' }),
+    first: { late: true, odds: 0.02, min: 130, name: 'Floor 1, again', text: 'Floor 1 enemies with the strength of this floor.', home: true, style: 'rooms', biome: 0, lay: (M, c) => M.rooms.length >= c.want, furnish(M, t) { sign(M, t, 'sp_again'); } }
   });
   G.SOLID.sp_barrow = G.SOLID.sp_coats = G.SOLID.sp_rack = G.SOLID.sp_crates = G.SOLID.sp_plant = G.SOLID.sp_rummage = G.SOLID.sp_chairs = 1;
 
   /* what they are caught at, in the shape of js/data/scenes.js. Only on their own floor */
   D.crowds = {
-    table: { n: 2, word: 'At the wake', pose: 'sitting', wears: 'sp_mug',
-      lines: ['He was a good man. They have checked, and it was somebody else.', 'They have kept a chair for you. They had you down for spring.', 'Nobody has touched the ham. It has begun to look back.'] },
-    market: { n: 1, word: 'Browsing', pose: 'back', wears: 'sp_tag',
-      lines: ['They are only looking. They have been only looking since 1688.', 'Somebody is haggling over a foot. It is still in use.', 'Your spade has a price on it. You did not put it there.'] },
-    waiting: { n: 2, word: 'By number', pose: 'sitting', wears: 'sp_ticket',
-      lines: ['One at a time. The next is called once this one has been seen to.', 'Number 3,113 has left in a bag. Number 3,114, please.', 'The magazines are older than printing.'] },
-    staff: { n: 1, word: 'On their break', pose: 'sitting', wears: 'sp_spade',
-      lines: ['Nobody is digging. That is how you can tell they are professionals.', 'Six feet by noon, and look at those corners. You have had worse days.', 'They know your work. They have been talking about it.'] },
-    /* what he was told when he was new, from the other side. One for each crowd, in this order */
-    first: { word: 'Not their first day', lines: ['Press one of them and he goes first. They have pressed you.', 'You dug their graves. It was quiet work. They have come to complain.', 'You killed them. That was the job. The grudge stays theirs.', 'Whatever is done to them down here, they get better at it.', 'You know these floors. These floors know you.', 'The hole went a long way down. They looked at it, and waited.'] }
+    table: { n: 2, word: 'At a wake', pose: 'sitting', wears: 'sp_mug', lines: [] },
+    market: { n: 1, word: 'Browsing', pose: 'back', wears: 'sp_tag', lines: [] },
+    waiting: { n: 2, word: 'Waiting', pose: 'sitting', wears: 'sp_ticket', lines: [] },
+    staff: { n: 1, word: 'On a break', pose: 'sitting', wears: 'sp_spade', lines: [] }
   };
   if (S) {
     const R = S.RULES, T = S.tuning;
@@ -140,12 +134,10 @@
     crew.forEach((e, i) => { api.place(e, at[i][0], at[i][1]); e.pose = d.pose; if (!e.wears) e.wears = d.wears; e._near = S.tuning.near + 0.4; }); if (!crew[0].word) crew[0].word = d.word;
   };
 
-  /* every kind of rare floor he has been on, for the Chronicle; and on his old first floor what was said to him then */
+  /* every kind of rare floor he has been on, for the Chronicle */
   (MD.Extras = MD.Extras || []).push({ id: 'specials', attach(run, api) {
-    let said = 0; const kind = () => { const M = api.map(); return M && M.special; };
     return {
-      floor(M) { said = 0; if (M.special) api.count('rare_' + M.special); let n = 0; for (const e of run.enemies) if (e.wears === 'sp_ticket') e.wears += ['', 1, 2, 3][n++ % 4]; },      // no two next to each other with the same number
-      fight(pack) { if (kind() !== 'first' || !api.live() || pack.some(e => e.word)) return; const d = D.crowds.first, l = d.lines; api.emit('scene', { id: 'first', word: d.word, line: l[said++ % l.length], uids: pack.map(e => e.uid) }); }
+      floor(M) { if (M.special) api.count('rare_' + M.special); let n = 0; for (const e of run.enemies) if (e.wears === 'sp_ticket') e.wears += ['', 1, 2, 3][n++ % 4]; }      // no two next to each other with the same number
     };
   } });
 })(typeof window !== 'undefined' ? window : globalThis);

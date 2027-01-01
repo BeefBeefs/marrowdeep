@@ -6,24 +6,24 @@
   const MD = root.MD, W = MD.Road; if (!W || !root.document) return; const G = MD.RoadUI = {}, esc = s => MD.esc(String(s)), SHOW = 5, st = { all: false, said: '', by: '' /* the text itself, when it could not be copied */ };
 
   /* ---------- the words ---------- */
-  const hour = s => '<b class="road-t">' + (s.t ? W.span(s.t) : 'before this was written down') + '</b>', differs = (a, b) => a > 0 && b > 0 && Math.abs(a - b) >= 60 && Math.abs(a - b) > a * 0.02;
+  const hour = s => '<b class="road-t">' + (s.t ? W.span(s.t) : 'not recorded') + '</b>', differs = (a, b) => a > 0 && b > 0 && Math.abs(a - b) >= 60 && Math.abs(a - b) > a * 0.02;
   /* what the stretch took, and beside it the other clock */
-  const two = (a, b) => (a || b ? '<small>' + (a ? '<span>' + a + '</span>' : '') + (b ? '<span class="road-c">' + b + '</span>' : '') + '</small>' : ''), clock = r => W.span(r) + ' by the clock', long = r => r >= 60;      // under a minute is not worth a line
+  const two = (a, b) => (a || b ? '<small>' + (a ? '<span>' + a + '</span>' : '') + (b ? '<span class="road-c">' + b + '</span>' : '') + '</small>' : ''), clock = r => W.span(r) + ' real time', long = r => r >= 60;      // under a minute is not worth a line
   const under = s => two(s.on && long(s.took) ? '+' + W.span(s.took) + (!s.real && long(s.tookReal) && differs(s.took, s.tookReal) ? ', ' + clock(s.tookReal) : '') : '', long(s.real) && (!s.t || differs(s.t, s.real)) ? clock(s.real) : '');
   G.blocks = function () {
     if (!(MD.Meta.save.runs > 0)) return []; const q = W.stops(), hide = st.all || q.stops.length <= SHOW + 1 ? 0 : q.stops.length - SHOW, l = q.stops.slice(hide);
     const row = s => '<li data-k="' + s.id + '" data-sign="' + s.sign + '"' + (s.t ? '' : ' class="old"') + '><h4>' + esc(s.name) + '</h4>' + hour(s) + under(s) + '</li>';
-    const here = '<li data-k="here" class="here"><h4>You are here</h4><b class="road-t">' + W.span(q.played) + '</b>' + two(q.since >= 60 ? '+' + W.span(q.since) + ' so far' : '', long(q.real) && differs(q.played, q.real) ? clock(q.real) : '') + '</li>';
-    return [['g-road', '<div class="p-group"><h3>How far you got</h3><span>' + (q.stops.length ? 'when you got where' : 'nothing on it yet') + '</span></div>'],
-      ['road', '<div class="road"><p>Hours as Settings counts them: underground, at normal speed. Where a clock on the wall would have said something else, that stands under it.</p>' + (hide || st.all && q.stops.length > SHOW + 1 ? '<button type="button" class="btn small" data-act="roadAll">' + (hide ? 'Show the ' + hide + ' stops before these' : 'Show the last ' + SHOW) + '</button>' : '') +
-        '<div class="road-w' + (hide ? ' cut' : '') + '"><canvas aria-hidden="true"></canvas><ol>' + l.map(row).join('') + here + (q.next ? '<li data-k="next" class="next" data-sign="' + q.next.sign + '"><p>' + esc(q.next.hint) + '</p></li>' : '') + '</ol></div>' +
-        '<div class="tools"><button type="button" class="btn" data-act="roadCopy">Copy this as text</button></div><p class="say' + (st.by ? ' bad' : '') + '" role="status">' + esc(st.said) + '</p>' + (st.by ? '<textarea readonly rows="8" aria-label="The way down as text">' + esc(st.by) + '</textarea>' : '') + '</div>']];
+    const here = '<li data-k="here" class="here"><h4>Now</h4><b class="road-t">' + W.span(q.played) + '</b>' + two(q.since >= 60 ? '+' + W.span(q.since) + ' so far' : '', long(q.real) && differs(q.played, q.real) ? clock(q.real) : '') + '</li>';
+    return [['g-road', '<div class="p-group"><h3>Milestones</h3></div>'],
+      ['road', '<div class="road"><p>Time underground at normal speed. Real time is shown where it differs.</p>' + (hide || st.all && q.stops.length > SHOW + 1 ? '<button type="button" class="btn small" data-act="roadAll">' + (hide ? 'Show ' + hide + ' earlier' : 'Show last ' + SHOW) + '</button>' : '') +
+        '<div class="road-w' + (hide ? ' cut' : '') + '"><canvas aria-hidden="true"></canvas><ol>' + l.map(row).join('') + here + (q.next ? '<li data-k="next" class="next" data-sign="' + q.next.sign + '">' + (q.next.hint ? '<p>' + esc(q.next.hint) + '</p>' : '') + '</li>' : '') + '</ol></div>' +
+        '<div class="tools"><button type="button" class="btn" data-act="roadCopy">Copy as text</button></div><p class="say' + (st.by ? ' bad' : '') + '" role="status">' + esc(st.said) + '</p>' + (st.by ? '<textarea readonly rows="8" aria-label="Milestones as text">' + esc(st.by) + '</textarea>' : '') + '</div>']];
   };
   G.acts = {
     roadAll: () => { st.all = !st.all; },
     /* a browser that will not copy gets it laid out, to be taken by hand */
     roadCopy: (d, b) => { const text = W.text(), box = b.closest('.road'); MD.UI.copy(text, ok => {
-      st.said = ok ? 'Copied. Floors and hours, nothing else.' : 'The browser would not copy. Here it is, to take by hand.'; st.by = ok ? '' : text; MD.Panels.now();
+      st.said = ok ? 'Copied.' : 'Copying failed.'; st.by = ok ? '' : text; MD.Panels.now();
       const n = box.querySelector(ok ? '.say' : 'textarea'); if (!n) return; if (!ok) { n.value = text; n.focus({ preventScroll: true }); n.select(); } n.scrollIntoView({ block: 'nearest' });
     }); }
   };

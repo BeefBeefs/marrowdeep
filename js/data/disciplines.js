@@ -8,530 +8,530 @@
   'use strict';
   const MD = root.MD, D = MD.DATA.disciplines = {};
   let group = '';
-  /* marks: four [name, mods] pairs for levels 10, 25, 50 and 100 */
+  /* marks: four lists of mods for levels 10, 25, 50 and 100. They have no names: the level stands beside them */
   const disc = (id, name, icon, desc, on, mods, ...marks) => {
-    D[id] = { id, name, icon, group, desc, on, mods, marks: marks.map((m, i) => ({ lvl: [10, 25, 50, 100][i], name: m[0], mods: m[1] })) };
+    D[id] = { id, name, icon, group, desc, on, mods, marks: marks.map((m, i) => ({ lvl: [10, 25, 50, 100][i], name: '', mods: m })) };
   };
 
   /* ==================== Arms: one per weapon type, plus the swing itself ==================== */
   group = 'Arms';
   disc('spadework', 'Spadework', 'spade', '',
     { hits_spade: 0.8 }, [['physDamage', 'inc', 0.6], ['marrowGain', 'inc', 0.2]],
-    ['Good blisters', [['weaponDamage', 'add', 2]]],
-    ['Knows the soil', [['marrowGain', 'inc', 12]]],
-    ['Straight edges', [['stunChance', 'add', 6], ['physDamage', 'inc', 20]]],
-    ['Six feet exactly', [['attackDamage', 'more', 20], ['marrowGain', 'more', 15]]]);
+    [['weaponDamage', 'add', 2]],
+    [['marrowGain', 'inc', 12]],
+    [['stunChance', 'add', 6], ['physDamage', 'inc', 20]],
+    [['attackDamage', 'more', 20], ['marrowGain', 'more', 15]]);
   disc('swordplay', 'Swordplay', 'sword', '',
     { hits_sword: 0.8 }, [['attackDamage', 'inc', 0.7]],
-    ['Holds it properly', [['attackSpeed', 'inc', 6]]],
-    ['Footwork to match', [['doubleStrike', 'add', 5]]],
-    ['Reads the shoulder', [['critChance', 'add', 5], ['critMulti', 'add', 20]]],
-    ['No wasted motion', [['attackSpeed', 'more', 15], ['doubleStrike', 'add', 8]]]);
+    [['attackSpeed', 'inc', 6]],
+    [['doubleStrike', 'add', 5]],
+    [['critChance', 'add', 5], ['critMulti', 'add', 20]],
+    [['attackSpeed', 'more', 15], ['doubleStrike', 'add', 8]]);
   disc('axecraft', 'Axecraft', 'axe', '',
     { hits_axe: 0.8 }, [['bleedPower', 'inc', 0.8], ['physDamage', 'inc', 0.4]],
-    ['Splits kindling', [['bleedChance', 'add', 6]]],
-    ['Splits logs', [['cleave', 'add', 10]]],
-    ['Splits families', [['cleave', 'add', 12], ['bleedPower', 'inc', 25]]],
-    ['Splits hairs', [['executeAt', 'add', 4], ['physDamage', 'more', 18]]]);
+    [['bleedChance', 'add', 6]],
+    [['cleave', 'add', 10]],
+    [['cleave', 'add', 12], ['bleedPower', 'inc', 25]],
+    [['executeAt', 'add', 4], ['physDamage', 'more', 18]]);
   disc('macework', 'Macework', 'mace', '',
     { hits_mace: 0.8 }, [['attackDamage', 'inc', 0.5], ['armour', 'inc', 0.4]],
-    ['Rings the bell', [['stunChance', 'add', 4]]],
-    ['Dents plate', [['penetration', 'add', 8]]],
-    ['Dents doors', [['stunChance', 'add', 6], ['physDamage', 'inc', 25]]],
-    ['Dents history', [['penetration', 'add', 12], ['attackDamage', 'more', 18]]]);
+    [['stunChance', 'add', 4]],
+    [['penetration', 'add', 8]],
+    [['stunChance', 'add', 6], ['physDamage', 'inc', 25]],
+    [['penetration', 'add', 12], ['attackDamage', 'more', 18]]);
   disc('knifework', 'Knifework', 'dagger', '',
     { hits_dagger: 0.8 }, [['critMulti', 'inc', 0.4], ['critChance', 'inc', 0.8]],
-    ['Knows where it goes', [['critChance', 'add', 3]]],
-    ['Knows where it hurts', [['critMulti', 'add', 25]]],
-    ['Twists on the way out', [['bleedChance', 'add', 10], ['poisonChance', 'add', 10]]],
-    ['They never felt it', [['critMulti', 'add', 60], ['critChance', 'add', 5]]]);
+    [['critChance', 'add', 3]],
+    [['critMulti', 'add', 25]],
+    [['bleedChance', 'add', 10], ['poisonChance', 'add', 10]],
+    [['critMulti', 'add', 60], ['critChance', 'add', 5]]);
   disc('spearwork', 'Spearwork', 'spear', '',
     { hits_spear: 0.8 }, [['openerDamage', 'inc', 1.2], ['attackDamage', 'inc', 0.4]],
-    ['Arm’s length', [['dodge', 'add', 2]]],
-    ['Two arms’ length', [['penetration', 'add', 8]]],
-    ['Skewers in rows', [['overkill', 'add', 20], ['openerDamage', 'inc', 30]]],
-    ['Over there for good', [['openerDamage', 'more', 40], ['penetration', 'add', 10]]]);
+    [['dodge', 'add', 2]],
+    [['penetration', 'add', 8]],
+    [['overkill', 'add', 20], ['openerDamage', 'inc', 30]],
+    [['openerDamage', 'more', 40], ['penetration', 'add', 10]]);
   disc('stafflore', 'Staff lore', 'staff', '',
     { hits_staff: 0.8 }, [['spellDamage', 'inc', 0.8]],
-    ['Leans on it wisely', [['mana', 'add', 10]]],
-    ['It hums a little', [['spellPower', 'add', 4]]],
-    ['It hums a tune', [['cooldownRate', 'inc', 15], ['manaRegen', 'inc', 20]]],
-    ['It knows your name', [['spellDamage', 'more', 20], ['spellEcho', 'add', 8]]]);
+    [['mana', 'add', 10]],
+    [['spellPower', 'add', 4]],
+    [['cooldownRate', 'inc', 15], ['manaRegen', 'inc', 20]],
+    [['spellDamage', 'more', 20], ['spellEcho', 'add', 8]]);
   disc('musclememory', 'Muscle memory', 'fist', '',
     { hits: 0.36 }, [['attackSpeed', 'inc', 0.4]],
-    ['Stops aching', [['might', 'add', 3], ['finesse', 'add', 3]]],
-    ['Stops thinking', [['attackSpeed', 'inc', 8]]],
-    ['Works while you nap', [['doubleStrike', 'add', 6], ['offlineRate', 'add', 1]]],
-    ['The arm runs things now', [['attackSpeed', 'more', 12], ['attackDamage', 'more', 12]]]);
+    [['might', 'add', 3], ['finesse', 'add', 3]],
+    [['attackSpeed', 'inc', 8]],
+    [['doubleStrike', 'add', 6], ['offlineRate', 'add', 1]],
+    [['attackSpeed', 'more', 12], ['attackDamage', 'more', 12]]);
   disc('oneforluck', 'One for luck', 'doubleslash', '',
     { doubleStrikes: 8 }, [['attackDamage', 'inc', 0.5], ['doubleStrike', 'inc', 0.8]],
-    ['And another', [['doubleStrike', 'add', 3]]],
-    ['While you are there', [['comboDamage', 'add', 1]]],
-    ['Since you asked', [['doubleStrike', 'add', 6]]],
-    ['Third time free', [['doubleStrike', 'add', 10], ['comboDamage', 'add', 2]]]);
+    [['doubleStrike', 'add', 3]],
+    [['comboDamage', 'add', 1]],
+    [['doubleStrike', 'add', 6]],
+    [['doubleStrike', 'add', 10], ['comboDamage', 'add', 2]]);
 
   /* ==================== Body: what the dungeon does to you ==================== */
   group = 'Body';
   disc('callus', 'Callus', 'chest', '',
     { dmgTaken: 0.11 }, [['maxHp', 'inc', 0.8]],
-    ['Tougher than you look', [['maxHp', 'add', 10]]],
-    ['Tougher than you feel', [['vigor', 'add', 6]]],
-    ['Boot leather', [['damageTaken', 'more', -5], ['maxHp', 'inc', 15]]],
-    ['Mostly scar', [['maxHp', 'more', 20], ['damageTaken', 'more', -6]]]);
+    [['maxHp', 'add', 10]],
+    [['vigor', 'add', 6]],
+    [['damageTaken', 'more', -5], ['maxHp', 'inc', 15]],
+    [['maxHp', 'more', 20], ['damageTaken', 'more', -6]]);
   disc('shieldwork', 'Shieldwork', 'shield', '',
     { blocks: 6 }, [['armour', 'inc', 0.8], ['block', 'inc', 0.4]],
-    ['Arm holds up', [['block', 'add', 3]]],
-    ['Face holds up', [['blockPower', 'add', 6]]],
-    ['Knocks back', [['thornsPct', 'add', 15], ['block', 'add', 4]]],
-    ['The door stays shut', [['blockPower', 'add', 12], ['block', 'add', 6]]]);
+    [['block', 'add', 3]],
+    [['blockPower', 'add', 6]],
+    [['thornsPct', 'add', 15], ['block', 'add', 4]],
+    [['blockPower', 'add', 12], ['block', 'add', 6]]);
   disc('footwork', 'Footwork', 'boots', '',
     { dodges: 7 }, [['dodge', 'inc', 0.8], ['attackSpeed', 'inc', 0.2]],
-    ['Quick on the turn', [['dodge', 'add', 2]]],
-    ['Quick on the stairs', [['moveSpeed', 'inc', 10], ['finesse', 'add', 5]]],
-    ['Rarely where expected', [['dodge', 'add', 4], ['critChance', 'add', 3]]],
-    ['Rarely there at all', [['dodge', 'add', 6], ['damageTaken', 'more', -6]]]);
+    [['dodge', 'add', 2]],
+    [['moveSpeed', 'inc', 10], ['finesse', 'add', 5]],
+    [['dodge', 'add', 4], ['critChance', 'add', 3]],
+    [['dodge', 'add', 6], ['damageTaken', 'more', -6]]);
   disc('prickliness', 'Prickliness', 'thorn', '',
     { thornsHits: 2.2 }, [['thorns', 'inc', 1.5], ['armour', 'inc', 0.4]],
-    ['Bad company', [['thorns', 'add', 4]]],
-    ['Worse to touch', [['thornsPct', 'add', 15]]],
-    ['Hugs by appointment', [['thorns', 'inc', 40], ['armour', 'inc', 20]]],
-    ['Best left alone', [['thornsPct', 'add', 40], ['thorns', 'more', 30]]]);
+    [['thorns', 'add', 4]],
+    [['thornsPct', 'add', 15]],
+    [['thorns', 'inc', 40], ['armour', 'inc', 20]],
+    [['thornsPct', 'add', 40], ['thorns', 'more', 30]]);
   disc('wardkeeping', 'Wardkeeping', 'candle', '',
     { wardAbsorbed: 0.75 }, [['ward', 'inc', 1.2]],
-    ['Neat circles', [['ward', 'add', 6]]],
-    ['Nested circles', [['wardRegen', 'add', 1.5]]],
-    ['Circles they respect', [['resolve', 'add', 10], ['ward', 'add', 15]]],
-    ['The unlit candle', [['ward', 'more', 30], ['wardRegen', 'add', 2]]]);
+    [['ward', 'add', 6]],
+    [['wardRegen', 'add', 1.5]],
+    [['resolve', 'add', 10], ['ward', 'add', 15]],
+    [['ward', 'more', 30], ['wardRegen', 'add', 2]]);
   disc('convalescence', 'Convalescence', 'heart', '',
     { healed: 0.2 }, [['healPower', 'inc', 0.6], ['hpRegen', 'inc', 1.2]],
-    ['Knits crooked', [['hpRegen', 'add', 0.8]]],
-    ['Knits straight', [['regenPct', 'add', 0.3]]],
-    ['Knits overnight', [['healPower', 'inc', 15], ['restHeal', 'add', 10]]],
-    ['Knits as you watch', [['regenPct', 'add', 0.8], ['healPower', 'more', 12]]]);
+    [['hpRegen', 'add', 0.8]],
+    [['regenPct', 'add', 0.3]],
+    [['healPower', 'inc', 15], ['restHeal', 'add', 10]],
+    [['regenPct', 'add', 0.8], ['healPower', 'more', 12]]);
   disc('thirst', 'Thirst', 'fang', '',
     { lifestolen: 0.2 }, [['lifesteal', 'inc', 1], ['attackDamage', 'inc', 0.3]],
-    ['A sip', [['lifesteal', 'add', 0.6]]],
-    ['A mouthful', [['lifeOnHit', 'add', 2]]],
-    ['A round for the house', [['lifesteal', 'add', 1.2], ['maxHp', 'inc', 12]]],
-    ['On the tab', [['lifesteal', 'add', 2], ['killHealPct', 'add', 3]]]);
+    [['lifesteal', 'add', 0.6]],
+    [['lifeOnHit', 'add', 2]],
+    [['lifesteal', 'add', 1.2], ['maxHp', 'inc', 12]],
+    [['lifesteal', 'add', 2], ['killHealPct', 'add', 3]]);
   disc('brinkmanship', 'Brinkmanship', 'skull', '',
     { lowHpTime: 6 }, [['desperateDamage', 'inc', 1.2]],
-    ['Fine, actually', [['lastStand', 'add', 4]]],
-    ['Seen worse', [['desperateDamage', 'inc', 15], ['lastStand', 'add', 4]]],
-    ['Been worse', [['lifesteal', 'add', 1], ['lastStand', 'add', 6]]],
-    ['On first-name terms', [['desperateDamage', 'more', 35], ['lastStand', 'add', 8]]]);
+    [['lastStand', 'add', 4]],
+    [['desperateDamage', 'inc', 15], ['lastStand', 'add', 4]],
+    [['lifesteal', 'add', 1], ['lastStand', 'add', 6]],
+    [['desperateDamage', 'more', 35], ['lastStand', 'add', 8]]);
   disc('drinking', 'Medicinal drinking', 'flask', '',
     { flasks: 120 }, [['flaskHeal', 'inc', 0.8], ['resVenom', 'add', 0.1]],
-    ['Steady hands', [['flaskHeal', 'add', 5]]],
-    ['Hollow leg', [['flaskCharges', 'add', 1]]],
-    ['Doctor’s orders', [['flaskHeal', 'add', 12], ['resVenom', 'add', 10]]],
-    ['Own barrel', [['flaskCharges', 'add', 1], ['healPower', 'inc', 20]]]);
+    [['flaskHeal', 'add', 5]],
+    [['flaskCharges', 'add', 1]],
+    [['flaskHeal', 'add', 12], ['resVenom', 'add', 10]],
+    [['flaskCharges', 'add', 1], ['healPower', 'inc', 20]]);
   disc('gettingup', 'Getting back up', 'angel', '',
     { revives: 300 }, [['reviveHp', 'inc', 1.5], ['maxHp', 'inc', 0.4]],
-    ['One knee', [['reviveHp', 'add', 10]]],
-    ['Both feet', [['vigor', 'add', 8]]],
-    ['Dusts self off', [['reviveHp', 'add', 15], ['allDamage', 'inc', 15]]],
-    ['Will not take the hint', [['revives', 'add', 1]]]);
+    [['reviveHp', 'add', 10]],
+    [['vigor', 'add', 8]],
+    [['reviveHp', 'add', 15], ['allDamage', 'inc', 15]],
+    [['revives', 'add', 1]]);
   disc('stamina', 'Stamina', 'hourglass', '',
     { dungeonTime: 0.26 }, [['maxHp', 'inc', 0.4], ['manaRegen', 'inc', 0.4]],
-    ['Second wind', [['hpRegen', 'add', 0.5]]],
-    ['Third wind', [['vigor', 'add', 5], ['resolve', 'add', 5]]],
-    ['No wind at all', [['regenPct', 'add', 0.3], ['moveSpeed', 'inc', 10]]],
-    ['Does not need air', [['maxHp', 'more', 12], ['manaRegen', 'more', 15]]]);
+    [['hpRegen', 'add', 0.5]],
+    [['vigor', 'add', 5], ['resolve', 'add', 5]],
+    [['regenPct', 'add', 0.3], ['moveSpeed', 'inc', 10]],
+    [['maxHp', 'more', 12], ['manaRegen', 'more', 15]]);
 
   /* ==================== Craft of killing ==================== */
   group = 'Craft of killing';
   disc('butchery', 'Butchery', 'cleave', '',
     { kills: 0.9 }, [['allDamage', 'inc', 0.5]],
-    ['Clean cuts', [['allDamage', 'inc', 5]]],
-    ['Knows the joints', [['might', 'add', 6]]],
-    ['Whole hog', [['allDamage', 'inc', 20], ['lifeOnKill', 'add', 10]]],
-    ['Apron stays on', [['allDamage', 'more', 18]]]);
+    [['allDamage', 'inc', 5]],
+    [['might', 'add', 6]],
+    [['allDamage', 'inc', 20], ['lifeOnKill', 'add', 10]],
+    [['allDamage', 'more', 18]]);
   disc('exactness', 'Exactness', 'target', '',
     { crits: 1.5 }, [['critMulti', 'inc', 0.5]],
-    ['Good eye', [['critChance', 'add', 2]]],
-    ['Better eye', [['critMulti', 'add', 20]]],
-    ['The soft spot', [['critChance', 'add', 5]]],
-    ['There is always a soft spot', [['critMulti', 'add', 70]]]);
+    [['critChance', 'add', 2]],
+    [['critMulti', 'add', 20]],
+    [['critChance', 'add', 5]],
+    [['critMulti', 'add', 70]]);
   disc('introductions', 'Introductions', 'arrowup', '',
     { firstStrikes: 2.1 }, [['openerDamage', 'inc', 1.4]],
-    ['Firm handshake', [['openerDamage', 'inc', 12]]],
-    ['Straight to business', [['finesse', 'add', 6]]],
-    ['Skips the small talk', [['openerDamage', 'inc', 35], ['critChance', 'add', 3]]],
-    ['Hello, goodbye', [['openerDamage', 'more', 50]]]);
+    [['openerDamage', 'inc', 12]],
+    [['finesse', 'add', 6]],
+    [['openerDamage', 'inc', 35], ['critChance', 'add', 3]],
+    [['openerDamage', 'more', 50]]);
   disc('mercy', 'Mercy', 'pray', '',
     { executes: 8 }, [['allDamage', 'inc', 0.4], ['killHealPct', 'inc', 1]],
-    ['Kind word', [['executeAt', 'add', 2]]],
-    ['Kind blade', [['lifeOnKill', 'add', 6]]],
-    ['Kindly stop moving', [['executeAt', 'add', 3], ['attackSpeed', 'inc', 8]]],
-    ['No lingering', [['executeAt', 'add', 5], ['killHealPct', 'add', 2]]]);
+    [['executeAt', 'add', 2]],
+    [['lifeOnKill', 'add', 6]],
+    [['executeAt', 'add', 3], ['attackSpeed', 'inc', 8]],
+    [['executeAt', 'add', 5], ['killHealPct', 'add', 2]]);
   disc('thoroughness', 'Thoroughness', 'burst', '',
     { overkills: 2 }, [['physDamage', 'inc', 0.6], ['overkill', 'inc', 0.8]],
-    ['Makes sure', [['overkill', 'add', 10]]],
-    ['Makes very sure', [['attackDamage', 'inc', 15]]],
-    ['Makes a mess', [['overkill', 'add', 20], ['cleave', 'add', 8]]],
-    ['Makes a point', [['overkill', 'add', 30], ['physDamage', 'more', 15]]]);
+    [['overkill', 'add', 10]],
+    [['attackDamage', 'inc', 15]],
+    [['overkill', 'add', 20], ['cleave', 'add', 8]],
+    [['overkill', 'add', 30], ['physDamage', 'more', 15]]);
   disc('crowdwork', 'Crowd work', 'skulls', '',
     { multikills: 5 }, [['cleave', 'inc', 0.8], ['spellDamage', 'inc', 0.4], ['attackDamage', 'inc', 0.4]],
-    ['Works the room', [['cleave', 'add', 6]]],
-    ['Two for one', [['killRage', 'add', 1]]],
-    ['Standing room only', [['cleave', 'add', 12], ['killRage', 'add', 1]]],
-    ['Clears the house', [['cleave', 'add', 20], ['allDamage', 'more', 10]]]);
+    [['cleave', 'add', 6]],
+    [['killRage', 'add', 1]],
+    [['cleave', 'add', 12], ['killRage', 'add', 1]],
+    [['cleave', 'add', 20], ['allDamage', 'more', 10]]);
   disc('giantkilling', 'Giant killing', 'crown', '',
     { bossKills: 45 }, [['bossDamage', 'inc', 1.2]],
-    ['Stands on a box', [['bossDamage', 'inc', 8]]],
-    ['Aims for the knees', [['bossMarrow', 'inc', 25]]],
-    ['Brings a ladder', [['bossDamage', 'inc', 25], ['damageTaken', 'more', -4]]],
-    ['They bring the ladder', [['bossDamage', 'more', 35], ['bossMarrow', 'more', 25]]]);
+    [['bossDamage', 'inc', 8]],
+    [['bossMarrow', 'inc', 25]],
+    [['bossDamage', 'inc', 25], ['damageTaken', 'more', -4]],
+    [['bossDamage', 'more', 35], ['bossMarrow', 'more', 25]]);
   disc('snobbery', 'Snobbery', 'star', '',
     { eliteKills: 20 }, [['eliteDamage', 'inc', 1.2], ['itemRarity', 'inc', 0.4]],
-    ['Discerning', [['eliteDamage', 'inc', 10]]],
-    ['Particular', [['eliteChance', 'add', 3]]],
-    ['Insufferable', [['eliteDamage', 'inc', 30], ['itemRarity', 'inc', 20]]],
-    ['By invitation only', [['eliteChance', 'add', 6], ['eliteDamage', 'more', 30]]]);
+    [['eliteDamage', 'inc', 10]],
+    [['eliteChance', 'add', 3]],
+    [['eliteDamage', 'inc', 30], ['itemRarity', 'inc', 20]],
+    [['eliteChance', 'add', 6], ['eliteDamage', 'more', 30]]);
   disc('lastlaugh', 'The last laugh', 'claw', '',
     { lowHpKills: 28 }, [['desperateDamage', 'inc', 0.8], ['killHealPct', 'inc', 1]],
-    ['Chuckle', [['killHealPct', 'add', 1]]],
-    ['Snort', [['lifeOnKill', 'add', 8]]],
-    ['Cackle', [['killRage', 'add', 2], ['killHealPct', 'add', 1.5]]],
-    ['Nobody else left to laugh', [['killHealPct', 'add', 3], ['desperateDamage', 'more', 20]]]);
+    [['killHealPct', 'add', 1]],
+    [['lifeOnKill', 'add', 8]],
+    [['killRage', 'add', 2], ['killHealPct', 'add', 1.5]],
+    [['killHealPct', 'add', 3], ['desperateDamage', 'more', 20]]);
   disc('technique', 'Technique', 'slash', '',
     { casts_strike: 2 }, [['attackDamage', 'inc', 0.7]],
-    ['Follows through', [['cooldownRate', 'inc', 5]]],
-    ['Follows up', [['attackDamage', 'inc', 12]]],
-    ['Follows them home', [['spellEcho', 'add', 5], ['critMulti', 'add', 20]]],
-    ['Textbook', [['attackDamage', 'more', 15], ['cooldownRate', 'inc', 15]]]);
+    [['cooldownRate', 'inc', 5]],
+    [['attackDamage', 'inc', 12]],
+    [['spellEcho', 'add', 5], ['critMulti', 'add', 20]],
+    [['attackDamage', 'more', 15], ['cooldownRate', 'inc', 15]]);
   disc('aim', 'Throwing things', 'shard', '',
     { casts_bolt: 1.2 }, [['spellDamage', 'inc', 0.7], ['critChance', 'inc', 0.4]],
-    ['Usually forwards', [['spellPower', 'add', 2]]],
-    ['Usually at them', [['critChance', 'add', 3]]],
-    ['Between the eyes', [['spellDamage', 'inc', 25]]],
-    ['Between the eyes, round a corner', [['spellDamage', 'more', 18], ['spellEcho', 'add', 5]]]);
+    [['spellPower', 'add', 2]],
+    [['critChance', 'add', 3]],
+    [['spellDamage', 'inc', 25]],
+    [['spellDamage', 'more', 18], ['spellEcho', 'add', 5]]);
   disc('collateral', 'Collateral', 'spiral', '',
     { casts_nova: 10 }, [['spellDamage', 'inc', 0.6], ['statusDuration', 'inc', 0.4]],
-    ['Stand back', [['mana', 'add', 10]]],
-    ['Further back', [['spellPower', 'add', 5]]],
-    ['Outside, please', [['statusDuration', 'inc', 15], ['spellDamage', 'inc', 20]]],
-    ['What room', [['spellDamage', 'more', 18], ['cooldownRate', 'inc', 12]]]);
+    [['mana', 'add', 10]],
+    [['spellPower', 'add', 5]],
+    [['statusDuration', 'inc', 15], ['spellDamage', 'inc', 20]],
+    [['spellDamage', 'more', 18], ['cooldownRate', 'inc', 12]]);
   disc('muttering', 'Muttering', 'scroll', '',
     { casts: 1.2 }, [['cooldownRate', 'inc', 0.5]],
-    ['Under the breath', [['wit', 'add', 4]]],
-    ['With gestures', [['cooldownRate', 'inc', 8]]],
-    ['In several voices', [['spellEcho', 'add', 6]]],
-    ['The voices mutter back', [['spellEcho', 'add', 12], ['cooldownRate', 'more', 10]]]);
+    [['wit', 'add', 4]],
+    [['cooldownRate', 'inc', 8]],
+    [['spellEcho', 'add', 6]],
+    [['spellEcho', 'add', 12], ['cooldownRate', 'more', 10]]);
   disc('manahandling', 'Breath control', 'gem', '',
     { manaSpent: 0.15 }, [['mana', 'inc', 0.8], ['manaRegen', 'inc', 0.6]],
-    ['Counts to four', [['mana', 'add', 10]]],
-    ['Counts to eight', [['manaRegen', 'add', 1]]],
-    ['Loses count', [['manaCost', 'more', -10], ['resolve', 'add', 8]]],
-    ['Does not breathe', [['manaRegen', 'more', 30], ['manaCost', 'more', -10]]]);
+    [['mana', 'add', 10]],
+    [['manaRegen', 'add', 1]],
+    [['manaCost', 'more', -10], ['resolve', 'add', 8]],
+    [['manaRegen', 'more', 30], ['manaCost', 'more', -10]]);
   disc('peptalks', 'Pep talks', 'burst', '',
     { casts_buff: 10 }, [['buffDuration', 'inc', 0.7], ['allDamage', 'inc', 0.3]],
-    ['Believes some of it', [['buffDuration', 'inc', 8]]],
-    ['Believes most of it', [['stunResist', 'add', 15]]],
-    ['Quite convincing', [['buffDuration', 'inc', 25], ['cooldownRate', 'inc', 8]]],
-    ['Unbearable', [['allDamage', 'more', 12], ['stunResist', 'add', 25]]]);
+    [['buffDuration', 'inc', 8]],
+    [['stunResist', 'add', 15]],
+    [['buffDuration', 'inc', 25], ['cooldownRate', 'inc', 8]],
+    [['allDamage', 'more', 12], ['stunResist', 'add', 25]]);
   disc('needlework', 'Needlework', 'plus', '',
     { casts_heal: 90 }, [['healPower', 'inc', 0.8]],
-    ['Running stitch', [['healPower', 'inc', 6]]],
-    ['Blanket stitch', [['ward', 'add', 10]]],
-    ['Decorative border', [['healPower', 'inc', 18], ['wardRegen', 'add', 1.5]]],
-    ['More thread than man', [['healPower', 'more', 20], ['maxHp', 'inc', 20]]]);
+    [['healPower', 'inc', 6]],
+    [['ward', 'add', 10]],
+    [['healPower', 'inc', 18], ['wardRegen', 'add', 1.5]],
+    [['healPower', 'more', 20], ['maxHp', 'inc', 20]]);
 
   /* ==================== Elements and ailments ==================== */
   group = 'Elements';
   disc('bluntfacts', 'Blunt facts', 'hammer', '',
     { hits_phys: 0.38 }, [['physDamage', 'inc', 0.7]],
-    ['Stated clearly', [['physDamage', 'inc', 6]]],
-    ['Repeated', [['penetration', 'add', 6]]],
-    ['Underlined', [['physDamage', 'inc', 25], ['bleedChance', 'add', 6]]],
-    ['Not up for debate', [['physDamage', 'more', 18], ['penetration', 'add', 8]]]);
+    [['physDamage', 'inc', 6]],
+    [['penetration', 'add', 6]],
+    [['physDamage', 'inc', 25], ['bleedChance', 'add', 6]],
+    [['physDamage', 'more', 18], ['penetration', 'add', 8]]);
   disc('pyrology', 'Pyrology', 'flame', '',
     { hits_fire: 0.5 }, [['fireDamage', 'inc', 0.9], ['resFire', 'add', 0.1]],
-    ['No eyebrows', [['flatFire', 'add', 2]]],
-    ['No regrets', [['burnChance', 'add', 8]]],
-    ['No evidence', [['fireDamage', 'inc', 30], ['resFire', 'add', 10]]],
-    ['The good kind of smoke', [['fireDamage', 'more', 25], ['flatFire', 'add', 12]]]);
+    [['flatFire', 'add', 2]],
+    [['burnChance', 'add', 8]],
+    [['fireDamage', 'inc', 30], ['resFire', 'add', 10]],
+    [['fireDamage', 'more', 25], ['flatFire', 'add', 12]]);
   disc('coldcraft', 'Coldcraft', 'snow', '',
     { hits_frost: 0.6 }, [['frostDamage', 'inc', 0.9], ['resFrost', 'add', 0.1]],
-    ['Numb fingers', [['flatFrost', 'add', 2]]],
-    ['Numb feelings', [['chillChance', 'add', 8]]],
-    ['Breath hangs', [['frostDamage', 'inc', 30], ['resFrost', 'add', 10]]],
-    ['Heart of winter', [['frostDamage', 'more', 25], ['flatFrost', 'add', 12]]]);
+    [['flatFrost', 'add', 2]],
+    [['chillChance', 'add', 8]],
+    [['frostDamage', 'inc', 30], ['resFrost', 'add', 10]],
+    [['frostDamage', 'more', 25], ['flatFrost', 'add', 12]]);
   disc('stormcalling', 'Stormcalling', 'storm', '',
     { hits_storm: 0.55 }, [['stormDamage', 'inc', 0.9], ['resStorm', 'add', 0.1]],
-    ['Hair on end', [['flatStorm', 'add', 2]]],
-    ['Teeth on edge', [['shockChance', 'add', 8]]],
-    ['Smells of tin', [['stormDamage', 'inc', 30], ['resStorm', 'add', 10]]],
-    ['Answers when called', [['stormDamage', 'more', 25], ['flatStorm', 'add', 12]]]);
+    [['flatStorm', 'add', 2]],
+    [['shockChance', 'add', 8]],
+    [['stormDamage', 'inc', 30], ['resStorm', 'add', 10]],
+    [['stormDamage', 'more', 25], ['flatStorm', 'add', 12]]);
   disc('toxicology', 'Toxicology', 'venom', '',
     { hits_venom: 1, poisons: 3 }, [['venomDamage', 'inc', 0.9], ['resVenom', 'add', 0.1]],
-    ['Washes hands', [['poisonChance', 'add', 5]]],
-    ['Labels the jars', [['venomDamage', 'inc', 15]]],
-    ['Swaps the labels', [['poisonChance', 'add', 10], ['resVenom', 'add', 10]]],
-    ['Tastes it to check', [['venomDamage', 'more', 25], ['poisonChance', 'add', 10]]]);
+    [['poisonChance', 'add', 5]],
+    [['venomDamage', 'inc', 15]],
+    [['poisonChance', 'add', 10], ['resVenom', 'add', 10]],
+    [['venomDamage', 'more', 25], ['poisonChance', 'add', 10]]);
   disc('gloom', 'Gloom', 'shadow', '',
     { hits_shadow: 0.65 }, [['shadowDamage', 'inc', 0.9], ['resShadow', 'add', 0.1]],
-    ['Prefers the corner', [['flatShadow', 'add', 2]]],
-    ['Is the corner', [['dodge', 'add', 3]]],
-    ['Dims a room', [['shadowDamage', 'inc', 30], ['resShadow', 'add', 10]]],
-    ['Night follows you about', [['shadowDamage', 'more', 25], ['flatShadow', 'add', 12]]]);
+    [['flatShadow', 'add', 2]],
+    [['dodge', 'add', 3]],
+    [['shadowDamage', 'inc', 30], ['resShadow', 'add', 10]],
+    [['shadowDamage', 'more', 25], ['flatShadow', 'add', 12]]);
   disc('bloodletting', 'Bloodletting', 'blood', '',
     { bleeds: 1.8 }, [['bleedPower', 'inc', 1]],
-    ['Finds a vein', [['bleedChance', 'add', 4]]],
-    ['Finds the vein', [['bleedPower', 'inc', 15]]],
-    ['Needs a bucket', [['bleedChance', 'add', 8], ['statusDuration', 'inc', 15]]],
-    ['Needs a second bucket', [['bleedPower', 'more', 40]]]);
+    [['bleedChance', 'add', 4]],
+    [['bleedPower', 'inc', 15]],
+    [['bleedChance', 'add', 8], ['statusDuration', 'inc', 15]],
+    [['bleedPower', 'more', 40]]);
   disc('kindling', 'Kindling', 'embers', '',
     { burns: 3.5 }, [['burnPower', 'inc', 1]],
-    ['Catches first time', [['burnChance', 'add', 4]]],
-    ['Burns even', [['burnPower', 'inc', 15]]],
-    ['Burns all night', [['burnChance', 'add', 8], ['statusDuration', 'inc', 15]]],
-    ['Burns underwater', [['burnPower', 'more', 40]]]);
+    [['burnChance', 'add', 4]],
+    [['burnPower', 'inc', 15]],
+    [['burnChance', 'add', 8], ['statusDuration', 'inc', 15]],
+    [['burnPower', 'more', 40]]);
   disc('festering', 'Festering', 'vial', '',
     { poisons: 5 }, [['poisonPower', 'inc', 1]],
-    ['Bit of a tickle', [['poisonChance', 'add', 4]]],
-    ['Bit of a cough', [['poisonPower', 'inc', 15]]],
-    ['Send for the priest', [['poisonChance', 'add', 8], ['statusDuration', 'inc', 15]]],
-    ['Send for a digger', [['poisonPower', 'more', 40]]]);
+    [['poisonChance', 'add', 4]],
+    [['poisonPower', 'inc', 15]],
+    [['poisonChance', 'add', 8], ['statusDuration', 'inc', 15]],
+    [['poisonPower', 'more', 40]]);
   disc('coldshoulder', 'The cold shoulder', 'shard', '',
     { chills: 3 }, [['chillPower', 'inc', 0.6], ['frostDamage', 'inc', 0.4]],
-    ['Frosty', [['chillChance', 'add', 5]]],
-    ['Icy', [['damageTaken', 'more', -4]]],
-    ['Glacial', [['chillChance', 'add', 10], ['chillPower', 'inc', 20]]],
-    ['Does not write back', [['chillPower', 'inc', 40], ['allDamage', 'more', 10]]]);
+    [['chillChance', 'add', 5]],
+    [['damageTaken', 'more', -4]],
+    [['chillChance', 'add', 10], ['chillPower', 'inc', 20]],
+    [['chillPower', 'inc', 40], ['allDamage', 'more', 10]]);
   disc('shockingnews', 'Shocking news', 'bolt', '',
     { shocks: 4 }, [['shockPower', 'inc', 0.8], ['stormDamage', 'inc', 0.4]],
-    ['Are you sitting down', [['shockChance', 'add', 5]]],
-    ['It gets worse', [['shockPower', 'inc', 15]]],
-    ['Nobody told you', [['shockChance', 'add', 10], ['statusDuration', 'inc', 15]]],
-    ['It was you all along', [['shockPower', 'inc', 50], ['critMulti', 'add', 30]]]);
+    [['shockChance', 'add', 5]],
+    [['shockPower', 'inc', 15]],
+    [['shockChance', 'add', 10], ['statusDuration', 'inc', 15]],
+    [['shockPower', 'inc', 50], ['critMulti', 'add', 30]]);
   disc('bellringing', 'Bell ringing', 'helm', '',
     { stuns: 7 }, [['attackDamage', 'inc', 0.5], ['stunChance', 'inc', 0.5]],
-    ['One o’clock', [['stunChance', 'add', 2]]],
-    ['Six o’clock', [['stunResist', 'add', 15]]],
-    ['Midnight', [['stunChance', 'add', 4], ['critMulti', 'add', 20]]],
-    ['Stops the clock', [['stunChance', 'add', 8], ['attackDamage', 'more', 12]]]);
+    [['stunChance', 'add', 2]],
+    [['stunResist', 'add', 15]],
+    [['stunChance', 'add', 4], ['critMulti', 'add', 20]],
+    [['stunChance', 'add', 8], ['attackDamage', 'more', 12]]);
   disc('patience', 'Patience', 'clock', '',
     { dotTicks: 0.55 }, [['statusDuration', 'inc', 0.5], ['bleedPower', 'inc', 0.4], ['burnPower', 'inc', 0.4], ['poisonPower', 'inc', 0.4]],
-    ['Whistles', [['statusDuration', 'inc', 6]]],
-    ['Brings a chair', [['regenPct', 'add', 0.2]]],
-    ['Brings a book', [['statusDuration', 'inc', 15], ['disciplineGain', 'inc', 8]]],
-    ['Outlives everyone', [['bleedPower', 'more', 15], ['burnPower', 'more', 15], ['poisonPower', 'more', 15]]]);
+    [['statusDuration', 'inc', 6]],
+    [['regenPct', 'add', 0.2]],
+    [['statusDuration', 'inc', 15], ['disciplineGain', 'inc', 8]],
+    [['bleedPower', 'more', 15], ['burnPower', 'more', 15], ['poisonPower', 'more', 15]]);
 
   /* ==================== The dead: commanding, joining, returning ==================== */
   group = 'The dead';
   disc('command', 'Command', 'skulls', '',
     { minionHits: 0.65 }, [['minionDamage', 'inc', 1.2]],
-    ['Clears throat', [['minionDamage', 'inc', 8]]],
-    ['Points', [['minionSpeed', 'inc', 10]]],
-    ['Raises an eyebrow', [['minionCount', 'add', 1]]],
-    ['Need not speak', [['minionDamage', 'more', 30], ['minionSpeed', 'inc', 20]]]);
+    [['minionDamage', 'inc', 8]],
+    [['minionSpeed', 'inc', 10]],
+    [['minionCount', 'add', 1]],
+    [['minionDamage', 'more', 30], ['minionSpeed', 'inc', 20]]);
   disc('delegation', 'Delegation', 'hand', '',
     { minionKills: 6 }, [['minionSpeed', 'inc', 0.6], ['minionDamage', 'inc', 0.5]],
-    ['Writes a list', [['minionSpeed', 'inc', 6]]],
-    ['Checks nothing', [['marrowGain', 'inc', 8]]],
-    ['Takes the credit', [['allDamage', 'inc', 20]]],
-    ['Takes the day off', [['minionCount', 'add', 1], ['offlineRate', 'add', 2.5]]]);
+    [['minionSpeed', 'inc', 6]],
+    [['marrowGain', 'inc', 8]],
+    [['allDamage', 'inc', 20]],
+    [['minionCount', 'add', 1], ['offlineRate', 'add', 2.5]]);
   disc('humanshields', 'Human shields', 'coffin', '',
     { minionGuards: 14 }, [['maxHp', 'inc', 0.5], ['minionGuard', 'inc', 0.8]],
-    ['Stands behind', [['minionGuard', 'add', 3]]],
-    ['Stands well behind', [['armour', 'inc', 15]]],
-    ['Sends flowers', [['minionGuard', 'add', 5], ['minionDamage', 'inc', 15]]],
-    ['Runs out of flowers', [['minionGuard', 'add', 8], ['damageTaken', 'more', -6]]]);
+    [['minionGuard', 'add', 3]],
+    [['armour', 'inc', 15]],
+    [['minionGuard', 'add', 5], ['minionDamage', 'inc', 15]],
+    [['minionGuard', 'add', 8], ['damageTaken', 'more', -6]]);
   disc('rousing', 'Rousing', 'ghost', '',
     { casts_summon: 7 }, [['buffDuration', 'inc', 0.5], ['minionDamage', 'inc', 0.6]],
-    ['Knocks', [['mana', 'add', 10]]],
-    ['Lets self in', [['minionDamage', 'inc', 15]]],
-    ['Has a key', [['minionCount', 'add', 1]]],
-    ['It was open', [['minionDamage', 'more', 20], ['cooldownRate', 'inc', 15]]]);
+    [['mana', 'add', 10]],
+    [['minionDamage', 'inc', 15]],
+    [['minionCount', 'add', 1]],
+    [['minionDamage', 'more', 20], ['cooldownRate', 'inc', 15]]);
   disc('dying', 'Dying', 'tombstone', '',
     { deaths: 42 }, [['marrowGain', 'inc', 0.8], ['deathMarrow', 'add', 0.1]],
-    ['Knows the drill', [['deathMarrow', 'add', 5]]],
-    ['Has a favourite spot', [['marrowGain', 'inc', 12], ['startLevel', 'add', 1]]],
-    ['Brings own cushion', [['deathMarrow', 'add', 10], ['maxHp', 'inc', 15]]],
-    ['Regular customer', [['marrowGain', 'more', 25], ['deathMarrow', 'add', 15]]]);
+    [['deathMarrow', 'add', 5]],
+    [['marrowGain', 'inc', 12], ['startLevel', 'add', 1]],
+    [['deathMarrow', 'add', 10], ['maxHp', 'inc', 15]],
+    [['marrowGain', 'more', 25], ['deathMarrow', 'add', 15]]);
   disc('goingbackdown', 'Going back down', 'stairs', '',
     { runs: 42 }, [['xpGain', 'inc', 1], ['moveSpeed', 'inc', 0.4]],
-    ['Knows the first bit', [['startLevel', 'add', 1]]],
-    ['Knows the second bit', [['startFloor', 'add', 1]]],
-    ['Left the kettle on', [['startLevel', 'add', 2], ['xpGain', 'inc', 15]]],
-    ['Forwarding address', [['startFloor', 'add', 3], ['startLevel', 'add', 3]]]);
+    [['startLevel', 'add', 1]],
+    [['startFloor', 'add', 1]],
+    [['startLevel', 'add', 2], ['xpGain', 'inc', 15]],
+    [['startFloor', 'add', 3], ['startLevel', 'add', 3]]);
 
   /* ==================== Delving: the walking about ==================== */
   group = 'Delving';
   disc('walking', 'Walking', 'footprints', '',
     { steps: 0.15 }, [['moveSpeed', 'inc', 0.6]],
-    ['Broken-in boots', [['moveSpeed', 'inc', 6]]],
-    ['Knows a shortcut', [['finesse', 'add', 4], ['vigor', 'add', 4]]],
-    ['Does not stop for stones', [['moveSpeed', 'inc', 15], ['trapDodge', 'add', 8]]],
-    ['The floor does the walking', [['moveSpeed', 'more', 20], ['attackSpeed', 'inc', 15]]]);
+    [['moveSpeed', 'inc', 6]],
+    [['finesse', 'add', 4], ['vigor', 'add', 4]],
+    [['moveSpeed', 'inc', 15], ['trapDodge', 'add', 8]],
+    [['moveSpeed', 'more', 20], ['attackSpeed', 'inc', 15]]);
   disc('trapsense', 'Trap sense', 'trap', '',
     { trapsDodged: 40 }, [['trapDodge', 'inc', 1.2], ['dodge', 'inc', 0.4]],
-    ['Taps the floor', [['trapDodge', 'add', 8]]],
-    ['Distrusts the floor', [['dodge', 'add', 2]]],
-    ['Distrusts the ceiling', [['trapDodge', 'add', 15], ['critChance', 'add', 4]]],
-    ['Trap maker’s despair', [['trapDodge', 'add', 25], ['dodge', 'add', 4]]]);
+    [['trapDodge', 'add', 8]],
+    [['dodge', 'add', 2]],
+    [['trapDodge', 'add', 15], ['critChance', 'add', 4]],
+    [['trapDodge', 'add', 25], ['dodge', 'add', 4]]);
   disc('hardway', 'Learning the hard way', 'blind', '',
     { traps: 9 }, [['damageTaken', 'inc', -0.4], ['trapDodge', 'inc', 0.5]],
-    ['Found one', [['armour', 'add', 6]]],
-    ['Found another', [['resAll', 'add', 4]]],
-    ['Found the set', [['resAll', 'add', 6], ['maxHp', 'inc', 12]]],
-    ['The traps feel bad about it', [['damageTaken', 'more', -10]]]);
+    [['armour', 'add', 6]],
+    [['resAll', 'add', 4]],
+    [['resAll', 'add', 6], ['maxHp', 'inc', 12]],
+    [['damageTaken', 'more', -10]]);
   disc('lanternbearing', 'Lantern bearing', 'lantern', '',
     { roomsExplored: 1.1 }, [['lightRadius', 'inc', 1.5]],
-    ['Trims the wick', [['lightRadius', 'inc', 10]]],
-    ['Fills it before leaving', [['secretChance', 'add', 3], ['chestChance', 'add', 4]]],
-    ['Sees round corners', [['lightRadius', 'inc', 30], ['critChance', 'add', 3]]],
-    ['The dark steps aside', [['lightRadius', 'more', 30], ['marrowGain', 'more', 12]]]);
+    [['lightRadius', 'inc', 10]],
+    [['secretChance', 'add', 3], ['chestChance', 'add', 4]],
+    [['lightRadius', 'inc', 30], ['critChance', 'add', 3]],
+    [['lightRadius', 'more', 30], ['marrowGain', 'more', 12]]);
   disc('stairmanship', 'Stairmanship', 'arrowup', '',
     { floors: 6.5 }, [['allDamage', 'inc', 0.4], ['maxHp', 'inc', 0.4]],
-    ['Two at a time', [['moveSpeed', 'inc', 8]]],
-    ['Uses the banister', [['startFloor', 'add', 1]]],
-    ['Slides down it', [['startFloor', 'add', 1], ['allDamage', 'inc', 15]]],
-    ['On nodding terms with the bottom', [['startFloor', 'add', 3], ['allDamage', 'more', 10]]]);
+    [['moveSpeed', 'inc', 8]],
+    [['startFloor', 'add', 1]],
+    [['startFloor', 'add', 1], ['allDamage', 'inc', 15]],
+    [['startFloor', 'add', 3], ['allDamage', 'more', 10]]);
   disc('landmarks', 'Landmarks', 'compass', '',
     { bossFloors: 120 }, [['bossMarrow', 'inc', 1.2], ['boonRarity', 'inc', 0.4]],
-    ['Draws a map', [['bossMarrow', 'inc', 12]]],
-    ['Adds a legend', [['boonRerolls', 'add', 1]]],
-    ['Adds sea monsters', [['boonRarity', 'inc', 20], ['bossDamage', 'inc', 20]]],
-    ['Becomes a legend', [['bossMarrow', 'more', 40], ['boonRerolls', 'add', 1]]]);
+    [['bossMarrow', 'inc', 12]],
+    [['boonRerolls', 'add', 1]],
+    [['boonRarity', 'inc', 20], ['bossDamage', 'inc', 20]],
+    [['bossMarrow', 'more', 40], ['boonRerolls', 'add', 1]]);
   disc('nosiness', 'Nosiness', 'secret', '',
     { secrets: 62 }, [['secretChance', 'inc', 1.5], ['itemRarity', 'inc', 0.4]],
-    ['Knocks on walls', [['secretChance', 'add', 3]]],
-    ['Listens at walls', [['itemRarity', 'inc', 15]]],
-    ['Walks through walls', [['secretChance', 'add', 6], ['luck', 'add', 8]]],
-    ['The walls gossip', [['secretChance', 'add', 12], ['itemRarity', 'more', 20]]]);
+    [['secretChance', 'add', 3]],
+    [['itemRarity', 'inc', 15]],
+    [['secretChance', 'add', 6], ['luck', 'add', 8]],
+    [['secretChance', 'add', 12], ['itemRarity', 'more', 20]]);
   disc('lockwork', 'Lockwork', 'key', '',
     { chests: 24 }, [['itemFind', 'inc', 0.6], ['chestChance', 'inc', 0.6]],
-    ['Bent hairpin', [['chestChance', 'add', 4]]],
-    ['Good set of picks', [['goldGain', 'inc', 15]]],
-    ['Uses a boot', [['chestChance', 'add', 8], ['itemFind', 'inc', 20]]],
-    ['They open when they hear you', [['chestChance', 'add', 12], ['itemRarity', 'more', 20]]]);
+    [['chestChance', 'add', 4]],
+    [['goldGain', 'inc', 15]],
+    [['chestChance', 'add', 8], ['itemFind', 'inc', 20]],
+    [['chestChance', 'add', 12], ['itemRarity', 'more', 20]]);
   disc('piety', 'Selective piety', 'shrine', '',
     { shrines: 27 }, [['shrinePower', 'inc', 1.2], ['ward', 'inc', 0.4]],
-    ['Wipes feet', [['shrinePower', 'inc', 10]]],
-    ['Knows the hymn', [['resAll', 'add', 4]]],
-    ['Knows the harmony', [['shrinePower', 'inc', 25], ['resShadow', 'add', 10]]],
-    ['Prayers get answered', [['shrinePower', 'more', 40], ['resAll', 'add', 6]]]);
+    [['shrinePower', 'inc', 10]],
+    [['resAll', 'add', 4]],
+    [['shrinePower', 'inc', 25], ['resShadow', 'add', 10]],
+    [['shrinePower', 'more', 40], ['resAll', 'add', 6]]);
   disc('resting', 'Resting', 'campfire', '',
     { rests: 30 }, [['restHeal', 'inc', 1], ['hpRegen', 'inc', 0.6]],
-    ['Forty winks', [['restHeal', 'add', 5]]],
-    ['Eighty winks', [['mana', 'add', 15], ['manaRegen', 'add', 0.5]]],
-    ['Sleeps with one eye open', [['restHeal', 'add', 12], ['ward', 'add', 15]]],
-    ['Sleeps with both eyes open', [['restHeal', 'add', 20], ['regenPct', 'add', 0.5]]]);
+    [['restHeal', 'add', 5]],
+    [['mana', 'add', 15], ['manaRegen', 'add', 0.5]],
+    [['restHeal', 'add', 12], ['ward', 'add', 15]],
+    [['restHeal', 'add', 20], ['regenPct', 'add', 0.5]]);
 
   /* ==================== Fortune ==================== */
   group = 'Fortune';
   disc('haggling', 'Haggling', 'coin', '',
     { goldEarned: 0.28 }, [['goldGain', 'inc', 1]],
-    ['Winces at the price', [['goldGain', 'inc', 8]]],
-    ['Pretends to leave', [['enhanceThrift', 'add', 5]]],
-    ['Actually leaves', [['goldGain', 'inc', 30], ['enhanceThrift', 'add', 5]]],
-    ['Gets paid to take it', [['goldGain', 'more', 40], ['enhanceThrift', 'add', 8]]]);
+    [['goldGain', 'inc', 8]],
+    [['enhanceThrift', 'add', 5]],
+    [['goldGain', 'inc', 30], ['enhanceThrift', 'add', 5]],
+    [['goldGain', 'more', 40], ['enhanceThrift', 'add', 8]]);
   disc('marrowing', 'Marrowing', 'marrow', '',
     { marrowEarned: 0.19 }, [['marrowGain', 'inc', 0.7]],
-    ['Long spoon', [['marrowGain', 'inc', 6]]],
-    ['Longer spoon', [['thrift', 'add', 2]]],
-    ['Cracks them clean', [['marrowGain', 'inc', 25], ['thrift', 'add', 2]]],
-    ['Bones offer it up', [['marrowGain', 'more', 25], ['thrift', 'add', 4]]]);
+    [['marrowGain', 'inc', 6]],
+    [['thrift', 'add', 2]],
+    [['marrowGain', 'inc', 25], ['thrift', 'add', 2]],
+    [['marrowGain', 'more', 25], ['thrift', 'add', 4]]);
   disc('looting', 'Looting', 'chestbox', '',
     { itemsFound: 28 }, [['itemFind', 'inc', 0.8]],
-    ['Checks pockets', [['itemFind', 'inc', 8]]],
-    ['Checks boots', [['luck', 'add', 6]]],
-    ['Checks teeth', [['itemFind', 'inc', 25], ['goldGain', 'inc', 15]]],
-    ['Leaves only the outline', [['itemFind', 'more', 30], ['itemRarity', 'inc', 25]]]);
+    [['itemFind', 'inc', 8]],
+    [['luck', 'add', 6]],
+    [['itemFind', 'inc', 25], ['goldGain', 'inc', 15]],
+    [['itemFind', 'more', 30], ['itemRarity', 'inc', 25]]);
   disc('appraisal', 'Appraisal', 'ring', '',
     { raresFound: 280 }, [['itemRarity', 'inc', 0.9]],
-    ['Knows brass', [['itemRarity', 'inc', 8]]],
-    ['Knows gold', [['dustGain', 'inc', 15]]],
-    ['Knows a forgery', [['itemRarity', 'inc', 30]]],
-    ['Knows the forger', [['itemRarity', 'more', 30], ['luck', 'add', 12]]]);
+    [['itemRarity', 'inc', 8]],
+    [['dustGain', 'inc', 15]],
+    [['itemRarity', 'inc', 30]],
+    [['itemRarity', 'more', 30], ['luck', 'add', 12]]);
   disc('legendkeeping', 'Unlikely provenance', 'crown', '',
     { mythicsFound: 3000 }, [['itemRarity', 'inc', 0.6], ['allDamage', 'inc', 0.4]],
-    ['Has a certificate', [['itemRarity', 'inc', 10]]],
-    ['Has a curse', [['allDamage', 'inc', 12]]],
-    ['Has a museum on its trail', [['luck', 'add', 15], ['itemRarity', 'inc', 25]]],
-    ['Has you', [['allDamage', 'more', 15], ['itemRarity', 'more', 25]]]);
+    [['itemRarity', 'inc', 10]],
+    [['allDamage', 'inc', 12]],
+    [['luck', 'add', 15], ['itemRarity', 'inc', 25]],
+    [['allDamage', 'more', 15], ['itemRarity', 'more', 25]]);
   disc('scrapping', 'Scrapping', 'dust', '',
     { itemsSalvaged: 45 }, [['dustGain', 'inc', 1]],
-    ['Sweeps up', [['dustGain', 'inc', 10]]],
-    ['Sieves it', [['goldGain', 'inc', 12]]],
-    ['Wastes nothing', [['dustGain', 'inc', 35], ['armour', 'inc', 15]]],
-    ['Ashes to assets', [['dustGain', 'more', 50], ['goldGain', 'inc', 25]]]);
+    [['dustGain', 'inc', 10]],
+    [['goldGain', 'inc', 12]],
+    [['dustGain', 'inc', 35], ['armour', 'inc', 15]],
+    [['dustGain', 'more', 50], ['goldGain', 'inc', 25]]);
   disc('tinkering', 'Tinkering', 'anvil', '',
     { itemsEnhanced: 7 }, [['weaponDamage', 'inc', 0.5], ['armour', 'inc', 0.5]],
-    ['Has a small hammer', [['enhanceThrift', 'add', 3]]],
-    ['Has a big hammer', [['weaponDamage', 'inc', 12]]],
-    ['Has opinions on hammers', [['enhanceThrift', 'add', 6], ['armour', 'inc', 20]]],
-    ['Is the hammer', [['weaponDamage', 'more', 18], ['armour', 'more', 18]]]);
+    [['enhanceThrift', 'add', 3]],
+    [['weaponDamage', 'inc', 12]],
+    [['enhanceThrift', 'add', 6], ['armour', 'inc', 20]],
+    [['weaponDamage', 'more', 18], ['armour', 'more', 18]]);
   disc('gambling', 'Gambling', 'dice', '',
     { boonsTaken: 24 }, [['boonRarity', 'inc', 0.8], ['goldGain', 'inc', 0.4]],
-    ['Beginner’s luck', [['boonRarity', 'inc', 8]]],
-    ['Regular’s luck', [['boonRerolls', 'add', 1]]],
-    ['Loaded dice', [['boonRarity', 'inc', 25], ['luck', 'add', 8]]],
-    ['Owns the table', [['boonRarity', 'more', 40], ['boonRerolls', 'add', 2]]]);
+    [['boonRarity', 'inc', 8]],
+    [['boonRerolls', 'add', 1]],
+    [['boonRarity', 'inc', 25], ['luck', 'add', 8]],
+    [['boonRarity', 'more', 40], ['boonRerolls', 'add', 2]]);
   disc('quickstudy', 'Quick study', 'book', '',
     { levelsGained: 6 }, [['xpGain', 'inc', 0.8]],
-    ['Skims', [['xpGain', 'inc', 8]]],
-    ['Reads ahead', [['startLevel', 'add', 1]]],
-    ['Wrote in the margins', [['startLevel', 'add', 2], ['masteryGain', 'inc', 15]]],
-    ['Wrote the book', [['xpGain', 'more', 30], ['startLevel', 'add', 3]]]);
+    [['xpGain', 'inc', 8]],
+    [['startLevel', 'add', 1]],
+    [['startLevel', 'add', 2], ['masteryGain', 'inc', 15]],
+    [['xpGain', 'more', 30], ['startLevel', 'add', 3]]);
   disc('gardening', 'Gardening', 'leaf', '',
     { nodesBought: 4 }, [['marrowGain', 'inc', 0.4], ['allDamage', 'inc', 0.4]],
-    ['Green thumb', [['thrift', 'add', 1]]],
-    ['Other thumb also green', [['might', 'add', 5], ['wit', 'add', 5]]],
-    ['Should have that looked at', [['thrift', 'add', 3], ['allDamage', 'inc', 15]]],
-    ['More bark than skin', [['thrift', 'add', 5], ['maxHp', 'more', 12]]]);
+    [['thrift', 'add', 1]],
+    [['might', 'add', 5], ['wit', 'add', 5]],
+    [['thrift', 'add', 3], ['allDamage', 'inc', 15]],
+    [['thrift', 'add', 5], ['maxHp', 'more', 12]]);
   disc('absenteeism', 'Absenteeism', 'door', '',
     { offlineMinutes: 10 }, [['offlineRate', 'inc', 1], ['goldGain', 'inc', 0.3]],
-    ['Long lunch', [['offlineCap', 'add', 1]]],
-    ['Long weekend', [['offlineRate', 'add', 1]]],
-    ['Leave of absence', [['offlineCap', 'add', 4], ['offlineRate', 'add', 1.5]]],
-    ['Who again', [['offlineCap', 'add', 8], ['offlineRate', 'add', 3]]]);
+    [['offlineCap', 'add', 1]],
+    [['offlineRate', 'add', 1]],
+    [['offlineCap', 'add', 4], ['offlineRate', 'add', 1.5]],
+    [['offlineCap', 'add', 8], ['offlineRate', 'add', 3]]);
 
   /* ==================== Lore: knowing your clientele ==================== */
   group = 'Lore';
   disc('lore_undead', 'Lore of the dead', 'bone', '',
     { kills_undead: 3 }, [['vsUndead', 'inc', 1.2]],
-    ['Checks for a pulse', [['vsUndead', 'inc', 10]]],
-    ['Buries them deeper', [['resShadow', 'add', 8]]],
-    ['Buries them face down', [['vsUndead', 'inc', 30], ['marrowGain', 'inc', 10]]],
-    ['They stay put', [['vsUndead', 'more', 40], ['minionDamage', 'inc', 20]]]);
+    [['vsUndead', 'inc', 10]],
+    [['resShadow', 'add', 8]],
+    [['vsUndead', 'inc', 30], ['marrowGain', 'inc', 10]],
+    [['vsUndead', 'more', 40], ['minionDamage', 'inc', 20]]);
   disc('lore_beast', 'Lore of beasts', 'paw', '',
     { kills_beast: 2.3 }, [['vsBeast', 'inc', 1.2]],
-    ['Knows the droppings', [['vsBeast', 'inc', 10]]],
-    ['Knows the den', [['dodge', 'add', 2]]],
-    ['Knows the soft belly', [['vsBeast', 'inc', 30], ['critChance', 'add', 3]]],
-    ['Smells like one', [['vsBeast', 'more', 40], ['attackSpeed', 'inc', 12]]]);
+    [['vsBeast', 'inc', 10]],
+    [['dodge', 'add', 2]],
+    [['vsBeast', 'inc', 30], ['critChance', 'add', 3]],
+    [['vsBeast', 'more', 40], ['attackSpeed', 'inc', 12]]);
   disc('lore_construct', 'Lore of constructs', 'gear', '',
     { kills_construct: 12 }, [['vsConstruct', 'inc', 1.2]],
-    ['Looks for the screws', [['vsConstruct', 'inc', 10]]],
-    ['Loosens the screws', [['penetration', 'add', 5]]],
-    ['Keeps the screws', [['vsConstruct', 'inc', 30], ['armour', 'inc', 15]]],
-    ['Voids the warranty', [['vsConstruct', 'more', 40], ['penetration', 'add', 8]]]);
+    [['vsConstruct', 'inc', 10]],
+    [['penetration', 'add', 5]],
+    [['vsConstruct', 'inc', 30], ['armour', 'inc', 15]],
+    [['vsConstruct', 'more', 40], ['penetration', 'add', 8]]);
   disc('lore_heretic', 'Lore of heretics', 'book', '',
     { kills_heretic: 22 }, [['vsHeretic', 'inc', 1.2]],
-    ['Owns the pamphlet', [['vsHeretic', 'inc', 10]]],
-    ['Read the pamphlet', [['stunResist', 'add', 12]]],
-    ['Corrected the pamphlet', [['vsHeretic', 'inc', 30], ['spellDamage', 'inc', 15]]],
-    ['Founded a rival church', [['vsHeretic', 'more', 40], ['resStorm', 'add', 12]]]);
+    [['vsHeretic', 'inc', 10]],
+    [['stunResist', 'add', 12]],
+    [['vsHeretic', 'inc', 30], ['spellDamage', 'inc', 15]],
+    [['vsHeretic', 'more', 40], ['resStorm', 'add', 12]]);
   disc('lore_aberration', 'Lore of aberrations', 'tentacle', '',
     { kills_aberration: 3.5 }, [['vsAberration', 'inc', 1.2]],
-    ['Stops staring', [['vsAberration', 'inc', 10]]],
-    ['Stares back', [['resVenom', 'add', 8]]],
-    ['It blinks first', [['vsAberration', 'inc', 30], ['statusDuration', 'inc', 12]]],
-    ['They find you odd', [['vsAberration', 'more', 40], ['resAll', 'add', 5]]]);
+    [['vsAberration', 'inc', 10]],
+    [['resVenom', 'add', 8]],
+    [['vsAberration', 'inc', 30], ['statusDuration', 'inc', 12]],
+    [['vsAberration', 'more', 40], ['resAll', 'add', 5]]);
   disc('lore_demon', 'Lore of demons', 'demon', '',
     { kills_demon: 14 }, [['vsDemon', 'inc', 1.2]],
-    ['Reads the small print', [['vsDemon', 'inc', 10]]],
-    ['Asks for a copy', [['resFire', 'add', 8]]],
-    ['Strikes a clause', [['vsDemon', 'inc', 30], ['bossDamage', 'inc', 15]]],
-    ['They owe you', [['vsDemon', 'more', 40], ['allDamage', 'more', 8]]]);
+    [['vsDemon', 'inc', 10]],
+    [['resFire', 'add', 8]],
+    [['vsDemon', 'inc', 30], ['bossDamage', 'inc', 15]],
+    [['vsDemon', 'more', 40], ['allDamage', 'more', 8]]);
   disc('gravetheology', 'Grave theology', 'coffin', '',
     { burials: 2000 }, [['disciplineGain', 'inc', 1], ['marrowGain', 'inc', 1]],
-    ['First principles', [['disciplineGain', 'inc', 15]]],
-    ['Second opinions', [['masteryGain', 'inc', 25]]],
-    ['Third coffin', [['marrowGain', 'more', 25], ['disciplineGain', 'more', 15]]],
-    ['Last word', [['allDamage', 'more', 30], ['maxHp', 'more', 30]]]);
+    [['disciplineGain', 'inc', 15]],
+    [['masteryGain', 'inc', 25]],
+    [['marrowGain', 'more', 25], ['disciplineGain', 'more', 15]],
+    [['allDamage', 'more', 30], ['maxHp', 'more', 30]]);
 })(typeof window !== 'undefined' ? window : globalThis);

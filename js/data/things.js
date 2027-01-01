@@ -1,7 +1,7 @@
-/* Marrowdeep, traps, boxes and loose stones: what they are, where they belong and what is said about them. js/things.js does the work, js/gfx/things-art.js the pictures.
+/* Marrowdeep, traps and boxes: what they are and where they belong. js/things.js does the work, js/gfx/things-art.js the pictures.
    traps   type: kind of damage. killer: what the stone says. word: over his head. voice: js/audio.js
    lids    how the box is closed. name stands over what was in it, stuff is what it sounds like
-   areas   one row for each: trap, lid, and one thing that is only in the boxes there, or nothing
+   areas   one row for each: trap and lid
    sights  40 things in rooms with nothing in them. The pictures are 'sight_' + this */
 (function (root) {
   'use strict';
@@ -21,25 +21,25 @@
       steam: { type: 'fire', killer: 'a burst of steam', word: 'Scalded', voice: 'hiss' },
       drip: { type: 'frost', killer: 'an icicle', word: 'Icicle', voice: 'crack' },
       wire: { type: 'storm', killer: 'a loose wire', word: 'Shock', voice: 'zap' },
-      needle: { type: 'venom', killer: 'a small needle', word: 'Needle', voice: 'pin' },
-      draught: { type: 'shadow', killer: 'a cold draught', word: 'Draught', voice: 'breath' }
+      needle: { type: 'venom', killer: 'a needle', word: 'Needle', voice: 'pin' },
+      draught: { type: 'shadow', killer: 'a cold draft', word: 'Draft', voice: 'breath' }
     },
     lids: {
       chest: { name: 'A chest', stuff: 'wood' }, coffin: { name: 'A small coffin', stuff: 'wood' }, crate: { name: 'A crate', stuff: 'wood' }, seachest: { name: 'A sea chest', stuff: 'wood' },
       strongbox: { name: 'A strongbox', stuff: 'metal' }, breadbin: { name: 'A bread bin', stuff: 'metal' }, cabinet: { name: 'A medicine cabinet', stuff: 'metal' },
-      ice: { name: 'A block of ice', stuff: 'ice' }, ribcage: { name: 'A ribcage, with a clasp', stuff: 'wood' }, hatbox: { name: 'A hatbox', stuff: 'cloth' }, suitcase: { name: 'A suitcase', stuff: 'cloth' }
+      ice: { name: 'A block of ice', stuff: 'ice' }, ribcage: { name: 'A ribcage', stuff: 'wood' }, hatbox: { name: 'A hatbox', stuff: 'cloth' }, suitcase: { name: 'A suitcase', stuff: 'cloth' }
     },
     areas: {
-      pottersfield: ['rake', 'coffin', ''], rootcellar: ['spikes', 'crate', 'a turnip that has seen things.'], cisterns: ['bucket', 'seachest', 'a fish, who says nothing.'],
-      kilns: ['steam', 'strongbox', 'a brick, signed.'], rimevault: ['drip', 'ice', 'a snowball somebody was fond of.'], reliquary: ['draught', 'coffin', 'the finger of a saint. The ninth so far.'],
-      hollow: ['needle', 'ribcage', 'something that purrs. You leave it in.'], blackcourt: ['draught', 'hatbox', 'an invitation. You are three hundred years late.'], pesthouse: ['needle', 'cabinet', ''],
-      apiary: ['needle', 'breadbin', 'a very small coat, in stripes.'], saltmine: ['drip', 'crate', 'a canary’s resignation.'], clockwork: ['steam', 'strongbox', 'the missing minute.'],
-      theatre: ['wire', 'hatbox', 'a bad review, folded very small.'], library: ['wire', 'suitcase', 'a book you borrowed as a boy.'], parish: ['rake', 'coffin', 'a bottle of milk, and a look from the neighbours.'],
-      museum: ['wire', 'suitcase', 'a card: please do not touch. Too late.'], petscorner: ['block', 'suitcase', ''], cellars: ['steam', 'breadbin', 'a cork with teeth marks.'],
-      fleet: ['bucket', 'seachest', 'a letter to a wife in every port. One letter.'], bakery: ['steam', 'breadbin', 'a bun older than the box.'], observatory: ['drip', 'suitcase', 'a star, unlabelled. It has gone off.'],
-      glasshouse: ['needle', 'cabinet', 'a seed packet: grows up to nine relatives.'], nursery: ['block', 'suitcase', 'a night light. You keep it, without comment.'], hotel: ['steam', 'hatbox', 'forty small soaps.'],
-      undersides: ['draught', 'ribcage', 'a shoe, sole up. It still has the foot.'], waitinglist: ['draught', 'suitcase', 'a ticket with your number on it. It has been called.'], orchard: ['rake', 'crate', 'an apple with a bite in it. The bite is recent.'],
-      drain: ['bucket', 'seachest', 'a ring, and the argument it came from.'], bottom: ['spikes', 'chest', 'some earth. It is from the top.'], luggage: ['draught', 'suitcase', 'somebody’s holiday.']
+      pottersfield: ['rake', 'coffin'], rootcellar: ['spikes', 'crate'], cisterns: ['bucket', 'seachest'],
+      kilns: ['steam', 'strongbox'], rimevault: ['drip', 'ice'], reliquary: ['draught', 'coffin'],
+      hollow: ['needle', 'ribcage'], blackcourt: ['draught', 'hatbox'], pesthouse: ['needle', 'cabinet'],
+      apiary: ['needle', 'breadbin'], saltmine: ['drip', 'crate'], clockwork: ['steam', 'strongbox'],
+      theatre: ['wire', 'hatbox'], library: ['wire', 'suitcase'], parish: ['rake', 'coffin'],
+      museum: ['wire', 'suitcase'], petscorner: ['block', 'suitcase'], cellars: ['steam', 'breadbin'],
+      fleet: ['bucket', 'seachest'], bakery: ['steam', 'breadbin'], observatory: ['drip', 'suitcase'],
+      glasshouse: ['needle', 'cabinet'], nursery: ['block', 'suitcase'], hotel: ['steam', 'hatbox'],
+      undersides: ['draught', 'ribcage'], waitinglist: ['draught', 'suitcase'], orchard: ['rake', 'crate'],
+      drain: ['bucket', 'seachest'], bottom: ['spikes', 'chest'], luggage: ['draught', 'suitcase']
     },
     gold: G, rich: 'Gold and marrow',      // the boxes behind a vault door hold a little of both
     say: {
@@ -65,5 +65,5 @@
       'grave', 'grave_dug', 'grave_ladder', 'grave_mouse'
     ]
   };
-  T.nowhere = ['spikes', 'chest', ''];      // for an area that has no row yet
+  T.nowhere = ['spikes', 'chest'];      // for an area that has no row yet
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -20,13 +20,13 @@
   /* a game with a piece missing must not start at all: it would tidy away from the save whatever it no longer knows */
   R.check = function () {
     if (R.up) return true; const app = !!MD.App; if (!gone.length && !broke && app) { watching = false; return false; }
-    page(gone.length ? 'A piece of the game did not arrive. The second try often goes better.' : 'A piece of the game arrived broken. The second try often goes better.', gone.length ? gone.slice(0, 3).join(', ') + (gone.length > 3 ? ' and ' + (gone.length - 3) + ' more' : '') + ' did not load' : words(broke) || 'js/ui/app.js did not start'); return true;
+    page(gone.length ? 'Part of the game did not load.' : 'Part of the game is broken.', gone.length ? gone.slice(0, 3).join(', ') + (gone.length > 3 ? ' and ' + (gone.length - 3) + ' more' : '') + ' did not load' : words(broke) || 'js/ui/app.js did not start'); return true;
   };
   const words = e => { if (!e) return ''; const m = String(e.message || e).slice(0, 300), s = /([^\s()]+\.js)[^\s():]*:(\d+)/.exec(String(e.stack || '')); return m + (e.at ? ', ' + e.at : s ? ', ' + place(s[1], s[2]) : ''); };
   /* nothing this page still does may reach the save */
   const hush = () => { watching = false; if (MD.Meta) MD.Meta.persist = () => false; try { if (MD.Audio) MD.Audio.stop(); } catch (e) { /* silent already */ } };
-  const page = (text, tech) => { hush(); show('The lantern would not light', text + ' Your save has not been touched.', tech, false); };
-  R.page = e => page('Something broke before he could go down.', words(e));
+  const page = (text, tech) => { hush(); show('The game did not start', text + ' Your save is safe. Try again.', tech, false); };
+  R.page = e => page('An error stopped it.', words(e));
   /* over a game that still runs: it can be put away again */
   R.box = (e, title, text) => { if (!R.up) show(title, text, words(e), true); };
 
@@ -81,22 +81,22 @@
     const h = mk('h2', '', title); h.id = 'rs-h'; top.append(h, mk('p', '', text)); if (tech) top.append(mk('p', 'rs-tech', tech)); const say = t => { said.textContent = t; said.hidden = !t; if (t) said.scrollIntoView({ block: 'nearest' }); };
     const button = (label, cls, fn) => { const b = mk('button', 'btn ' + (cls || ''), label); b.type = 'button'; b.onclick = fn; return b; };
     const again = button('Try again', 'primary', () => root.location.reload());
-    acts.append(again, button('Copy my save', '', copy), button('Use an older copy', '', older)); if (over) acts.append(button('Carry on', 'ghost', drop)); box.append(lamp(), top, acts, more, said); n.append(box);
+    acts.append(again, button('Copy my save', '', copy), button('Use an older copy', '', older)); if (over) acts.append(button('Continue', 'ghost', drop)); box.append(lamp(), top, acts, more, said); n.append(box);
     function drop() { n.remove(); R.up = false; if (back && back.isConnected && back.focus) back.focus({ preventScroll: true }); }
     function copy() {
       more.textContent = ''; const t = R.text(); if (!t) return say('There is no save in this browser.');
-      const by = () => { const a = mk('textarea'); a.readOnly = true; a.value = t; a.setAttribute('aria-label', 'Your save'); more.append(a); a.focus({ preventScroll: true }); a.setSelectionRange(0, t.length); let ok = false; try { ok = doc.execCommand('copy'); } catch (e) { /* by hand */ } if (ok) { more.textContent = ''; fine(); } else say('This browser will not copy by itself. That is all of it, already marked: copy it by hand.'); };
-      const fine = () => say('Copied. Keep it somewhere dry. Settings takes it back, under Your save.');
+      const by = () => { const a = mk('textarea'); a.readOnly = true; a.value = t; a.setAttribute('aria-label', 'Your save'); more.append(a); a.focus({ preventScroll: true }); a.setSelectionRange(0, t.length); let ok = false; try { ok = doc.execCommand('copy'); } catch (e) { /* by hand */ } if (ok) { more.textContent = ''; fine(); } else say('Copying failed.'); };
+      const fine = () => say('Copied. Load it in Settings, under Your save.');
       if (root.navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(fine, by); else by();
     }
     function older() {
-      more.textContent = ''; say(''); const l = R.copies(); if (!l.length) return say('There is no older copy. The game starts to keep them after a few hours.');
+      more.textContent = ''; say(''); const l = R.copies(); if (!l.length) return say('No older copy yet.');
       const ul = mk('ul'), ago = t => { const m = Math.max(0, (Date.now() - t) / 60e3); return m < 90 ? many(Math.max(1, Math.round(m)), 'minute') + ' ago' : m < 2880 ? many(Math.round(m / 60), 'hour') + ' ago' : many(Math.round(m / 1440), 'day') + ' ago'; };
       for (const c of l) { const li = mk('li'), t = mk('span'); t.append(mk('b', '', 'Floor ' + c.floor + ', ' + many(c.burials, 'burial')), mk('small', '', many(Math.floor(c.hours), 'hour') + ' played, kept ' + ago(c.at))); li.append(t, button('This one', 'small', () => ask(c))); ul.append(li); } more.append(ul); more.scrollIntoView({ block: 'nearest' });
     }
     function ask(c) {
-      more.textContent = ''; const row = mk('div', 'rs-a'), yes = button('Yes, use it', 'danger', () => { try { R.swap(c.slot); } catch (e) { more.textContent = ''; return say('That did not work, and nothing was changed. ' + (e.message || '')); } root.location.reload(); });
-      row.append(yes, button('No, leave it', '', () => { older(); })); more.append(mk('p', '', 'Leave the present save for the one from floor ' + c.floor + '? The present one is kept with the older ones.'), row); yes.focus({ preventScroll: true }); row.scrollIntoView({ block: 'nearest' });
+      more.textContent = ''; const row = mk('div', 'rs-a'), yes = button('Load it', 'danger', () => { try { R.swap(c.slot); } catch (e) { more.textContent = ''; return say('Loading failed. Nothing was changed. ' + (e.message || '')); } root.location.reload(); });
+      row.append(yes, button('Cancel', '', () => { older(); })); more.append(mk('p', '', 'Load the save from floor ' + c.floor + '? Your current save is kept with the older ones.'), row); yes.focus({ preventScroll: true }); row.scrollIntoView({ block: 'nearest' });
     }
     n.onkeydown = e => {                                  // the game behind it hears none of this
       e.stopPropagation(); if (e.key === 'Escape' && over) drop(); if (e.key !== 'Tab') return; const f = [...n.querySelectorAll('button,textarea')], i = f.indexOf(doc.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
@@ -106,8 +106,7 @@
   }
 
   /* ---------- on the stone of a descent that broke off ---------- */
-  const LINES = ['Something down there broke. For once it was not him.', 'The floor lost its place, so he left before it found it again.', 'The dark skipped a step. He did not wait for the next one.', 'Sent up early. The hole is being looked at.'];
-  R.epitaph = s => LINES[Math.abs((s.seed | 0) + (s.floor | 0)) % LINES.length];
+  R.epitaph = () => 'The run stopped with an error.';
 
   dress();
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', () => R.check()); else root.setTimeout(R.check, 0);      // before js/ui/app.js, which asks as well

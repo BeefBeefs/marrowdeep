@@ -55,10 +55,10 @@
     N.biome = el('h-biome', dt); N.rule = el('h-rule', dt); hide(N.rule, true); N.errand = el('h-err', dt); hide(N.errand, true); const pr = el('h-prog', dt); N.prog = el('', el('h-prog-b', pr), 'i'); N.stairs = el('h-stairs', pr, 'span', UI.icon('stairs', 20, '#8a7068')); N.left = el('h-left', dt);
     const ctl = N.ctl = el('h-ctl', top);
     MD.KnownUI.build(ctl, H);      // the speed: js/ui/known.js
-    N.pause = el('h-pause', ctl, 'button', '<span class="vh">Pause</span>'); N.pause.type = 'button'; N.pause.dataset.h = 'pause'; N.pause.dataset.tip = '<p>Pauses the descent. Key: P</p>'; N.pauseT = N.pause.firstElementChild;
+    N.pause = el('h-pause', ctl, 'button', '<span class="vh">Pause</span>'); N.pause.type = 'button'; N.pause.dataset.h = 'pause'; N.pauseT = N.pause.firstElementChild;
     N.climb = el('h-climb', ctl, 'button', '<span class="vh">Climb out</span>'); N.climb.type = 'button'; N.climb.dataset.h = 'climb';
     N.climbT = N.climb.lastElementChild;
-    N.climb.dataset.tip = '<p>Ends the descent. You keep all loot, without the last rites bonus.</p>';
+    N.climb.dataset.tip = '<p>Ends the run, no last rites bonus.</p>';
     const right = el('h-right', top);
     N.map = el('h-map', right, 'canvas'); N.map.setAttribute('role', 'img'); N.map.setAttribute('aria-label', 'Map of the floor so far');
     const purse = N.purse = el('h-purse', right);
@@ -79,14 +79,14 @@
     N.flask = el('h-flask', mid, 'div', UI.icon('flask', 30, '#e2533a') + '<b></b>'); hide(N.flask, true);
     N.fx = el('h-fx', mid); N.fxs = [];
     N.boons = el('h-boons', mid, 'button'); N.boons.type = 'button'; N.boons.dataset.h = 'boons'; hide(N.boons, true);
-    const bars = el('h-bars', bot); N.level = el('h-lvl', bars); N.level.title = 'Level this descent'; N.levelB = el('', N.level, 'b');
+    const bars = el('h-bars', bot); N.level = el('h-lvl', bars); N.level.title = 'Level this run'; N.levelB = el('', N.level, 'b');
     const frame = el('h-frame', bars), cap = boneCap();
     for (const c of ['l', 'r']) { const i = el('h-cap ' + c, frame, 'img'); i.src = cap; i.alt = ''; }
     N.life = el('h-life', frame); N.lifeG = el('ghost', N.life, 'i'); N.lifeF = el('fill', N.life, 'i'); N.wardF = el('ward', N.life, 'i'); N.lifeT = el('', N.life, 'span');
     N.mana = el('h-mana', frame); N.manaF = el('fill', N.mana, 'i'); N.manaT = el('', N.mana, 'span');
     N.xp = el('', el('h-xp', bars), 'i');
 
-    N.wick = el('h-wick', null, 'span'); N.wax = el('', N.wick, 'canvas'); N.wax.setAttribute('aria-hidden', 'true'); N.hard = el('', N.wick, 'b'); N.wick.dataset.tip = '<h3>Patience</h3><p>When it runs out, enemies hit 10% harder every second.</p>'; hide(N.wick, true); N.boss.append(N.wick);
+    N.wick = el('h-wick', null, 'span'); N.wax = el('', N.wick, 'canvas'); N.wax.setAttribute('aria-hidden', 'true'); N.hard = el('', N.wick, 'b'); N.wick.dataset.tip = '<h3>Patience</h3><p>When it runs out, enemies have +10% damage per 1s.</p>'; hide(N.wick, true); N.boss.append(N.wick);
     N.word = el('h-word', N.world); N.word.setAttribute('aria-hidden', 'true'); hide(N.word, true);
     N.list = el('h-list', H); hide(N.list, true); N.list.addEventListener('scroll', moreBoons, { passive: true, capture: true });
     N.sum = el('h-sum', H); hide(N.sum, true);
@@ -126,7 +126,7 @@
     if (cur) MD.DraftUI.key(e, cur);      // 1 to 5 and R; it stops the event itself, or app.js would set the speed with it
   }
 
-  const SURE = 'Leave with this?', CLIMB_FROM = 3;       // the way out is no use to somebody on his first two descents
+  const SURE = 'Climb out now?', CLIMB_FROM = 3;       // the way out is no use to somebody on his first two descents
   /* the controls are boards too, a red one for "are you sure" */
   function boards() {
     const P = MD.PixelUI; if (!P) return; const k = 2, s = P.scale(k), slim = view.w < 660, face = view.w >= 760 ? 'tall' : 'small', sure = climbArm > 0, held = !!(MD.App && MD.App.paused), plain = slim ? { mark: 'up', tone: 'wood' } : { label: 'Climb out', mark: 'up', tone: 'wood', face }, o = sure ? { label: SURE, tone: 'red', face } : plain, fine = sure && slim ? 1.5 : k, wide = (q, z) => Math.max(44, Math.ceil((P.measure(q.label, q.mark, face) + 14) * z));      // on a phone the question is written smaller, or it would lie on the sign in the corner
@@ -163,8 +163,8 @@
     /* a crowd caught at something (js/scenes.js): the word over it, the line at the bottom */
     B.on('scene', d => { if (!cur || cur !== MD.run) return; if (d.word) { crowd(d.word, d.uids || []); over.fresh = true; } if (d.line) remark(d.line); });
     B.on('sight', d => { if (cur && cur === MD.run && (d.sub || d.title)) remark(d.what && d.title && d.sub ? d.title + '. ' + d.sub : d.sub || d.title); });
-    /* somebody who knows a trick has done it (js/tricks.js): the word over him, and the first time in a save the line at the bottom */
-    B.on('trick', d => { if (!cur || cur !== MD.run || quiet(cur)) return; if (d.word) crowd(d.word, [d.uid]); const S = MD.Meta.save.seenTips, k = 'did-' + d.id; if (d.line && !S[k]) { remark(d.line); if (next && next.text === d.line) { S[k] = 1; MD.Meta.persist(); } } });
+    /* somebody who knows a trick has done it (js/tricks.js): the word over him */
+    B.on('trick', d => { if (!cur || cur !== MD.run || quiet(cur)) return; if (d.word) crowd(d.word, [d.uid]); });
     B.on('passing', d => { if (cur && cur === MD.run && d.line) remark(d.line); });
     B.on('trade', d => { if (!cur || cur !== MD.run) return; if (d.word) floatHero(d.word, 'word', 'dim'); if (d.line) remark(d.line); });      // js/trades.js
     B.on('company', d => { if (!cur || cur !== MD.run) return; if (d.word) { if (d.uids) crowd(d.word, d.uids); else floatHero(d.word, 'word', 'dim'); } if (d.line) remark(d.line); });      // js/company-a.js
@@ -185,24 +185,24 @@
       const plain = () => { banner(UI.itemName(i), (MD.RARITIES[i.rarity] || MD.RARITIES[0]).name + ' ' + MD.Items.baseName(i).toLowerCase() + ' found', 'loot', 2.6 + i.rarity * 0.5, MD.RARITIES[i.rarity].color); if (from) { const q = queue[queue.length - 1]; q.sub = from; } };
       if (MD.FindView && MD.FindView.take(i, { x: d.x, y: d.y, wait, claimed: ours, from, plain })) return; if (fell && i.rarity >= 3) { fell.rich = true; if (fell.held) layOut(); } plain();
     });
-    /* a landing. The first time, and whenever he will not have it, the clock waits until his words can have been read; the sim itself stands still for 3.4 of its seconds when somebody is sent home */
+    /* a landing. The first time, and whenever he will not have it, the clock waits until it can have been read; the sim itself stands still for 3.4 of its seconds when somebody is sent home */
     const mineNow = () => cur && cur === MD.run && EU();
     B.on('landing', d => {
-      const l = mineNow() && MD.Endgame.get(d.id); if (!l) return; const e = D.enemies[l.who], old = !d.barred && MD.Endgame.drawn(l.id) || d.barred && seenFrom.told === l.id + d.why, want = d.barred ? EU().wants(l, d.why) : '', read = old ? 2.4 : 2.4 + (d.say.length + want.length) / 26, sim = d.barred ? 3.4 / MD.App.pace() : 0, got = !old && read - sim > 0.1 ? MD.App.hold(read - sim) : 0;
-      if (d.barred) seenFrom.told = l.id + d.why; announce(e.name, d.say, 'landing', Math.max(got + sim, old ? read : 0), null, want); bossSay('', 0);
+      const l = mineNow() && MD.Endgame.get(d.id); if (!l) return; const e = D.enemies[l.who], old = !d.barred && MD.Endgame.drawn(l.id) || d.barred && seenFrom.told === l.id + d.why, want = d.barred ? EU().wants(l, d.why) : '', say = !d.barred && MD.cfg.quips && d.say || '', read = old ? 2.4 : 2.4 + (say.length + want.length) / 26, sim = d.barred ? 3.4 / MD.App.pace() : 0, got = !old && read - sim > 0.1 ? MD.App.hold(read - sim) : 0;
+      if (d.barred) seenFrom.told = l.id + d.why; announce(e.name, say, 'landing', Math.max(got + sim, old ? read : 0), null, want); bossSay('', 0);
     });
     B.on('bolt', d => { const l = mineNow() && MD.Endgame.get(d.id); if (!l || !d.first) return; const q = EU().bolted(l); banner(q.title, q.sub, 'bolt', l.last ? 3 : 4.2); if (!l.last) queue[queue.length - 1].bolt = MD.Endgame.landings.indexOf(l); });
-    B.on('keeper', d => { if (!mineNow()) return; if (d.act === 'mark') aim = { uid: d.uid, name: 'The cross', from: cur.time, dur: 2.5 }; else if (d.act === 'marked') aim = null; const t = EU().act(d.act, d.n); if (t) bossSay(t, d.act === 'mark' ? 2.6 : 3.6, d.act === 'mark' || d.act === 'marked'); });
+    B.on('keeper', d => { if (!mineNow()) return; if (d.act === 'mark') aim = { uid: d.uid, name: 'Marked hit', from: cur.time, dur: 2.5 }; else if (d.act === 'marked') aim = null; const t = EU().act(d.act, d.n); if (t) bossSay(t, d.act === 'mark' ? 2.6 : 3.6, d.act === 'mark' || d.act === 'marked'); });
     B.on('phase', d => { const t = mineNow() && EU().phase(d.n); if (t) bossSay(t, d.n === 2 ? 60 : 6, true); });
-    B.on('knock', d => { if (!mineNow()) return; aim = d.n < 3 ? aim && d.n > 1 ? aim : { uid: d.uid, name: 'The third knock', from: cur.time, dur: 1.1 } : null; bossSay(EU().knock(d.n), d.n > 2 ? 1.6 : 1.2, d.n > 2, true); });
+    B.on('knock', d => { if (!mineNow()) return; aim = d.n < 3 ? aim && d.n > 1 ? aim : { uid: d.uid, name: 'Third knock', from: cur.time, dur: 1.1 } : null; bossSay(EU().knock(d.n), d.n > 2 ? 1.6 : 1.2, d.n > 2, true); });
     B.on('trap', d => { if (!cur) return; if (d.sub) remark(d.sub); if (d.dodged) { if (!d.sub) floatHero('trap avoided', 'word', 'dim'); return; } if (!(d.dmg > 0)) return; floatHero(d.dmg, 'num', 'hurt', 'trap', d.word || 'Trap'); if (d.dmg > cur.hero.maxHp * 0.12) hurtFlash = Math.min(1, 0.35 + d.dmg / cur.hero.maxHp); });
     B.on('theft', d => { if (cur && d.gold > 0) { floatHero(d.gold, 'num', 'crit', 'theft', 'gold'); bump(N.gold); } });
     /* a boss: what he says, and what became of the blow he was winding up for */
-    B.on('bosssay', d => { if (cur && cur === MD.run && d.text && (MD.cfg.quips || cur.floor > 10)) bossSay(d.text, 2.4 + d.text.length / 20, d.when === 'half', false, d.uid); });
+    B.on('bosssay', d => { if (cur && cur === MD.run && d.text && MD.cfg.quips) bossSay(d.text, 2.4 + d.text.length / 20, false, false, d.uid); });
     B.on('bossmove', d => { if (!cur || cur !== MD.run) return; if (d.phase === 'wind') after = null; else after = { uid: d.uid, name: d.phase !== 'broken' ? d.name : view.w < 480 ? 'Broken' : d.name + ', broken', type: d.type, how: d.phase === 'broken' ? 'broken' : 'hit', t: d.phase === 'broken' ? 1.1 : 0.35, part: d.phase === 'broken' && after && after.uid === d.uid ? after.part : 1 }; });
     B.on('marrow', () => bump(N.marrow)); B.on('gold', () => bump(N.gold));
     B.on('death', () => { banner('You died', '', 'dead', 2.8); queue[0].wait = 1.9; });       // not before he has fallen over
-    B.on('left', () => { if (cur && cur.won) return; if (cur && cur.turned) banner('Not today', 'The door stays closed', 'small', 2); else banner('You climbed out', '', 'small', 2); });
+    B.on('left', () => { if (cur && cur.won) return; if (cur && cur.turned) banner('Turned away', '', 'small', 2); else banner('You climbed out', '', 'small', 2); });
   }
   /* what he is here, when somebody gave him an office: 'The keeper of the keys' */
   const office = e => { const t = e && e.office && e.office.title; return t ? 'The ' + t.charAt(0).toLowerCase() + t.slice(1) : ''; };
@@ -254,7 +254,7 @@
   const quiet = run => !run || run.ended || !!run.draft || !!run.encounter || !!landingOf(run) || run.enemies.some(e => e.active && !e.dead && (e.boss || e.office));
   function hush() { cap = next = null; over.t = 0; over.uids = over.fell = null; if (N.cap) { hide(N.cap, true); hide(N.word, true); } }
   function remark(t, o) {
-    if (quiet(cur) || MD.App.pace() > 4 && T - capAt < 6) return; capAt = T; next = { text: t, t: Math.max(2.2, 1 + t.length / 22), wait: o && o.after || 4, held: !!(o && o.after) };
+    if (!t || quiet(cur) || MD.App.pace() > 4 && T - capAt < 6) return; capAt = T; next = { text: t, t: Math.max(2.2, 1 + t.length / 22), wait: o && o.after || 4, held: !!(o && o.after) };
   }
   function stepRemark(run, dt) {
     if ((cap || next) && quiet(run)) { cap = next = null; } if (cap && (cap.t -= dt) <= 0) cap = null; const full = crammed(); if (cap && full) { if (!next && cap.t > 1.2) next = Object.assign(cap, { wait: 5 }); cap = null; }
@@ -471,7 +471,7 @@
     const left = run.ended || run.encounter ? null : run.patience; if (left == null || left > TALLOW) { wick = null; return snuff(); }
     const act = run.enemies.filter(e => e.active && !e.dead), boss = act.find(e => e.boss) || act.find(e => e.champion);
     if (!wick) { if (left > 0 && act.reduce((s, e) => s + e.hp + (e.shield || 0), 0) < run.dps * left * 0.7) return snuff(); wick = { said: 0, late: 0, uid: null }; }
-    const want = left > 0 ? 1 : 2; if (wick.said < want) { wick.late = wick.turn === want ? wick.late + flow : 0; wick.turn = want; if (grumble(run, boss, want < 2 ? 'Enemies soon hit harder.' : 'Enemies hit 10% harder every second.', wick.late > 3)) wick.said = want; }
+    const want = left > 0 ? 1 : 2; if (wick.said < want) { wick.late = wick.turn === want ? wick.late + flow : 0; wick.turn = want; if (grumble(run, boss, want < 2 ? 'Enemies soon hit harder.' : 'Enemies have +10% damage per 1s.', wick.late > 3)) wick.said = want; }
     if (boss) { wick.uid = null; if (N.wick.parentNode !== N.bossB) N.bossB.append(N.wick); }
     else { const free = act.filter(e => !e.phased && !/^(box|heap)$/.test(posed(e))), far = e => Math.hypot(e.x - run.hero.x, e.y - run.hero.y); if (!free.some(e => e.uid === wick.uid)) { const e = free.find(q => q.uid === run.hero.target) || free.sort((a, b) => far(a) - far(b))[0]; wick.uid = e ? e.uid : null; } }
     const k = Math.ceil(MD.Skin.unit()), out = left <= 0, hard = Math.pow(1.1, -left); hide(N.wick, !boss && wick.uid == null); flag(N.boss, 'wick', boss); flag(N.boss, 'out', boss && out); flag(N.wick, 'out', out); hide(N.hard, !out || hard < 1.05); if (out) text(N.hard, '×' + (hard < 10 ? hard.toFixed(1) : fmt(Math.round(hard))));
@@ -539,7 +539,7 @@
     fill(N.manaF, h.mana / Math.max(1, h.manaMax)); text(N.manaT, fmt(Math.floor(h.mana)) + (view.w >= 480 ? ' / ' + fmt(Math.floor(h.manaMax)) : ''));
     fill(N.xp, h.xp / Math.max(1, h.xpNext)); text(N.levelB, String(h.level));
     hurtFlash = Math.max(0, hurtFlash - dt * 2.4); style(N.flash, 'opacity', (Math.max(hurtFlash * (calm() ? 0.4 : 0.8), f < 0.35 && !run.ended ? 0.35 : 0)).toFixed(2)); if (hurtFlash > 0 || f < 0.35) redden();
-    const abil = h.abilities || []; N.abil._n = abil.length; flag(N.bot, 'many', abil.length > 5);      // no room beside so many: the effects get a row of their own
+    const abil = h.abilities || []; N.abil._n = abil.length; flag(N.bot, 'many', abil.length > (view.w < 480 ? 3 : 5));      // no room beside so many: the effects get a row of their own
     for (let i = 0; i < Math.max(abil.length, N.abils.length); i++) {
       const a = abil[i]; let n = N.abils[i];
       if (!n) { n = N.abils[i] = el('h-ab', N.abil); n.pic = el('h-ab-i', n, 'span'); n.cd = el('h-ab-c', n, 'span'); n.num = el('', n, 'b'); }
@@ -580,7 +580,7 @@
   const boonHtml = (b, n) => '<h3>' + esc(b.name) + (n > 1 ? ' x' + n : '') + '</h3><p>' + (MD.RARITIES[b.rarity] || MD.RARITIES[0]).name + '</p>' + boonMods(b, n);
   function drawBoonList(run) {
     const ids = Object.keys(run.boons).filter(id => run.boons[id] > 0).sort((a, b) => ((D.boons[b] || {}).rarity || 0) - ((D.boons[a] || {}).rarity || 0));
-    html(N.list, '<header><h3>Boons this descent</h3><button type="button" class="x" data-h="list-x" aria-label="Close">&times;</button></header><div>' + ids.map(id => { const b = D.boons[id]; return b ? '<div class="h-li" style="--c:' + SCHOOL.rarity(b.rarity) + '">' + UI.icon(b.icon, 30, SCHOOL.rarity(b.rarity)) + '<div><b>' + esc(b.name) + (run.boons[id] > 1 ? ' <span>x' + run.boons[id] + '</span>' : '') + '</b>' + notch(b.rarity, true) + boonMods(b, run.boons[id]) + (run.lent && run.lent[id] ? '<p>' + LENT + '</p>' : '') + '</div></div>' : ''; }).join('') + '</div>'); fitBoons();
+    html(N.list, '<header><h3>Boons this run</h3><button type="button" class="x" data-h="list-x" aria-label="Close">&times;</button></header><div>' + ids.map(id => { const b = D.boons[id]; return b ? '<div class="h-li" style="--c:' + SCHOOL.rarity(b.rarity) + '">' + UI.icon(b.icon, 30, SCHOOL.rarity(b.rarity)) + '<div><b>' + esc(b.name) + (run.boons[id] > 1 ? ' <span>x' + run.boons[id] + '</span>' : '') + '</b>' + notch(b.rarity, true) + boonMods(b, run.boons[id]) + (run.lent && run.lent[id] ? '<p>' + LENT + '</p>' : '') + '</div></div>' : ''; }).join('') + '</div>'); fitBoons();
   }
   /* it covers the boards it reaches as a whole, and ends after a whole boon. An arrow says when there are more of them */
   function fitBoons() {
@@ -595,7 +595,7 @@
     drawFinds(run); const r = N.map.parentElement; corner.w = r.offsetWidth; corner.h = r.offsetHeight + 12; edges();
     text(N.floor, String(run.floor)); flag(N.floor, 'long', run.floor > 99); text(N.biome, b ? b.name : ''); if (N.biome._for !== run.map) { N.biome._for = run.map; const t = b ? '<h3>' + esc(b.name) + '</h3>' + (b.desc ? '<p>' + esc(b.desc) + '</p>' : '') : ''; attr(N.biome, 'data-tip', t); } const rule = ruleOf(run); hide(N.rule, !rule); if (rule && N.rule._id !== rule.id) { N.rule._id = rule.id; html(N.rule, UI.icon(rule.icon, 20, '#e8b45c') + '<span>' + esc(rule.name) + '</span>'); N.rule.dataset.tip = EU() ? EU().ruleTip(rule) : '<p>' + esc(rule.desc) + '</p>'; N.rule.setAttribute('aria-label', 'House rule: ' + rule.name + '. ' + rule.desc); } fill(N.prog, floorKills / total); flag(N.stairs, 'open', !left);
     text(N.left, left ? left + ' left on this floor' : 'Floor cleared'); stepErrand(run);
-    MD.KnownUI.step(run); const held = !!MD.App.paused; pausedAs = held; text(N.pauseT, held ? 'Carry on' : 'Pause'); attr(N.pause, 'aria-label', held ? 'Carry on' : 'Pause');
+    MD.KnownUI.step(run); const held = !!MD.App.paused; pausedAs = held; text(N.pauseT, held ? 'Continue' : 'Pause'); attr(N.pause, 'aria-label', held ? 'Continue' : 'Pause');
     hide(N.climb, MD.Meta.save.runs < CLIMB_FROM); flag(N.climb, 'sure', climbArm > 0); text(N.climbT, climbArm > 0 ? SURE : 'Climb out'); attr(N.climb, 'aria-label', climbArm > 0 ? SURE + ' Press again to climb out' : 'Climb out'); boards();
   }
   /* where the boards end: numbers stay below them, the board of a guest or of the night hangs under the corner, and messages stand on top of the abilities */
@@ -622,29 +622,14 @@
   function drawMap(run) { if (run.map) MD.Minimap.draw(N.map, run, Math.round(N.map.clientWidth / MD.Skin.unit())); }
 
   /* ================= between descents ================= */
-  const EPITAPHS = {
-    any: ['Dug {kills} graves. The next was a perfect fit.', '{by} sends no regrets.', 'Went to see about a noise. It was {by}.', 'Last words: “It is only {by}.”', 'Knew the risks. Had written them down somewhere.', 'Told {by} to form a queue. It did not.', 'Survived by {kills} fewer things than usual.', 'Here lies a professional. Mostly here.', 'Gone down in the world. Floor {floor}, to be exact.', 'Asked for a quiet plot. Got floor {floor}.', 'It was going so well.', 'Met {by}. It was mutual, briefly.'],
-    none: ['Killed nothing. Was nonetheless killed.', 'A short visit, badly received.', 'Came. Saw {by}. That was all.', 'The spade is barely used. One owner.'],
-    beast: ['Eaten, in part, by {by}.', 'Fed the animals. Do not feed the animals.', 'It only wanted to play. Then it wanted seconds.'],
-    undead: ['Outworked by someone already dead.', '{by} has been doing this longer.', 'Lost an argument about who was buried here.'],
-    construct: ['Flattened by {by}. Closed casket.', 'Stone does not get tired. Noted too late.'],
-    heretic: ['Converted, abruptly.', '{by} offered a prayer. It worked.'],
-    aberration: ['Cause of death: too many eyes, wrong places.', '{by}. There is no kinder way to put it.'],
-    demon: ['Went to hell. Found the queue moved quickly.', '{by} collected on time.'],
-    boss: ['{by} has seen better. {by} has seen many.', 'Got as far as {by}. People will say that at the wake.', 'Asked to see whoever was in charge.'],
-    trap: ['Watched for monsters. Stepped on the floor.', 'The floor won.'],
-    left: ['Walked out with {marrow} marrow. The hole has been told to expect a return visit.', 'Occupant temporarily above ground.', 'Not today. Space held at no charge.']
-  };
   function epitaph(s) {
     if (s.fault && MD.Rescue) return MD.Rescue.epitaph(s);      // broken off (js/ui/app.js)
     if (s.back && MD.BackUI) return MD.BackUI.words(s);
     if (s.by && s.by.id === 'sunrise' && MD.ExhumeUI) return MD.ExhumeUI.sunrise(s);
-    if ((s.turned || s.won) && EU()) return EU().epitaph(s); if (s.guest && MD.GuestUI) return MD.GuestUI.epitaph(s);
+    if (s.turned || s.won) return '';
     if (!MD.cfg.quips) return '';      // the stone keeps its name and floor. Lines come back when the owner has written his own
-    try { const l = MD.Epitaphs && MD.Epitaphs.pick && MD.Epitaphs.pick(s); if (l) return l; } catch (x) { console.warn('Marrowdeep: no new words for the stone, the old ones will do.', x); }
-    const by = s.by, e = by && D.enemies && D.enemies[by.id], pool = s.left ? EPITAPHS.left : !by || !e ? (by && /trap|spike/i.test((by.id || '') + by.name) ? EPITAPHS.trap : EPITAPHS.any.slice(4, 5).concat(EPITAPHS.any.slice(7, 11))) : e.boss ? EPITAPHS.boss : !s.kills ? EPITAPHS.none : EPITAPHS.any.concat(EPITAPHS[e.family] || [], EPITAPHS[e.family] || []);
-    const line = pool[Math.floor(MD.rng((s.seed || 1) + s.kills * 31 + s.floor * 7)() * pool.length)], name = by ? by.id === 'you_before' ? 'Somebody you were' : by.name : 'Something', lower = /^(Somebody|Whoever) /.test(name) ? name.charAt(0).toLowerCase() + name.slice(1) : /^(The|a|an) /.test(name) || e && e.boss ? name : 'a ' + name.toLowerCase().replace(/^an? /, ''), n2 = /^a [aeiou]/.test(lower) ? lower.replace('a ', 'an ') : lower;
-    return line.replace(/(^|[.!?“] ?)\{by\}/g, (m, p) => p + n2.charAt(0).toUpperCase() + n2.slice(1)).replace(/\{by\}/g, n2.replace(/^The /, 'the ')).replace('{kills}', fmt(s.kills)).replace('{floor}', s.floor).replace('{marrow}', fmt(s.marrow));
+    try { const l = MD.Epitaphs && MD.Epitaphs.pick && MD.Epitaphs.pick(s); if (l) return l; } catch (x) { console.warn('Marrowdeep: no words for the stone.', x); }
+    return '';
   }
   /* what the tree offers next: affordable nodes, or the cheapest one still out of reach */
   function treeHint() {
@@ -657,7 +642,7 @@
   }
   /* things he had never held before (js/finds.js) */
   const newInBook = s => { try { return (MD.Finds && MD.Finds.newIn && MD.Finds.newIn(s) || []).filter(i => i && i.type); } catch (e) { return []; } };
-  const RECORDS = { floor: 'deepest floor', kills: 'most kills', marrow: 'most marrow', hit: 'hardest hit', time: 'longest descent' };
+  const RECORDS = { floor: 'deepest floor', kills: 'most kills', marrow: 'most marrow', hit: 'hardest hit', time: 'longest run' };
   const count = (n, w) => (n < 1e6 ? Math.round(n).toLocaleString('en-US') : fmt(n)) + ' ' + w + (n === 1 ? '' : 's');
   const few = l => l.length > 4 ? l.slice(0, 3).join(', ') + ' and ' + (l.length - 3) + ' more' : l.join(', ');
   /* ---------- what killed him (js/cause.js): one card on top of the board. A press unfolds what hurt him and where to look ---------- */
@@ -667,7 +652,7 @@
     const to = stat && G.open('hero') ? ['hero', l.id, 'See ' + (stat.unit === 'flag' ? stat.name : stat.name.toLowerCase())] : met && G.open('bestiary') ? ['bestiary', c.by, 'See the bestiary'] : null;
     const bar = b => { const t = UI.TYPE[b[0]]; return '<div><dt>' + (t ? t.name : 'unavoidable') + '</dt><dd style="--fill:' + (t ? t.color : '#cdb8a4') + '">' + UI.bar(b[1] / 100) + '<b>' + b[1] + '%</b></dd></div>'; };
     return '<div class="h-why"><button type="button" class="h-hint" data-h="why" aria-expanded="false" aria-controls="h-why-m"><span class="why-f">' + (pic ? '<img src="' + pic + '" alt="">' : UI.icon(c.by === 'sunrise' ? 'sun' : 'trap', 40, '#cdb8a4')) + '</span><span><b>' + esc(c.head) + '</b>' + esc(c.how + (c.help ? ' ' + c.help : '')) + '</span></button>' +
-      '<div class="why-m" id="h-why-m" hidden><h5>' + (c.whole ? 'Damage taken this descent' : 'Damage taken in the last fight') + '</h5><dl>' + c.bars.map(bar).join('') + '</dl>' + (to ? '<button type="button" class="btn small" data-h="look" data-v="' + to[0] + '" data-id="' + esc(to[1]) + '">' + esc(to[2]) + '</button>' : '') + '</div></div>';
+      '<div class="why-m" id="h-why-m" hidden><h5>' + (c.whole ? 'Damage taken this run' : 'Damage taken in the last fight') + '</h5><dl>' + c.bars.map(bar).join('') + '</dl>' + (to ? '<button type="button" class="btn small" data-h="look" data-v="' + to[0] + '" data-id="' + esc(to[1]) + '">' + esc(to[2]) + '</button>' : '') + '</div></div>';
   }
   function unfold(b) {
     const m = b.nextElementSibling, on = m.hidden, A = MD.App; m.hidden = !on; b.setAttribute('aria-expanded', on); MD.Guide.touched(true); if (!on) return;
@@ -697,18 +682,25 @@
     const y = 3 + Math.round(MD.clamp(best / mark, 0, 0.92) * (h - 12)); p(7, y, 4, 5, '#5a3a1c'); p(8, y, 2, 1, '#8a8894'); p(8, y + 1, 2, 3, '#ffb24a'); p(8, y + 2, 1, 1, '#fff2c0');
     return c.toDataURL();
   }
+  const wanting = hint => (hint && !hint.ok ? '<button type="button" class="h-hint" data-h="tree" data-id="' + esc(hint.node.id) + '"><span><b>' + fmt(hint.need) + ' more marrow</b>buys ' + esc(hint.node.name) + '</span>' + UI.icon('arrowup', 20, '#8a7068') + '</button>' : ''), purse = () => fmt(MD.Meta.save.marrow) + ' marrow';
+  /* something was bought while the stone stood there: what is left to spend, whether that buys anything more, and what it is short of */
+  let spent = false; MD.bus.on('change', d => { if (!d || !/^(prefs|name|boons|recall)$/.test(d.what || '')) spent = true; });
+  function reckon() {
+    spent = false; const b = N.sum.querySelector('footer [data-h=tree]'), m = N.sum.querySelector('.h-want'); if (!b) return; const hint = treeHint(); b.querySelector('i').textContent = purse(); b.classList.toggle('up', !!hint && hint.ok);
+    const h = wanting(hint); if (m && m._is !== h) { m._is = m.innerHTML = h; roomFor = ''; }
+  }
   function drawSummary(s) {
     const hint = treeHint(), out = [], news = [], levels = s.levels || [], items = (s.items || []).slice().sort((a, b) => b.rarity - a.rarity), worn = new Set((s.equipped || []).map(i => i.uid)), ground = s.salvaged || { n: 0 };
-    carving = { top: s.left ? 'Reserved for' : 'Here lies', name: whoami(), text: epitaph(s), foot: (s.turned || s.won) && EU() ? EU().foot(s) : s.back ? 'Away for ' + MD.BackUI.span(s.away) : (s.left ? 'Climbed out of floor ' : 'Fell on floor ') + s.floor + (s.where || ''), spare: !!s.left, seed: (s.seed || 1) + s.floor * 7 };
-    out.push('<div class="tomb"><canvas role="img" aria-label="' + esc([carving.top, carving.name + '.', carving.text, carving.foot].filter(Boolean).join(' ')) + '"></canvas></div>');
+    carving = { top: s.left ? 'Still alive' : 'Here lies', name: whoami(), text: epitaph(s), foot: (s.turned || s.won) && EU() ? EU().foot(s) : s.back ? 'Away for ' + MD.BackUI.span(s.away) : (s.left ? 'Climbed out of floor ' : 'Fell on floor ') + s.floor + (s.where || ''), spare: !!s.left, seed: (s.seed || 1) + s.floor * 7 };
+    out.push('<div class="tomb"><canvas role="img" aria-label="' + esc([carving.top + (s.left ? ':' : ''), carving.name + '.', carving.text, carving.foot].filter(Boolean).join(' ')) + '"></canvas></div>');
     out.push('<div class="h-sum-b">' + whyCard(s) + '<dl class="haul' + (s.sigils > 0 ? ' four' : '') + '"><div class="m"><dt>Marrow' + (s.marrowBonus > 0 ? ', ' + fmt(s.marrowBonus) + ' from last rites' : '') + '</dt><dd>' + UI.icon('marrow', 40, '#f3d9b8') + '+' + fmt(s.marrow) + '</dd></div><div><dt>Gold</dt><dd>+' + fmt(s.gold) + '</dd></div>' + (s.back ? '' : '<div><dt>Killed</dt><dd>' + fmt(s.kills) + '</dd></div><div><dt>Lasted</dt><dd>' + MD.fmtTime(s.time) + '</dd></div>') + (s.sigils > 0 ? '<div><dt>Sigils</dt><dd>+' + fmt(s.sigils) + '</dd></div>' : '') + '</dl>');
     if ((s.turned || s.won) && EU()) out.push(EU().summary(s)); if (s.guest && MD.GuestUI) out.push(MD.GuestUI.summary(s));
     if (MD.ErrandsUI) out.push(MD.ErrandsUI.summary(s));
     if (MD.Meta.saved === false) out.push('<button type="button" class="h-hint lost" data-h="go" data-v="settings"><span><b>This page cannot store your save</b>Copy it before you leave</span>' + UI.icon('quill', 20, '#ef8168') + '</button>');
-    if (hint && !hint.ok) out.push('<button type="button" class="h-hint' + (hint.ok ? ' ok' : '') + '" data-h="tree" data-id="' + esc((hint.ok ? hint.list[0] : hint.node).id) + '"><span>' + (hint.ok ? '<b>' + hint.n + (hint.n === 1 ? ' node' : ' nodes') + ' to buy</b>' + (hint.n > 1 ? 'For example ' : '') + esc(hint.list[0].name) : '<b>' + fmt(hint.need) + ' more marrow</b>buys ' + esc(hint.node.name)) + '</span>' + UI.icon('arrowup', 20, hint.ok ? '#63d3b4' : '#8a7068') + '</button>');
+    out.push('<div class="h-want" style="display:contents">' + wanting(hint) + '</div>');
     out.push(slow(s) || ahead(s));
     // finds are rare, so a few get their names read out; a windfall is a row of pictures
-    const tip = i => UI.tip('<h3 style="color:' + MD.RARITIES[i.rarity].color + '">' + esc(UI.itemName(i)) + '</h3><ul>' + MD.Stats.html(MD.Items.mods(i)) + '</ul>'), pic = i => '<img src="' + UI.itemUrl(i) + '" alt="">' + notch(i.rarity), open = i => 'data-h="go" data-v="gear" style="--c:' + MD.RARITIES[i.rarity].color + '"' + tip(i);
+    const tip = i => UI.tip('<h3 style="color:' + MD.RARITIES[i.rarity].color + '">' + esc(UI.itemName(i)) + '</h3><ul>' + MD.Stats.html(MD.Items.cardMods(i)).replace('<li', MD.Items.headline(MD.Items.cardMods(i)) ? '<li style="color:' + MD.RARITIES[i.rarity].color + '"' : '<li') + '</ul>'), pic = i => '<img src="' + UI.itemUrl(i) + '" alt="">' + notch(i.rarity), open = i => 'data-h="go" data-v="gear" style="--c:' + MD.RARITIES[i.rarity].color + '"' + tip(i);
     if (items.length) out.push('<h4>Items found</h4><div class="h-loot">' + (items.length < 4 ? items.map(i => '<button type="button" class="h-find" ' + open(i) + '><span class="px">' + pic(i) + '</span><span><b>' + esc(UI.itemName(i)) + '</b><small>' + MD.RARITIES[i.rarity].name + ' ' + esc(MD.Items.baseName(i).toLowerCase()) + (worn.has(i.uid) ? ', now worn' : '') + '</small></span></button>').join('')
       : items.slice(0, 8).map(i => '<button type="button" class="px" ' + open(i) + ' aria-label="' + esc(UI.itemName(i)) + '">' + pic(i) + (worn.has(i.uid) ? '<i>worn</i>' : '') + '</button>').join('')) + '<span>' + [items.length > 8 ? 'and ' + (items.length - 8) + ' more' : '', ground.n ? MD.Meta.groundText(s) + ' salvaged for ' + fmt(ground.dust) + ' dust' : ''].filter(Boolean).join('. ') + '</span></div>');
     // short descents come round every half minute, so like news shares a line and the big things go first
@@ -719,12 +711,11 @@
     const know = of('know'), full = know.filter(f => !/%$/.test(f.text)), more = know.filter(f => /%$/.test(f.text)); for (const f of full) news.push(['book', '#d9b25f', f.text.replace(/\.$/, '')]);      // js/core.js, cfg.knows
     if (recs.length) news.push(['star', '#d9b25f', (recs.length > 1 ? 'New records: ' : 'New record: ') + few(sorted.map(r => RECORDS[r]))]);
     const deeds = s.deeds || []; if (deeds.length) news.push([deeds.length > 1 ? 'tombstone' : deeds[0].icon, '#f3d9b8', (deeds.length > 1 ? deeds.length + ' deeds: ' : 'Deed: ') + few(deeds.map(d => d.name))]);
-    if (s.bought && s.bought.ranks > 0) news.push(['root', '#a6d8c4', 'Bought ' + count(s.bought.nodes, 'node') + ', ' + count(s.bought.ranks, 'rank') + '.']);
+    if (s.bought && s.bought.ranks > 0) news.push(['root', '#a6d8c4', 'Bought ' + count(s.bought.nodes, 'skill') + ', ' + count(s.bought.ranks, 'rank') + '.']);
     if (s.improved && s.improved.steps > 0) news.push(['anvil', '#cdb8a4', 'Upgraded your gear ' + (s.improved.steps === 1 ? 'once' : count(s.improved.steps, 'time')) + '.']);
     if (met.length) news.push(['claw', '#cdb8a4', 'New in the bestiary: ' + few(met.map(f => f.name))]);
     for (const f of of('rank')) news.push(['book', '#cdb8a4', f.text.replace(/\.$/, '')]);
     if (more.length) news.push(['book', '#cdb8a4', 'More damage against: ' + few(more.map(f => f.text))]);      // js/core.js, cfg.knows
-    const mason = MD.Epitaphs && MD.Epitaphs.hint && MD.Epitaphs.hint(s); if (mason) news.splice(4, 0, ['tombstone', '#cdb8a4', mason]);      // once in a save (js/data/letters.js)
     if (news.length) out.push('<ul class="h-news">' + news.slice(0, 5).map(n => '<li>' + UI.icon(n[0], 20, n[1]) + '<span>' + esc(n[2]) + '</span></li>').join('') + (news.length > 5 ? '<li class="more">and ' + (news.length - 5) + ' more</li>' : '') + '</ul>');
     // told once: what the last descents have been offered for the first time. Kept with the summary, in case the stone is painted again
     const deck = s.boons || (s.boons = MD.Guide.open('boons') ? MD.Boons.tell() : []); if (deck.length) out.push('<button type="button" class="h-hint h-deck" data-h="go" data-v="boons">' + UI.icon('scroll', 20, '#d9b25f') + '<span>New boons: ' + esc(few(deck.map(id => D.boons[id].name))) + '</span>' + UI.icon('arrowup', 20, '#8a7068', 'h-to') + '</button>');
@@ -732,7 +723,7 @@
     const ups = (s.vocation ? [Object.assign({ icon: (D.vocations[s.vocation.id] || {}).icon }, s.vocation)] : []).concat(s.abilities || [], levels);
     if (ups.length) out.push('<h4>Levels gained</h4><div class="h-chips">' + ups.slice(0, 9).map(chip).join('') + (ups.length > 9 ? '<button type="button" data-h="go" data-v="disciplines">and ' + (ups.length - 9) + ' more</button>' : '') + '</div>');
     const near = hint && hint.ok ? hint.n : 0, up = near > 0;    // something to buy: lead with the tree
-    out.push('</div><footer>' + (MD.ExhumeUI ? MD.ExhumeUI.picker() : '') + '<div class="h-ask"><button type="button" class="pxbtn" data-h="descend"><span class="vh">Descend. <i class="h-count">From floor 1</i></span></button><button type="button" class="pxbtn' + (up ? ' up' : '') + '" data-h="tree"><span class="vh">Skill tree. <i>' + (fmt(MD.Meta.save.marrow) + ' marrow') + '</i></span></button></div><button type="button" class="pxbtn" data-h="auto"><span class="vh">Automatic descents</span></button></footer>');
+    out.push('</div><footer>' + (MD.ExhumeUI ? MD.ExhumeUI.picker() : '') + '<div class="h-ask"><button type="button" class="pxbtn" data-h="descend"><span class="vh">Descend. <i class="h-count">From floor 1</i></span></button><button type="button" class="pxbtn' + (up ? ' up' : '') + '" data-h="tree"><span class="vh">Skill tree. <i>' + purse() + '</i></span></button></div><button type="button" class="pxbtn" data-h="auto"><span class="vh">Automatic runs</span></button></footer>');
     html(N.sum, out.join('')); N.sum.scrollTop = 0; N.count = N.sum.querySelector('.h-count'); N.auto = N.sum.querySelector('[data-h=auto]');
   }
   /* the line about the next landmark gives way when the cause, the haul, the finds and the news need the room. What he got better at may lie below the fold, as ever */
@@ -755,13 +746,13 @@
   const whoami = () => { if (MD.Name && MD.Name.text()) return MD.Name.text(); const v = MD.Meta && D.vocations && D.vocations[MD.Meta.save.voc]; return v ? (/^[aeiou]/i.test(v.name) ? 'an ' : 'a ') + v.name.toLowerCase() : 'a gravedigger'; };
   /* the board would not be drawn. What he brought, and the buttons, or he would sit there for ever */
   function plainStone(s) {
-    carving = { top: '', name: '', text: '', foot: '' }; html(N.sum, '<div class="h-sum-b" style="grid-column:1/-1"><p>The tombstone could not be drawn. Floor ' + s.floor + ', +' + fmt(s.marrow) + ' marrow and +' + fmt(s.gold) + ' gold.</p></div><footer><div class="h-ask"><button type="button" class="pxbtn" data-h="descend"><span class="vh">Descend. <i class="h-count">From floor 1</i></span></button><button type="button" class="pxbtn" data-h="tree"><span class="vh">Skill tree. <i>' + fmt(MD.Meta.save.marrow) + ' marrow</i></span></button></div><button type="button" class="pxbtn" data-h="auto"><span class="vh">Automatic descents</span></button></footer>');
+    carving = { top: '', name: '', text: '', foot: '' }; html(N.sum, '<div class="h-sum-b" style="grid-column:1/-1"><p>The tombstone could not be drawn. Floor ' + s.floor + ', +' + fmt(s.marrow) + ' marrow and +' + fmt(s.gold) + ' gold.</p></div><footer><div class="h-ask"><button type="button" class="pxbtn" data-h="descend"><span class="vh">Descend. <i class="h-count">From floor 1</i></span></button><button type="button" class="pxbtn" data-h="tree"><span class="vh">Skill tree. <i>' + purse() + '</i></span></button></div><button type="button" class="pxbtn" data-h="auto"><span class="vh">Automatic runs</span></button></footer>');
     N.count = N.sum.querySelector('.h-count'); N.auto = N.sum.querySelector('[data-h=auto]');
   }
   function stepSummary() {
     const A = MD.App, s = !cur && A && A.summary;
     if (!s) { if (summaryFor) { summaryFor = null; hide(N.sum, true); N.sum._h = null; } return; }
-    if (summaryFor !== s) { summaryFor = s; try { drawSummary(s); } catch (e) { console.error(e); plainStone(s); } hide(N.sum, false); cutFor = roomFor = ''; }
+    if (summaryFor !== s) { summaryFor = s; try { drawSummary(s); } catch (e) { console.error(e); plainStone(s); } hide(N.sum, false); cutFor = roomFor = ''; spent = false; } else if (spent) reckon();
     carve();
     const on = !!UI.prefs().autoDescend; text(N.count, on && A.autoIn != null ? 'In ' + Math.max(0, Math.ceil(A.autoIn)) + ' seconds' : MD.ExhumeUI ? MD.ExhumeUI.down() : 'From floor 1'); attr(N.auto, 'aria-pressed', String(on)); ask(on);
   }
@@ -769,7 +760,7 @@
   function ask(on) {
     const P = MD.PixelUI, down = N.sum.querySelector('[data-h=descend]'), tree = N.sum.querySelector('footer [data-h=tree]'), up = tree.classList.contains('up'), slim = view.w < 480, face = 'tall'; if (!N.sum.clientWidth) return askTree(P);
     const two = [[down, { label: 'Descend', sub: N.count.textContent, face, tone: up ? 'wood' : 'glow', seed: 80, k: 2 }], [tree, { label: 'Skill tree', sub: tree.querySelector('i').textContent, face, tone: up ? 'glow' : 'wood', seed: 81, k: 2 }]], k = Math.min(...two.map(([b, o]) => P.fit(o, b.clientWidth, b.clientHeight)[0])); for (const [b, o] of two) P.board(b, Object.assign(o, { k }));     // the same size of letters on both
-    P.button(N.auto, { label: 'Automatic descents', mark: on ? 'tick' : 'box', tone: on ? 'lit' : 'dark', seed: 82, k: slim ? 1.5 : 2 }); askTree(P); if (MD.ExhumeUI) MD.ExhumeUI.dress(N.sum);
+    P.button(N.auto, { label: 'Automatic runs', mark: on ? 'tick' : 'box', tone: on ? 'lit' : 'dark', seed: 82, k: slim ? 1.5 : 2 }); askTree(P); if (MD.ExhumeUI) MD.ExhumeUI.dress(N.sum);
   }
   /* the same question under the open tree */
   function askTree(P) {

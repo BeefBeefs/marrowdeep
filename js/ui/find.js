@@ -44,7 +44,7 @@
     if (up === 'held') { let h = null; try { h = MD.Meta.compare(it).held; } catch (e) { /* no word on it then */ } return h && HELD[h.why] || 'Better, but never equipped automatically.'; }
     return up === 'later' ? 'Better at the same upgrade level.' : '';
   }
-  const PART = { helm: 'headwear', chest: 'armour', gloves: 'gloves', boots: 'boots', belt: 'belt', amulet: 'amulet', ring: 'ring', offhand: 'off hand' };
+  const PART = { helm: 'headwear', chest: 'armor', gloves: 'gloves', boots: 'boots', belt: 'belt', amulet: 'amulet', ring: 'ring', offhand: 'off hand' };
   const what = it => { const b = MD.Items.baseName(it) || '', n = UI().itemName(it), same = b.toLowerCase() === n.toLowerCase(); return MD.RARITIES[it.rarity].name + ' ' + (same ? PART[it.slot] || it.type || 'thing' : b.toLowerCase()); };      // a Plain one is only called what it is: then say what sort of thing
 
   /* ---------- who comes when ---------- */

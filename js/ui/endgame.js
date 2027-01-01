@@ -5,38 +5,35 @@
   'use strict';
   const MD = root.MD, G = MD.Endgame, D = MD.DATA, K = MD.SpriteKit, F = MD.PixelFont; if (!G) return;
   const UI = () => MD.UI, esc = s => MD.esc(String(s)), fmt = n => MD.fmt(n), L = G.landings, LAST = L[L.length - 1], KEEPERS = L.filter(l => !l.last), cfg = D.endgame, EU = MD.EndgameUI = {};
-  const rep = () => (MD.Meta.save.exh ? MD.Meta.save.exh.level : 0), tried = l => (G.state().tried || {})[l.id] || 0, NUM = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'], num = n => NUM[n] || fmt(n);
-  const times = n => (n === 1 ? 'once' : n === 2 ? 'twice' : num(n) + ' times'), low = s => s.replace(/^The /, 'the ').replace(/^Whoever /, 'whoever '), foe = l => D.enemies[l.who] || { name: 'Somebody' };
+  const rep = () => (MD.Meta.save.exh ? MD.Meta.save.exh.level : 0), tried = l => (G.state().tried || {})[l.id] || 0;
+  const times = n => (n === 1 ? 'once' : fmt(n) + ' times'), low = s => s.replace(/^The /, 'the ').replace(/^Whoever /, 'whoever '), foe = l => D.enemies[l.who] || { name: 'Somebody' };
   /* met: fought, or told by him to go away */
   const known = l => G.drawn(l.id) || tried(l) > 0 || (MD.Meta.save.beasts || {})[l.who] > 0, name = l => (known(l) ? foe(l).name : 'Somebody');
   EU.known = known; EU.nameOf = name;
 
   /* ================= words ================= */
   /* what he wants, and what you have of it. why: 'rep', 'bolts' or 'dress' */
-  EU.wants = (l, why) => (why === 'dress' ? 'Wants ' + num(cfg.dress) + ' worn pieces of relic grade or better, level ' + cfg.dressLvl + ' and up. You wear ' + num(G.dressed()) + '.' : why === 'bolts' ? 'Wants all ' + num(KEEPERS.length) + ' bolts drawn. So far: ' + num(shut().n) + '.' : 'Wants reputation ' + l.rep + '. You have ' + rep() + '.');
+  EU.wants = (l, why) => (why === 'dress' ? 'Needs ' + cfg.dress + ' worn items, relic or better, level ' + cfg.dressLvl + ' and up. You wear ' + G.dressed() + '.' : why === 'bolts' ? 'Needs all ' + KEEPERS.length + ' bolts drawn. So far: ' + shut().n + '.' : 'Needs reputation ' + l.rep + '. You have ' + rep() + '.');
   const shut = () => { const n = KEEPERS.filter(l => G.drawn(l.id)).length; return { n, all: n === KEEPERS.length }; };
-  /* under the bar of whoever it is: a few words each, since it says something every few seconds */
-  const VERSE = ['Second verse, louder', 'Third verse, same as the second', 'Somebody has found the pedals', 'From the top', 'They have stopped using words'], SEAM = ['He unpicks a seam of you', 'There goes the lining', 'Another seam', 'You are mostly pins now', 'He is down to the buttons'], RENT = ['Rent is due', 'Rent is due again', 'And the arrears', 'She is charging for the corridor', 'There is a fee for the fee'];
-  EU.act = (act, n) => { const pick = l => l[Math.min(n || 1, l.length) - 1]; return act === 'queue' ? n > 1 ? 'Next two, please' : 'He waves two through' : act === 'unpick' ? pick(SEAM) : act === 'louder' ? pick(VERSE) : act === 'mark' ? 'He marks the spot. You are on it' : act === 'marked' ? 'That was what the cross was for' : act === 'rent' ? RENT[((n || 1) - 1) % RENT.length] : act === 'letgo' ? 'Nobody is holding on to him now' : ''; };
-  EU.phase = n => (n === 2 ? 'Everybody you were gets up. Them first' : n === 3 ? 'The lantern goes out' : '');
+  /* under the bar of whoever it is: what has just happened. n: how often so far */
+  EU.act = (act, n) => (act === 'queue' ? 'Calls 2 more enemies' : act === 'unpick' ? 'Armor -' + 12 * (n || 1) + '%. Damage taken +' + 5 * (n || 1) + '%' : act === 'louder' ? 'Damage up 8%' : act === 'mark' ? 'A heavy hit is coming' : act === 'rent' ? 'Takes up to 9% of your life' : act === 'letgo' ? 'Vulnerable again' : '');
+  EU.phase = n => (n === 2 ? 'Kill the others first' : n === 3 ? 'Hits harder and faster' : '');
   EU.knock = n => Array(Math.max(1, Math.min(3, n))).fill('Knock').join('. ');
   /* what a keeper does, for the bestiary */
-  EU.ways = { queue: 'Waves two more in, twice', unpick: 'Unpicks your armour, a seam at a time', louder: 'Hits harder with every verse', mark: 'Marks the floor, then hits the mark', rent: 'Takes a share of your life, regularly', knock: 'Knocks three times. The third one is you' };
+  EU.ways = { queue: 'Summons two enemies at 70% and 35% life', unpick: 'Cuts armor and adds +5% damage taken every 9s', louder: 'Deals +8% damage every 8s', mark: 'Marks you and hits after 2.5s', rent: 'Takes up to 9% of your life every 7s', knock: 'The third knock hits hard' };
   EU.wayOf = id => { const l = L.find(q => q.who === id); return l ? EU.ways[l.act] || '' : ''; };
   /* the things they leave say who from */
   EU.leftBy = it => { const u = it && it.unique && MD.Items.uniques[it.unique]; if (!u || !u.gift) return ''; const l = L.find(q => q.gift === it.unique); return l ? 'Left by ' + low(foe(l).name) : 'Left behind'; };
-  /* the sign over a landing: the first time nobody has told you who it is */
-  EU.sign = l => ({ title: l.place, sub: 'Floor ' + l.floor + '. ' + (l.last ? 'Something is knocking' : known(l) ? foe(l).name + (l.id === 'choir' ? ' are in' : ' is in') : 'Somebody is on the door') });
-  EU.bolted = l => { const p = l.down.split(/(?<=\.)\s+/); return { title: p[0].replace(/\.$/, ''), sub: p.slice(1).join(' ') }; };
-  EU.ruleTip = r => '<h3>' + esc(r.name) + '</h3><p>' + esc(r.desc) + (r.pay && !/marrow/.test(r.desc) ? ' ' + r.pay + '% more marrow.' : '') + '</p><p>A house rule. Every ten floors down here have their own, and they change with every life.</p>';
-  const STONE = { doorman: 'Was not on the list. Asked to see the list.', tailor: 'Measured for something. Told it would be ready later.', choir: 'Came for the singing. Was asked to leave by all of it.', surveyor: 'Is not here, according to the plans.', landlady: 'Came about the room. References to follow.' };
-  EU.epitaph = s => (s.won ? 'Knocked three times. Somewhere above, somebody stopped digging.' : s.turned.why === 'dress' ? 'Got as far as the door. Underdressed.' : s.turned.why === 'bolts' ? 'Found the last door. Found the bolts, too.' : STONE[s.turned.id] || 'Knocked. Did not know the knock.');
-  EU.foot = s => (s.won ? 'Got to the bottom of it, floor ' : 'Turned away on floor ') + s.floor;
+  /* the sign over a landing */
+  EU.sign = l => ({ title: l.place, sub: 'Floor ' + l.floor + (known(l) ? '. ' + foe(l).name : '') });
+  EU.bolted = l => ({ title: l.down, sub: '' });
+  EU.ruleTip = r => '<h3>' + esc(r.name) + '</h3><p>' + esc(r.desc) + (r.pay && !/marrow/.test(r.desc) ? ' +' + r.pay + '% marrow.' : '') + '</p><p>House rules change every 10 floors and every life.</p>';
+  EU.foot = s => (s.won ? 'Reached the bottom, floor ' : 'Turned away on floor ') + s.floor;
   /* the block on the tombstone page */
   EU.summary = function (s) {
-    if (s.won) return '<div class="end-s won"><h4>' + (s.won > 1 ? 'The bottom, again' : 'That was the bottom') + '</h4><p>It has stopped knocking. ' + (s.won > 1 ? 'You have seen to it ' + times(s.won) + ' now.' : 'You will want to sit down for a moment.') + '</p><button type="button" class="btn small" data-h="go" data-v="door">See the door</button></div>';
+    if (s.won) return '<div class="end-s won"><h4>You reached the bottom' + (s.won > 1 ? ' ' + times(s.won) : '') + '</h4><button type="button" class="btn small" data-h="go" data-v="door">See the door</button></div>';
     const l = s.turned && G.get(s.turned.id); if (!l) return ''; const b = MD.Meta.buryHint ? MD.Meta.buryHint() : null, less = MD.Meta.lastDoor();      // the other way to a better reputation, once it is worth it
-    return '<div class="end-s"><h4>Turned away at ' + esc(l.place.replace(/^T/, 't')) + '</h4><p>' + esc(s.turned.say) + '</p><p class="end-w">' + esc(EU.wants(l, s.turned.why)) + (less > 0 ? ' ' + num(less).replace(/^./, q => q.toUpperCase()) + ' more would do. ' + G.where() : '') + '</p><button type="button" class="btn small" data-h="go" data-v="door">See the door</button>' + (b && b.good ? '<p class="end-b" style="margin-top:9px">' + esc(b.say) + '</p><button type="button" class="btn small" data-h="go" data-v="burial">Burial</button>' : '') + '</div>';
+    return '<div class="end-s"><h4>Turned away at ' + esc(l.place.replace(/^T/, 't')) + '</h4><p class="end-w">' + esc(EU.wants(l, s.turned.why)) + (less > 0 ? ' ' + G.where() : '') + '</p><button type="button" class="btn small" data-h="go" data-v="door">See the door</button>' + (b && b.good ? '<p class="end-b" style="margin-top:9px">' + esc(b.say) + '</p><button type="button" class="btn small" data-h="go" data-v="burial">Burial</button>' : '') + '</div>';
   };
 
   /* ================= small pictures for the stylesheet ================= */
@@ -98,11 +95,10 @@
     // the frame: great blocks either side and one slab across the top, with a request cut into it
     for (const side of [-1, 1]) for (let y = TOP, i = 0; y < SILL; i++) { const h = Math.min(SILL - y, i % 2 ? 19 : 25), w = i % 2 ? 15 : 20; stone(side < 0 ? cx - HALF - w : cx + HALF, y, w, h - 1, hex(i % 2 ? '#8b7a80' : '#7f6f78'), true, i * 31 + side * 5 + 9); y += h; }
     stone(cx - 78, 4, 156, TOP - 5, hex('#8f7d82'), false, 3); for (const [x, y, l] of [[cx - 52, 5, 6], [cx + 53, 12, 8]]) for (let i = 0; i < l; i++) put(x + (i >> 1) + (n(i, x) > 0 ? 1 : 0), y + i, INK, 1.6);
-    const say = 'Please do not knock', sx = cx - (F.width(say, 'small') >> 1); F.write(say, 'small', sx, 10, (x, y) => { put(x, y + 1, hex('#c4b0ac'), 1); }); F.write(say, 'small', sx, 10, (x, y) => put(x, y, INK, 1.6));
     // the floor: a sill, then flags that get larger towards you
     for (let y = SILL, row = 0; y < H; row++) { const h = [7, 6, 7, 9][row] || 9; for (let i = -9; i < 9; i++) { const u = 21 + row * 7, x0 = Math.round(cx + (i + (row % 2) / 2) * u), w = Math.round(u) - 1; if (row) stone(x0, y, w, h - 1, TONE[Math.abs(i * 3 + row) % 5], false, i * 5 + row * 11 + 60); } if (!row) stone(cx - 79, y, 158, h, hex('#978489'), false, 41); y += h; }
     // the mat
-    const MAT = hex('#c09458'), MATL = hex('#4a2f24'), mat = st.won ? 'Welcome back' : st.slid.every(q => q >= 1) ? 'Oh' : 'Go away'; const half = Math.max(33, (F.width(mat, 'small') >> 1) + 6); for (let y = 0; y < 14; y++) { const w = half + (y >> 2); for (let x = -w; x <= w; x++) { const e = Math.min(w - Math.abs(x), y, 13 - y); if (e === 0 && (x + y & 1)) continue; put(cx + x, 153 + y, e === 2 ? MATL : MAT, 0.86 + n(x + 40, y) * 0.16 + (x & 1) * 0.08); } } F.write(mat, 'small', cx - (F.width(mat, 'small') >> 1), 156, (x, y) => put(x, y, hex('#1c0e0c'), 1));
+    const MAT = hex('#c09458'), MATL = hex('#4a2f24'), half = 33; for (let y = 0; y < 14; y++) { const w = half + (y >> 2); for (let x = -w; x <= w; x++) { const e = Math.min(w - Math.abs(x), y, 13 - y); if (e === 0 && (x + y & 1)) continue; put(cx + x, 153 + y, e === 2 ? MATL : MAT, 0.86 + n(x + 40, y) * 0.16 + (x & 1) * 0.08); } }
     g.putImageData(im, 0, 0);
     const pic = (b, x, y) => g.drawImage(b, Math.round(x), Math.round(y));
     pic(leaf(), cx - HALF - 1, TOP - 1);
@@ -159,32 +155,31 @@
   /* ================= the tab ================= */
   const good = (ok, s) => '<li class="' + (ok ? 'ok' : 'no') + '">' + s + '</li>', plain = s => '<li>' + s + '</li>';
   function gift(l) {
-    const u = l.gift && MD.Items.uniques[l.gift]; if (!u) return ''; if (!known(l)) return plain('Leaves something behind, once a life'); const had = (G.state().gifts || []).includes(l.id), it = { unique: l.gift, rarity: 4, name: u.name };
-    return '<li class="gift' + (had ? ' had' : '') + '"' + UI().tip('<h3 style="color:' + MD.RARITIES[4].color + '">' + esc(u.name) + '</h3><ul>' + MD.Stats.html(u.mods) + '</ul><p>' + esc(u.flavour) + '</p>') + '>Leaves <b>' + esc(low(it.name)) + '</b>, ' + (had ? 'and has, this life' : 'once a life. Not had yet') + '</li>';
+    const u = l.gift && MD.Items.uniques[l.gift]; if (!u) return ''; if (!known(l)) return plain('Leaves an item once per life'); const had = (G.state().gifts || []).includes(l.id), it = { unique: l.gift, rarity: 4, name: u.name };
+    return '<li class="gift' + (had ? ' had' : '') + '"' + UI().tip('<h3 style="color:' + MD.RARITIES[4].color + '">' + esc(u.name) + '</h3><ul>' + MD.Stats.html(u.mods) + '</ul>' + (MD.cfg.quips && u.flavour ? '<p>' + esc(u.flavour) + '</p>' : '')) + '>Leaves <b>' + esc(low(it.name)) + '</b> once per life' + (had ? ', already found' : '') + '</li>';
   }
   function dressing() {
     const n = G.dressed(), SLOT = { weapon: 'Weapon', offhand: 'Off hand', helm: 'Helm', chest: 'Chest', gloves: 'Gloves', boots: 'Boots', belt: 'Belt', amulet: 'Amulet', ring1: 'First ring', ring2: 'Second ring' }, ICON = { weapon: 'sword', offhand: 'shield', ring1: 'ring', ring2: 'ring' };
-    const cell = s => { const it = MD.Meta.equipped(s), ok = it && G.fine(it), why = !it ? 'nothing worn' : ok ? 'it counts' : it.rarity < 3 ? 'too plain' : 'level ' + it.ilvl + ', wants ' + cfg.dressLvl; return '<button type="button" class="cell px end-c ' + (!it ? 'void' : ok ? 'ok' : 'no') + '" data-act="go" data-v="gear" style="--c:' + (it ? MD.RARITIES[it.rarity].color : '#3d292e') + '" aria-label="' + esc(SLOT[s] + ': ' + (it ? UI().itemName(it) + ', ' : '') + why) + '"' + UI().tip('<h3>' + esc(it ? UI().itemName(it) : SLOT[s]) + '</h3><p>' + esc(why.charAt(0).toUpperCase() + why.slice(1)) + '.</p>') + '>' + (it ? '<img src="' + UI().itemUrl(it) + '" alt="">' : UI().icon(ICON[s] || s, 40, '#6b4d51')) + (it && MD.HUD && MD.HUD.notch ? MD.HUD.notch(it.rarity) : '') + '</button>'; };
-    return '<div class="end-d"><h5>How you are dressed</h5><p>' + (n ? num(n).replace(/^./, q => q.toUpperCase()) : 'Nothing') + ' of what you wear would do. It wants ' + num(cfg.dress) + ': relic grade or better, level ' + cfg.dressLvl + ' and up. What a keeper left you always counts.</p><div class="end-cs">' + MD.SLOTS.map(cell).join('') + '</div>' +
-      '<label class="tog"><input type="checkbox" data-change="formal"' + (G.formal() ? ' checked' : '') + '><span class="tog-box" aria-hidden="true"></span><span><b>Dress for the door</b><small>Auto-equip puts relics and better first, even when something plainer hits harder.</small></span></label></div>';
+    const cell = s => { const it = MD.Meta.equipped(s), ok = it && G.fine(it), why = !it ? 'nothing worn' : ok ? 'counts' : it.rarity < 3 ? 'below relic' : 'level ' + it.ilvl + ', needs ' + cfg.dressLvl; return '<button type="button" class="cell px end-c ' + (!it ? 'void' : ok ? 'ok' : 'no') + '" data-act="go" data-v="gear" style="--c:' + (it ? MD.RARITIES[it.rarity].color : '#3d292e') + '" aria-label="' + esc(SLOT[s] + ': ' + (it ? UI().itemName(it) + ', ' : '') + why) + '"' + UI().tip('<h3>' + esc(it ? UI().itemName(it) : SLOT[s]) + '</h3><p>' + esc(why.charAt(0).toUpperCase() + why.slice(1)) + '.</p>') + '>' + (it ? '<img src="' + UI().itemUrl(it) + '" alt="">' : UI().icon(ICON[s] || s, 40, '#6b4d51')) + (it && MD.HUD && MD.HUD.notch ? MD.HUD.notch(it.rarity) : '') + '</button>'; };
+    return '<div class="end-d"><h5>Worn items that count</h5><p>' + n + ' of ' + cfg.dress + '. Relic or better, level ' + cfg.dressLvl + ' and up. Gifts from keepers always count.</p><div class="end-cs">' + MD.SLOTS.map(cell).join('') + '</div>' +
+      '<label class="tog"><input type="checkbox" data-change="formal"' + (G.formal() ? ' checked' : '') + '><span class="tog-box" aria-hidden="true"></span><span><b>Dress for the door</b><small>Auto-equip puts relics and better first.</small></span></label></div>';
   }
   function landing(l, i) {
-    const on = G.drawn(l.id), met = known(l), n = tried(l), r = rep(), b = shut(), facts = [good(r >= l.rep, 'Wants reputation ' + l.rep + ', you have ' + r)]; let last = '';
-    if (l.last) { facts.push(good(b.all, 'Wants all ' + num(KEEPERS.length) + ' bolts drawn, ' + num(b.n) + (b.n === 1 ? ' is' : ' are')), good(G.dressed() >= cfg.dress, 'Wants you dressed for it')); last = dressing(); }
-    if (n) facts.push(plain((l.last ? 'It has' : l.id === 'choir' ? 'They have' : l.id === 'landlady' ? 'She has' : met ? 'He has' : 'Has') + ' turned you away ' + times(n))); if (l.gift) facts.push(gift(l));
-    const lore = on ? EU.bolted(l).sub : !n ? '' : !l.last || r < l.rep ? l.no : G.dressed() < cfg.dress ? l.shabby : '', state = l.last ? (G.won() ? 'Answered' : 'Still knocking') : on ? 'Bolt drawn' : 'Bolted';
-    return ['l-' + l.id, '<article class="rite end-l' + (on ? ' has' : '') + (l.last ? ' last' : '') + (met ? '' : ' unmet') + '"><div class="end-f px"><img data-spr="' + l.who + '@80' + (met ? '' : '?') + '" alt=""></div><div class="end-t"><h4>' + esc(name(l)) + ' <span>floor ' + l.floor + '</span></h4><p>' + esc(l.place) + (lore ? '. ' + esc(lore) : '') + '</p><ul>' + facts.join('') + '</ul></div><div class="end-r">' + (l.last ? '' : '<canvas data-bolt="' + i + '" data-on="' + (on ? 1 : 0) + '" aria-hidden="true"></canvas>') + '<span class="abil-in">' + state + '</span></div>' + last + '</article>'];
+    const on = G.drawn(l.id), met = known(l), n = tried(l), r = rep(), b = shut(), facts = [good(r >= l.rep, 'Needs reputation ' + l.rep + ', you have ' + r)]; let last = '';
+    if (l.last) { facts.push(good(b.all, 'Needs all ' + KEEPERS.length + ' bolts drawn, ' + b.n + (b.n === 1 ? ' is' : ' are')), good(G.dressed() >= cfg.dress, 'Needs ' + cfg.dress + ' worn items that count')); last = dressing(); }
+    if (n) facts.push(plain('Turned you away ' + times(n))); if (l.gift) facts.push(gift(l));
+    const state = l.last ? (G.won() ? 'Beaten' : 'Not beaten') : on ? 'Bolt drawn' : 'Bolted';
+    return ['l-' + l.id, '<article class="rite end-l' + (on ? ' has' : '') + (l.last ? ' last' : '') + (met ? '' : ' unmet') + '"><div class="end-f px"><img data-spr="' + l.who + '@80' + (met ? '' : '?') + '" alt=""></div><div class="end-t"><h4>' + esc(name(l)) + ' <span>floor ' + l.floor + '</span></h4><p>' + esc(l.place) + '</p><ul>' + facts.join('') + '</ul></div><div class="end-r">' + (l.last ? '' : '<canvas data-bolt="' + i + '" data-on="' + (on ? 1 : 0) + '" aria-hidden="true"></canvas>') + '<span class="abil-in">' + state + '</span></div>' + last + '</article>'];
   }
   EU.blocks = function (k) {
     const b = shut(), won = G.won(), st = G.state(), next = G.next(), out = [];
-    const sub = won ? 'It is quiet behind it. You keep listening anyway.' : b.all ? 'Nothing is holding it any more but manners.' : 'It is at the bottom of the hole, on floor ' + cfg.bottom + ', and something behind it is knocking.';
-    out.push(['head', k.head('The door', sub, '<div class="p-sum"><b>' + b.n + '</b><span>of ' + KEEPERS.length + ' bolts drawn</span></div>')]);
-    const alt = 'A heavy door in a stone wall, with a letter box, a knocker in the shape of a hand and ' + num(KEEPERS.length) + ' bolts, ' + (b.n ? num(b.n) + ' of them drawn' : 'all of them shut') + (b.all ? '. There is light under it, and somebody is standing in the light' : '') + (snail() ? '. A snail is sitting on the step' : '') + (MD.GuestUI ? MD.GuestUI.alt() : '') + '. Over it is carved: please do not knock.';
+    out.push(['head', k.head('The door', '', '<div class="p-sum"><b>' + b.n + '</b><span>of ' + KEEPERS.length + ' bolts drawn</span></div>')]);
+    const alt = 'A door with ' + KEEPERS.length + ' bolts, ' + b.n + ' drawn' + (b.all ? '. There is light under it' : '') + (snail() ? '. A snail is sitting on the step' : '') + (MD.GuestUI ? MD.GuestUI.alt() : '');
     out.push(['pic', '<div class="end-pic"><canvas role="img" aria-label="' + esc(alt) + '"></canvas></div>']);
-    if (won) out.push(['won', '<div class="end-won"><h4>It has stopped knocking</h4><p>You answered it after ' + esc(MD.fmtTime(st.wonAt)) + ' underground' + (won > 1 ? ', and have been back to make sure. That makes ' + num(won) + '.' : '. It was you. In hindsight you might have known the knock.') + ' The hole is still open, if you have nowhere to be.</p></div>']);
+    if (won) out.push(['won', '<div class="end-won"><h4>The knocking has stopped</h4><p>First beaten after ' + esc(MD.fmtTime(st.wonAt)) + ' of play.' + (won > 1 ? ' Beaten ' + times(won) + '.' : '') + '</p></div>']);
     if (MD.NoteUI) out.push(...MD.NoteUI.blocks());
     const books = MD.ErrandsUI ? MD.ErrandsUI.books() : ''; if (books) out.push(['books', books]); if (MD.GuestUI) out.push(...MD.GuestUI.blocks(k));
-    out.push(['g-l', k.group('The way down', next && !next.last ? 'no shortcut goes past a shut bolt' : 'floor ' + L[0].floor + ' to ' + LAST.floor)]);
-    if (next && rep() < next.rep && MD.Exhume.near() < 2) out.push(['rep', '<p class="fine">Reputation comes from being dug up. First be buried a few times, and earn sigils by it, in the Burial tab.</p>']); L.forEach((l, i) => out.push(landing(l, i))); return out;
+    out.push(['g-l', k.group('The way down', next && !next.last ? 'no start below a shut bolt' : 'floor ' + L[0].floor + ' to ' + LAST.floor)]);
+    if (next && rep() < next.rep && MD.Exhume.near() < 2) out.push(['rep', '<p class="fine">Exhumation gives reputation.</p>']); L.forEach((l, i) => out.push(landing(l, i))); return out;
   };
 })(typeof window !== 'undefined' ? window : globalThis);

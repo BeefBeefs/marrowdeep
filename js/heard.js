@@ -1,4 +1,4 @@
-/* Marrowdeep, what was said last, so that a joke does not come round again before the others have had their turn. The words are elsewhere (js/data/bosses.js, halves.js, scenes.js), here are only their numbers.
+/* Marrowdeep, what was said last, so that a joke does not come round again before the others have had their turn. The words are elsewhere (js/data/scenes.js), here are only their numbers.
    save.heard = { key: [places in the list, the oldest first] }. Keys: 'half:<boss>', 'half:office:<office>', 'scene:<id>', and 'hello' for the openings all bosses share.
    A place stays right as long as new lines go to the end of their list. Bounded: MOST keys of at most KEEP numbers. Without a DOM, loads before js/scenes.js and js/bosses.js. */
 (function (root) {

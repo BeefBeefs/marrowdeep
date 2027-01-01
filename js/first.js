@@ -6,13 +6,13 @@
   const MD = root.MD, F = MD.First = {};
   const life = e => e.hp + (e.shield || 0), on = (e, id) => !!(e.status && e.status[id] && e.status[id].t > 0), has = (e, t) => !!(e._f && e._f[t]);
   const HELPS = ['guarding', 'rallying', 'mending', 'summoner'], MARKS = ['bleed', 'burn', 'poison', 'chill', 'shock', 'rot' /* frost and shadow that last */];
-  /* line: what he thinks of it. good: what it is good for, in plain words. rank: who goes first, the higher the sooner. big: the most life left instead of the least */
+  /* good: who goes first, in plain words. rank: who goes first, the higher the sooner. big: the most life left instead of the least */
   F.ORDERS = {
-    weakest: { name: 'The weakest', line: 'One fewer is one fewer.', good: 'Fewer hands on you, soonest. Right for most crowds.' },
-    strongest: { name: 'The strongest', line: 'Get the big one over with.', good: 'You stay under fire for longer, but a single heavy blow is not wasted on somebody small.', big: true },
-    busy: { name: 'Whoever is up to something', line: 'You know the look by now.', good: 'Goes for a wind-up first, then for those who call others and those who burst. With none of them about, the weakest.', rank: e => (e.move ? 3 : has(e, 'summoner') ? 2 : has(e, 'exploding') ? 1 : 0) },
-    fresh: { name: 'Somebody new', line: 'Spread it about.', good: 'Goes for whoever is not yet bleeding, burning, poisoned, chilled or shocked. Good with wounds that go on without you.', rank: e => (MARKS.some(m => on(e, m)) ? 0 : 1) },
-    helpful: { name: 'The helpful one', line: 'Nobody likes him. They just need him.', good: 'Goes for whoever guards, cheers on, patches up or calls the others. With none of them about, the weakest.', rank: e => (e.scene === 'lead' || HELPS.some(t => has(e, t)) ? 1 : 0) }
+    weakest: { name: 'Weakest', good: 'Least life left first.' },
+    strongest: { name: 'Strongest', good: 'Most life left first.', big: true },
+    busy: { name: 'Most dangerous', good: 'Enemies winding up first, then summoners, then exploding ones, then the weakest.', rank: e => (e.move ? 3 : has(e, 'summoner') ? 2 : has(e, 'exploding') ? 1 : 0) },
+    fresh: { name: 'No ailment', good: 'Enemies without an ailment first.', rank: e => (MARKS.some(m => on(e, m)) ? 0 : 1) },
+    helpful: { name: 'Supporters', good: 'Enemies that guard, rally, heal or summon first.', rank: e => (e.scene === 'lead' || HELPS.some(t => has(e, t)) ? 1 : 0) }
   };
   F.clean = id => (typeof id === 'string' && Object.prototype.hasOwnProperty.call(F.ORDERS, id) ? id : 'weakest');
   /* open: those he can reach now. Returns one of them, or null when there is nobody. Ties go to the lowest uid */

@@ -35,7 +35,7 @@
   /* ================= the question ================= */
   let draft = null;                                       // what he has typed so far. It outlives a no and a closed page, not another save
   const FEW = 15, left = () => { const n = N.MAX - N.letters(draft || '').length; return draft && n <= FEW ? n + ' left' : ''; };
-  U.field = () => (!N.ask() ? '' : '<div class="slip" tabindex="-1"><label for="md-note"><b>Anything you would like in there with you?</b> A line will do. It will be a while.</label><div class="slip-p"><textarea id="md-note" class="slip-t" rows="2" dir="auto" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" placeholder="' + esc(N.LINE) + '">' + esc(draft === null ? N.LINE : draft) + '</textarea><span class="slip-n" aria-hidden="true">' + left() + '</span></div></div>');
+  U.field = () => (!N.ask() ? '' : '<div class="slip" tabindex="-1"><label for="md-note"><b>Write a note to bury with you.</b></label><div class="slip-p"><textarea id="md-note" class="slip-t" rows="2" dir="auto" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" placeholder="' + esc(N.LINE) + '">' + esc(draft === null ? N.LINE : draft) + '</textarea><span class="slip-n" aria-hidden="true">' + left() + '</span></div></div>');
   U.buried = () => { const s = draft; draft = null; N.write(s === null ? N.LINE : s); };
   MD.bus.on('change', d => { if (/^(wipe|import|restore)$/.test(d && d.what || '')) draft = null; });
   function wire(t) {
@@ -67,7 +67,7 @@
   }
 
   /* ================= on the page of the last door, once he has it back ================= */
-  U.blocks = () => (N.read() ? [['slip', '<figure class="slip slip-d"><div class="slip-p"><p dir="auto">' + esc(N.text()) + '</p></div><figcaption>What you had in there with you. It came back clean.</figcaption></figure>']] : []);
+  U.blocks = () => (N.read() ? [['slip', '<figure class="slip slip-d"><div class="slip-p"><p dir="auto">' + esc(N.text()) + '</p></div><figcaption>Your buried note</figcaption></figure>']] : []);
 
   /* ================= the ending ================= */
   /* after the hoods. The short one that follows a later win has it once at most, and first */
@@ -89,7 +89,7 @@
   })));
   const OPEN = 3.1, FULL = OPEN + 2.2;                     // the sheet unfolds, and all of it is there to read
   C.SHOTS.note = {
-    dur: FULL + 8.4, amb: [0.2, 0.2, 0.31], say: [[0.3, 'One of you was still holding something.'], [OPEN, 'It was your handwriting. He had kept it dry.'], [FULL + 4, 'They had all read it by now. Nobody said a word.']],
+    dur: FULL + 8.4, amb: [0.2, 0.2, 0.31], say: [[OPEN, 'Your buried note.']],
     init(S) {
       const { W, H } = S, cx = W >> 1, r = MD.rng(15), n = Math.round(MD.clamp((H - 40) / 52, 2, 9)); let last = -1; S.wall = Q.crypt(W, H, 77); S.p = []; S.men = [];
       for (let j = n - 1; j >= 0; j--) { const half = Math.ceil(cx / 74) + 1; for (let i = -half; i <= half; i++) { const x = cx + (i + (j & 1 ? 0.5 : 0)) * 74; if (x < -40 || x > W + 40 || !j && !i) continue; let k; do k = r.int(0, 7); while (k === last); last = k; r(); const b = r() * 6; if (j === 1 && i === -1) S.from = [x, H - 136]; else S.men.push({ x, y: H - 84 - j * 52, j, k, b }); } }      // the same crowd as in the picture before, one short

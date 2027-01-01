@@ -18,4 +18,4 @@
 @container panels (max-width:499px){.bn-p li{row-gap:0} .bn-p .ask-b{justify-content:space-between;margin:0 0 0 -12px}}
 /* on the stone, and in the box */
 .hud .h-hint.h-deck{min-height:44px;color:#e6d5c1} .h-deck span{flex:1}
-.sheet.back .bk-boons{align-items:center!important} .bk-boons span{flex:0 1 auto} .bk-boons .btn{flex:none}
+.sheet.back .bk-boons{align-items:center!important} .bk-boons span{flex:0 1 auto} .bk-boons .btn{flex:none;min-height:44px}

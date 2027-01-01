@@ -16,7 +16,7 @@
   const wayAt = () => (MD.Forms ? MD.Forms.AT : 10);       // from this level on an ability can be done another way
 
   /* ================= save shape ================= */
-  const PREFS = { autoDescend: false, rememberBoon: false, autoDraft: false /* take a remembered boon at once, once Force of habit is bought */, autoMeet: false /* answer strangers */, autoEquip: true, autoSalvage: -1, keepUseful: true /* grinding by the heap spares what has an arrow */, speed: 1, sound: true, music: true, shake: true, reducedMotion: false, autoTree: false, autoEnhance: false, calmPicture: false, knownFloors: true /* js/known.js */, first: 'weakest' /* whom he hits first, js/first.js */ };
+  const PREFS = { autoDescend: false, rememberBoon: false, autoDraft: false /* take a remembered boon at once, once Force of habit is bought */, autoBest: false /* and the best fit when none of them is offered */, autoReroll: false /* new cards for as long as none of them is offered */, autoMeet: false /* answer strangers */, autoEquip: true, autoSalvage: -1, keepUseful: true /* grinding by the heap spares what has an arrow */, speed: 1, sound: true, music: true, shake: true, reducedMotion: false, autoTree: false, autoEnhance: false, calmPicture: false, knownFloors: true /* js/known.js */, first: 'weakest' /* whom he hits first, js/first.js */ };
   let save, epoch = 0, away = 0, holdLastSeen = false;
 
   function blank() {
@@ -30,7 +30,7 @@
       met: {},                                            // people met on the way down, and what is owed (js/encounters.js)
       discRate: {},                                       // discipline xp per second lately, for offline pay
       rateWas: {},                                        // the same at the end of the life before, for nights before the first descent of a new one
-      heard: {}, mason: { n: 0, owed: '', told: 0 },      // which lines were said lately (js/heard.js), and what the mason is up to (js/data/letters.js)
+      heard: {},                                            // which lines were said lately (js/heard.js)
       tools: {},                                          // enhancement of borrowed tools that were ground up, by weapon type
       plan: { skip: {}, keys: {} },                       // what M.buyAll leaves out, and the keystones it may buy: those once bought by hand
       rest: {},                                           // keystones laid to rest: owned, but doing nothing until they are taken up again
@@ -92,7 +92,7 @@
       if (!s.items.some(i => i.slot === 'weapon')) giveStarter(s, 'spade');
     }
     if (Array.isArray(raw.loadout)) s.loadout = raw.loadout.slice(0, 6).map(x => typeof x === 'string' ? x : null);
-    if (Array.isArray(raw.history)) s.history = raw.history.filter(isObj).slice(-20).map(h => ({ floor: Math.max(1, Math.floor(num(h.floor, 1))), kills: pos(h.kills), marrow: pos(h.marrow), gold: pos(h.gold), time: pos(h.time), rt: pos(h.rt, num(h.time)), by: typeof h.by === 'string' ? h.by.slice(0, 40) : null, ...(MD.Exhume && typeof h.place === 'string' && Object.prototype.hasOwnProperty.call(MD.Exhume.PLACES, h.place) ? { place: h.place } : {}), ...(MD.Endgame && typeof h.turned === 'string' && MD.Endgame.get(h.turned) ? { turned: h.turned } : {}), ...(h.won ? { won: 1 } : {}), ...(MD.Cause && MD.Cause.known(h.why) ? { why: h.why } : {}) }));
+    if (Array.isArray(raw.history)) s.history = raw.history.filter(isObj).slice(-20).map(h => ({ floor: Math.max(1, Math.floor(num(h.floor, 1))), kills: pos(h.kills), marrow: pos(h.marrow), gold: pos(h.gold), time: pos(h.time), rt: pos(h.rt, num(h.time)), by: typeof h.by === 'string' ? h.by.slice(0, 40) : null, ...(MD.Exhume && typeof h.place === 'string' && Object.prototype.hasOwnProperty.call(MD.Exhume.PLACES, h.place) ? { place: h.place } : {}), ...(MD.Endgame && typeof h.turned === 'string' && MD.Endgame.get(h.turned) ? { turned: h.turned } : {}), ...(h.won ? { won: 1 } : {}), ...(h.old ? { old: 1 } : {}), ...(MD.Cause && MD.Cause.known(h.why) ? { why: h.why } : {}) }));
     if (isObj(raw.prefs)) for (const k of Object.keys(raw.prefs)) { const p = raw.prefs[k]; if (k === P) continue; if (k in PREFS ? typeof p === typeof PREFS[k] && (typeof p !== 'number' || isFinite(p)) : ['boolean', 'number', 'string'].includes(typeof p)) s.prefs[k] = p; }
     if (!(isObj(raw.prefs) && typeof raw.prefs.autoMeet === 'boolean')) s.prefs.autoMeet = !!(isObj(raw.prefs) && raw.prefs.autoDraft === true);      // 'Pick boons for me' answered strangers as well, before that was a setting of its own
     if (!(isObj(raw.seenTips) && raw.seenTips.asks)) s.prefs.autoDescend = false;      // saves from before the end of run question were set to go straight back down
@@ -109,7 +109,7 @@
     if (MD.Finds) s.book = MD.Finds.clean(raw.book, s);
     if (isObj(raw.lastLife) && pos(raw.lastLife.sigils)) s.lastLife = { sigils: Math.floor(pos(raw.lastLife.sigils)), min: Math.round(pos(raw.lastLife.min)), floor: Math.floor(pos(raw.lastLife.floor)) };
     s.lifeT = typeof raw.lifeT === 'number' ? pos(raw.lifeT) : Math.round(s.history.reduce((t, h) => t + h.rt, 0));       // an old save: at least what is still written down
-    if (MD.Heard) s.heard = MD.Heard.clean(raw.heard); if (MD.Epitaphs && MD.Epitaphs.account) s.mason = MD.Epitaphs.account(raw.mason);
+    if (MD.Heard) s.heard = MD.Heard.clean(raw.heard);
     s.lives = cleanLives(raw.lives, s);
     if (isObj(raw.downBy)) { for (const id of Object.keys(raw.downBy)) if (killer(id) && pos(raw.downBy[id]) >= 1) s.downBy[id] = Math.floor(raw.downBy[id]); }
     else for (const h of s.history) if (killer(h.by)) s.downBy[h.by] = (s.downBy[h.by] || 0) + 1;                       // an old save: at least the last twenty
@@ -295,7 +295,7 @@
     for (const slot of MD.SLOTS) { const it = M.equipped(slot); if (it) push(I.fullName(it), 'Gear', I.mods(it), it.uid); }
     for (const s of I.setMods(worn())) push(s.label, 'Sets', s.mods, s.set);
     const v = data('vocations')[save.voc];
-    if (v) { push(v.name, 'Vocation', v.mods || [], v.id); const l = (save.vocs[v.id] || { l: 0 }).l; if (l) push(v.name + ', level ' + l, 'Vocation', S.scale(v.perLevel || [], l), v.id); }
+    if (v) { push(v.name, 'Vocation', v.mods || [], v.id); const l = (save.vocs[v.id] || { l: 0 }).l; if (l) push(v.name + ', level ' + l, 'Vocation', S.levels(v.perLevel || [], l), v.id); }
     for (const id in save.deeds) { const d = data('deeds')[id]; if (d) push(d.name, 'Deeds', d.mods, id); }
     const fam = []; let ranks = 0;
     for (const id in save.beasts) { const e = data('enemies')[id], r = beastRank(save.beasts[id]); if (e && r) { ranks += r; if (MD.STATS[FAMILY_STAT(e.family)]) fam.push([[FAMILY_STAT(e.family), 'inc', 4 * r]]); } }
@@ -423,12 +423,12 @@
   /* the tree is bought from between descents and never during one. shut: all that is missing is the way up */
   M.treeShut = () => { const r = M.live(); return !!r && !r.ended; };
   M.canBuy = function (id) {
-    const n = nodeOf(id); if (!n) return { ok: false, why: 'No such node.', cost: Infinity };
+    const n = nodeOf(id); if (!n) return { ok: false, why: 'No such skill.', cost: Infinity };
     const cost = M.nodeCost(id);
-    if (M.nodeRank(id) >= maxRank(n)) return { ok: false, why: 'Fully grown.', cost };
-    if (!M.nodeRank(id) && !M.nodeOpen(id)) return { ok: false, why: 'Buy a node next to it first.', cost };
+    if (M.nodeRank(id) >= maxRank(n)) return { ok: false, why: 'Maximum rank.', cost };
+    if (!M.nodeRank(id) && !M.nodeOpen(id)) return { ok: false, why: 'Buy a skill next to it first.', cost };
     if (save.marrow < cost) return { ok: false, why: 'Needs ' + MD.fmt(Math.ceil(cost - save.marrow)) + ' more marrow.', cost };
-    if (M.treeShut()) return { ok: false, shut: true, why: 'Only between descents', cost };
+    if (M.treeShut()) return { ok: false, shut: true, why: 'Only between runs', cost };
     return { ok: true, why: '', cost };
   };
   /* buys up to n ranks, returns how many it managed */
@@ -613,7 +613,8 @@
 
   /* ================= one measure for gear =================
      The arrow in the sack, 'Wear the best', 'Wear better finds at once' and the choice of what a full sack grinds all ask look().
-     A whole outfit is worth 100 x ln(damage) + 100 x ln(toughness): one percent more of either is worth one percent of the other. What the estimate cannot see
+     A whole outfit is worth 100 x ln(damage) + 100 x ln(toughness): one percent more of either is worth one percent of the other. Deep down, where one ordinary blow
+     takes his life several times over, more toughness hardly helps, and its percent counts for less and less, down to a quarter (stand). What the estimate cannot see
      (marrow, finds, practice, the rules of keystones) counts beside it in the points of I.scoreMods, where 10 is about a tenth more of him.
      Because the worth belongs to the outfit and every swap has to raise it by MARGIN, two pieces can never take turns.
      A piece is better if damage and toughness together do not fall by it and the outfit is worth more than before. He still leaves it alone, and says so (held), when
@@ -623,21 +624,26 @@
   const SEEN = M.SEEN = new Set(('might finesse vigor wit resolve weaponDamage flatFire flatFrost flatStorm flatShadow allDamage attackDamage physDamage fireDamage frostDamage stormDamage shadowDamage venomDamage attackSpeed critChance critMulti ' +
     'penetration doubleStrike cleave executeAt bossDamage comboDamage killRage bleedChance bleedPower burnChance burnPower poisonChance poisonPower shockChance shockPower maxHp armour dodge block blockPower ward resFire resFrost resStorm resVenom ' +
     'resShadow resAll damageTaken lastStand hpRegen regenPct lifesteal lifeOnHit killHealPct healPower revives spellPower spellDamage cooldownRate abilitySlots spellEcho minionCount minionDamage minionSpeed ' +
-    'ks_perfectEdge ks_colossus ks_legion ks_spellblade ks_berserk ks_thunderhead ks_loneWolf ks_unmoving').split(' '));      // what estimate() reads, kept in step by tools/wear-test.js. Everything else is judged by I.scoreMods
+    'ks_perfectEdge ks_colossus ks_legion ks_spellblade ks_berserk ks_thunderhead ks_loneWolf ks_unmoving ' +
+    'hd_ringofnine hd_lastword hd_redtide hd_bucket hd_returned hd_noanswer hd_onegoodshot hd_tightpurse hd_paperweight hd_longgoodbye hd_patienthands hd_donotshake hd_oneofeach hd_belfryrope hd_stoppedwatch').split(' '));      // what estimate() reads, kept in step by tools/wear-test.js, but for chill and stun chance: it knows those only with One of each. The ninth eye is in the critical damage already. Everything else is judged by I.scoreMods
   const gearless = () => M.sources().filter(s => s.group !== 'Gear' && s.group !== 'Sets').map(s => s.mods);
   let bareOf = null, bare = null;
-  function naked() { M.stats(); if (bareOf !== cacheSources) { const mods = merge(gearless()); bareOf = cacheSources; bare = { mods, S: S.compute([mods]) }; } return bare; }      // him without gear, once for each state of the save
+  function naked() { M.stats(); if (bareOf !== cacheSources) { const mods = merge(gearless()), st = S.compute([mods]); bareOf = cacheSources; bare = { mods, S: st, keep: estimate(st).keep }; } return bare; }      // him without gear, once for each state of the save
   const unseen = lists => { const out = []; for (const l of lists) for (const m of l) if (!SEEN.has(m[0])) out.push(m); return out; };
+  /* toughness in points. x: how many ordinary blows of his deepest floor he stands, as a logarithm (what he dodges, blocks and heals without gear does not count as standing one). One percent is worth a whole percent
+     while a blow takes at most WHOLE lives, a quarter from LOST lives on, and evenly less in between. This is the sum of that weight over x, so it depends on the outfit alone and rises with every bit of toughness */
+  const WHOLE = -Math.log(4), LOST = -Math.log(30), LEAST = 0.25;
+  const stand = (life, keep) => { const x = Math.log(Math.max(1e-300, life) / cfg.enemyDmg(Math.max(1, save.maxFloorThisLife)) / keep), d = MD.clamp(WHOLE - x, 0, WHOLE - LOST); return 100 * (x + (1 - LEAST) * (d * d / (2 * (WHOLE - LOST)) + Math.max(0, LOST - x))); };
   /* known: the mods of the pieces, so that a long search asks for them once */
   function weigh(outfit, known) {
     const b = naked(), of = it => { if (!known) return I.mods(it); let m = known.get(it); if (!m) known.set(it, m = I.mods(it)); return m; }, lists = outfit.map(of).concat(I.setMods(outfit).map(s => s.mods));
-    const e = estimate(S.compute([b.mods, ...lists])), rest = unseen(lists); return { dps: e.dps, life: e.life, rest, u: rest.length ? I.scoreMods(rest, b.S) : 0 };
+    const e = estimate(S.compute([b.mods, ...lists])), rest = unseen(lists); return { dps: e.dps, life: e.life, t: stand(e.life / e.free, b.keep) + 100 * Math.log(e.free), rest, u: rest.length ? I.scoreMods(rest, b.S) : 0 };
   }
   const points = (a, b) => 100 * Math.log(Math.max(1e-9, a) / Math.max(1e-9, b));
   const outfit = (slot, it) => { const l = []; for (const s of MD.SLOTS) { const w = s === slot ? it : it && save.equip[s] === it.uid ? null : M.equipped(s); if (w) l.push(w); } return l; };
   /* the piece in that slot against what is worn there. now: the outfit as it is, weighed */
   function look(it, slot, now, known) {
-    const cur = M.equipped(slot), then = weigh(outfit(slot, it), known), dmg = points(then.dps, now.dps), tough = points(then.life, now.life), seen = dmg + tough, worth = seen + then.u - now.u, least = cur ? MARGIN : -1e-9;
+    const cur = M.equipped(slot), then = weigh(outfit(slot, it), known), dmg = points(then.dps, now.dps), tough = then.t - now.t, seen = dmg + tough, worth = seen + then.u - now.u, least = cur ? MARGIN : -1e-9;
     const door = MD.Endgame && MD.Endgame.formal() ? (MD.Endgame.fine(it) ? 1 : 0) - (cur && MD.Endgame.fine(cur) ? 1 : 0) : 0, better = door > 0 || seen >= -0.05 && Math.max(seen, worth) > least;      // dressing for the last door: grade first
     const held = !better ? null : cur && cur.locked ? 'lock' : door ? (door < 0 ? 'door' : null) : cur && slot === 'weapon' && it.type !== cur.type && !cur.gift && worth <= KIND ? 'kind' :
       Math.min(dmg, tough) < -COST && Math.max(dmg, tough) < -2 * Math.min(dmg, tough) ? 'trade' : worth <= least ? 'rest' : null;
@@ -649,16 +655,16 @@
     for (const s of free ? [free] : can) { const r = look(it, s, now, known), rank = r.better ? (r.held ? 1 : 2) : 0; if (!b || rank > b.rank || rank === b.rank && r.worth > b.worth) { b = r; b.rank = rank; } }
     return b;
   }
-  const BRIEF = { lock: 'slot is locked', kind: 'not your weapon', door: 'unfit for the door', trade: 'costs too much', rest: 'costs too much' };
+  const BRIEF = { lock: 'slot is locked', kind: 'not your weapon', door: 'wrong for the last door', trade: 'loses too much', rest: 'loses too much' };
   /* why he leaves it, in one line */
   function whyHeld(it, r, now) {
-    const w = M.equipped(r.slot); if (r.held === 'lock') return 'What you wear there is locked.';
-    if (r.held === 'kind') return 'Another kind of weapon than the one you are training. It would have to be a fifth better.';
-    if (r.held === 'door') return 'You are dressed for the last door, and this is not fit for it.';
-    if (r.held === 'trade') return 'You would pay for it with ' + Math.round(100 * (1 - Math.exp(Math.min(r.dmg, r.tough) / 100))) + '% of your ' + (r.dmg < r.tough ? 'damage' : 'toughness') + '.';
+    const w = M.equipped(r.slot); if (r.held === 'lock') return 'The item you wear there is locked.';
+    if (r.held === 'kind') return 'Different weapon type. It must be ' + KIND + '% better.';
+    if (r.held === 'door') return 'Your current item counts for the last door. This one does not.';
+    if (r.held === 'trade') return 'You would lose ' + Math.round(100 * (1 - (r.dmg < r.tough ? r.then.dps / now.dps : r.then.life / now.life))) + '% of your ' + (r.dmg < r.tough ? 'damage' : 'toughness') + '.';
     const S0 = naked().S, worthOf = (l, k) => I.scoreMods(l.filter(m => m[0] === k), S0), lost = [...new Set(now.rest.map(m => m[0]))].map(k => [k, worthOf(now.rest, k) - worthOf(r.then.rest, k)]).sort((a, b) => b[1] - a[1])[0];
-    const setU = l => I.scoreMods(unseen(I.setMods(l).map(s => s.mods)), S0); if (w && w.set && setU(outfit()) - setU(outfit(r.slot, it)) > (now.u - r.then.u) / 2) return 'It would break up a set: ' + I.sets[w.set].name + '.';
-    const d = lost && MD.STATS[lost[0]]; return !d ? 'You would lose more by it than you would gain.' : d.unit === 'flag' ? 'You would lose a power: ' + d.name + '.' : 'You would pay for it in ' + d.name.charAt(0).toLowerCase() + d.name.slice(1) + '.';
+    const setU = l => I.scoreMods(unseen(I.setMods(l).map(s => s.mods)), S0); if (w && w.set && setU(outfit()) - setU(outfit(r.slot, it)) > (now.u - r.then.u) / 2) return 'It would break a set: ' + I.sets[w.set].name + '.';
+    const d = lost && MD.STATS[lost[0]]; return !d ? 'You would lose more than you gain.' : d.unit === 'flag' ? 'You would lose ' + d.name + '.' : 'You would lose ' + d.name.charAt(0).toLowerCase() + d.name.slice(1) + '.';
   }
 
   /* puts on every better piece, the best one first for each slot, until nothing in the sack is better except what he leaves alone. Returns the items put on */
@@ -683,56 +689,94 @@
   M.leftAlone = () => { const now = weigh(outfit()); return save.items.filter(i => !slotOfUid(i.uid)).map(i => [i, lookAll(i, now)]).filter(([, r]) => r.held).sort((a, b) => b[1].worth - a[1].worth).map(([i, r]) => ({ item: i, why: r.held, brief: BRIEF[r.held], text: whyHeld(i, r, now) })); };
 
   /* ================= estimates ================= */
+  /* what the enemies around a floor deal, in shares by type in the order of MD.DAMAGE_TYPES: every ordinary one who can be met from five floors above it to five below,
+     by how often he comes and how hard and fast he hits. Worked out once for each floor */
+  const RES = [null, 'resFire', 'resFrost', 'resStorm', 'resVenom', 'resShadow'], mixes = new Map();
+  function blowsAt(floor) {
+    const f = Math.max(1, Math.floor(floor) || 1); let w = mixes.get(f); if (w) return w; w = [0, 0, 0, 0, 0, 0];
+    for (let g = Math.max(1, f - 5); g <= f + 5; g++) {
+      const band = Math.floor((g - 1) / cfg.biomeFloors), deep = g > 100 && MD.Endgame ? MD.Endgame.deepOf(band) : [], on = deep.length ? deep : MD.biomesOf ? MD.biomesOf(band % 8) : [band % 8];
+      for (const b of on) {
+        const l = Object.values(data('enemies')).filter(e => e.biome === b && !e.boss), n = e => (e.weight || 1) * (e.pack ? (e.pack[0] + e.pack[1]) / 2 : 1); let all = 0; for (const e of l) all += n(e);
+        for (const e of l) w[Math.max(0, MD.DAMAGE_TYPES.indexOf(e.type))] += n(e) / all / on.length * (e.dmg || 1) * (e.speed || 0.6);
+      }
+    }
+    const sum = w.reduce((a, x) => a + x, 0); w = sum > 0 ? w.map(x => x / sum) : [1, 0, 0, 0, 0, 0]; mixes.set(f, w); return w;
+  }
+  M.blowsAt = blowsAt;
+  /* what the rule of a named thing adds to everything he deals, by staged fights at floors 73 to 107. Rules with a figure of their own (a crowd of dead, a digit of gold, life on the blade) are counted by it */
+  const AILED = ['bleed', 'burn', 'poison', 'chill', 'shock', 'stun'];
+  function named(s) {
+    let k = 1; if (s.hd_returned) k *= 1.35; if (s.hd_onegoodshot) k *= 0.85; if (s.hd_patienthands) k *= 1.4; if (s.hd_donotshake) k *= 1.25;
+    let n = 0; for (const a of AILED) n += s[a + 'Chance'] / 100; if (s.hd_oneofeach) k *= 1 + 0.08 * n;
+    if (s.hd_tightpurse) { const d = Math.floor(Math.log10(Math.max(1, save.gold || 0)) + 1e-9) + 1; k *= (1 + S.miser(s) * d) / (1 + 0.03 * d); }      // the plain rule is among the points of I.scoreMods
+    return k;
+  }
   /* kit: the abilities to count instead of the ones he brings. more: damage a second from elsewhere, before what lifts everything (js/sums.js) */
   function estimate(s, kit, more) {
     const crit = s.ks_perfectEdge ? 1 + s.critChance * 0.015 : 1 + s.critChance / 100 * (s.critMulti / 100 - 1);
     const flats = s.flatFire * s.fireDamage + s.flatFrost * s.frostDamage + s.flatStorm * s.stormDamage + s.flatShadow * s.shadowDamage;
-    const wd = s.weaponDamage + (s.ks_colossus ? s.maxHp * 0.015 : 0);
+    const wd = S.blade(s), ends = s.hd_lastword ? 1.75 : 1 + s.executeAt / 100;
     let hit = (wd * s.physDamage + flats) * s.attackDamage * crit * (s.ks_legion ? 0.6 : 1);
-    if (s.ks_spellblade) hit *= 1 + s._incSpell / 200; if (s.ks_berserk) hit *= 1.35; if (s.ks_thunderhead) hit *= 1.25;
-    let dps = hit * s.attackSpeed * (1 + s.doubleStrike / 100) * (1 + s.cleave / 250) * (1 + s.comboDamage * 0.04) * (1 + s.killRage * 0.03) * (1 + s.executeAt / 100) * (1 + s.penetration / 300);
+    if (s.ks_spellblade) hit *= 1 + s._incSpell / 200; if (s.ks_berserk) hit *= S.rage(s); if (s.ks_thunderhead) hit *= 1.25; if (s.hd_longgoodbye) hit *= 1.4; if (s.hd_stoppedwatch) hit *= 1.4;
+    let dps = hit * s.attackSpeed * (1 + s.doubleStrike / 100) * (1 + s.cleave / 250) * (1 + s.comboDamage * 0.04) * (1 + s.killRage * 0.03) * ends * (1 + s.penetration / 300);
     dps *= 1 + s.bleedChance / 100 * 0.6 * s.bleedPower + s.burnChance / 100 * 0.5 * s.burnPower + s.poisonChance / 100 * 0.4 * s.poisonPower + s.shockChance / 100 * 0.15 * s.shockPower;
     if (more) dps += more;
-    let raised = 0; for (const id of kit || (MD.Late && MD.Late.now().some(r => r.id === 'song') ? [MD.Late.song(), MD.Late.song()] : activeLoadout(s))) {
-      const a = M.abilityDef(id); if (a && a.kind === 'summon') raised += S.raised(s, [a]); if (!a || !a.power || a.kind === 'heal') continue;
+    const calls = []; for (const id of kit || (MD.Late && MD.Late.now().some(r => r.id === 'song') ? [MD.Late.song(), MD.Late.song()] : activeLoadout(s))) {
+      const a = M.abilityDef(id); if (a && a.kind === 'summon') calls.push(a); if (!a || !a.power || a.kind === 'heal') continue;
       dps += (a.base === 'spell' ? s.spellPower * s.spellDamage : wd * Math.max(s.attackDamage, s.spellDamage)) * a.power * (a.hits || 1) * (s[a.dtype + 'Damage'] || 1) * crit * (1 + M.abilityLevel(id).level * cfg.abilityPerLevel / 100) * (1 + s.spellEcho / 100) / Math.max(1, (a.cd || 6) / s.cooldownRate);
     }
-    dps *= s.allDamage * (s.ks_loneWolf ? 1 + 0.12 * S.dead(s, raised) : 1) * (0.8 + 0.2 * s.bossDamage);
+    const raised = S.raised(s, calls); dps *= s.allDamage * (s.ks_loneWolf ? 1 + S.wolf(s) * S.dead(s, raised) : 1) * (0.8 + 0.2 * s.bossDamage);
     /* his dead, by the sum the fight uses (js/stats.js), with what lifts theirs as well as his own: rage, Berserk, shock, executions. Nothing of his blows else, and no Legion's price */
-    const dead = S.deadDps(s, raised) * (0.8 + 0.2 * s.bossDamage) * (s.ks_berserk ? 1.35 : 1) * (1 + s.killRage * 0.03) * (1 + s.executeAt / 100) * (1 + s.shockChance / 100 * 0.15 * s.shockPower); dps += dead;
+    const dead = S.deadDps(s, raised) * (0.8 + 0.2 * s.bossDamage) * (s.ks_berserk ? S.rage(s) : 1) * (1 + s.killRage * 0.03) * ends * (1 + s.shockChance / 100 * 0.15 * s.shockPower); dps += dead;
+    const all = named(s); dps *= all;
     const K = cfg.armourK(Math.max(1, save.maxFloorThisLife)), arm = Math.min(cfg.armourCap, s.armour / (s.armour + K));
     const dodge = s.ks_unmoving ? 0 : s.dodge / 100, block = Math.min(cfg.blockCap, s.block + (s.ks_unmoving ? s.dodge : 0)) / 100;
-    const res = (s.resFire + s.resFrost + s.resStorm + s.resVenom + s.resShadow) / 5 + s.resAll;
+    const mix = blowsAt(save.maxFloorThisLife); let cut = mix[0] * (1 - arm); for (let i = 1; i < 6; i++) cut += mix[i] * (1 - Math.min(cfg.resCap, s[RES[i]] + s.resAll) / 100);      // what is left of an average blow, as mitigate() in js/sim.js has it
     const heal = 1 + Math.min(1.5, (s.hpRegen + s.maxHp * s.regenPct / 100 + s.lifeOnHit * s.attackSpeed) * s.healPower * 8 / s.maxHp + s.lifesteal * 0.03 + s.killHealPct * 0.02);
-    const life = (s.maxHp + s.ward) / Math.max(0.02, (1 - arm) * (1 - dodge) * (1 - block * s.blockPower / 100) * s.damageTaken * (1 - MD.clamp(res, -60, 80) / 250)) * heal * (1 + s.revives * 0.4) * (1 + s.lastStand / 300);
-    return { dps, life, dead };
+    const free = (s.hd_bucket ? 1.35 : 1) * (s.hd_belfryrope ? 1.35 : 1), keep = free * heal * (1 + s.revives * 0.4) * (1 + s.lastStand / 300) / Math.max(1e-6, (1 - dodge) * (1 - block * s.blockPower / 100)), life = (s.maxHp + s.ward) / Math.max(1e-6, cut * s.damageTaken) * keep;
+    return { dps, life, dead: dead * all, keep, free };      // keep: how much longer he lasts because he dodges, blocks and heals
   }
   M.estimate = (s, kit, more) => estimate(s || M.stats(), kit, more);
   M.kit = () => activeLoadout(M.stats());                  // the ids that would go down with him now, the one that needs no slot first
   M.power = () => { const e = estimate(M.stats()); return Math.round(Math.sqrt(e.dps * e.life) * 10) / 10; };
-  /* what wearing the item would do. dps and life are percent changes against the gear worn now, worth the points of the measure above, better: it has an arrow,
+  /* what wearing the item would do. dps and life are percent changes against the gear worn now, sums: { dps: [before, after], life: [before, after] } the same as totals, worth the points of the measure above, better: it has an arrow,
      held: he would not put it on by himself all the same, { why, text } */
+  const sums = (a, b) => ({ dps: [a.dps, b.dps], life: [a.life, b.life] });
   M.compare = function (item) {
     const it = typeof item === 'string' ? find(item) : item; if (!it) return { slot: null, dps: 0, life: 0, worth: 0, better: false, held: null };
     const now = weigh(outfit()), at = slotOfUid(it.uid), pc = (a, b) => (b > 0 ? (a / b - 1) * 100 : 0);
-    if (at) { const off = weigh(outfit(at, null)); return { slot: at, dps: pc(now.dps, off.dps), life: pc(now.life, off.life), worth: points(now.dps, off.dps) + points(now.life, off.life) + now.u - off.u, better: false, held: null }; }      // for something already worn, say what it is contributing
-    const r = lookAll(it, now); return { slot: r.slot, dps: pc(r.then.dps, now.dps), life: pc(r.then.life, now.life), worth: r.worth, better: r.better, held: r.held ? { why: r.held, text: whyHeld(it, r, now) } : null, ...(r.door ? { door: true } : {}) };
+    if (at) { const off = weigh(outfit(at, null)); return { slot: at, dps: pc(now.dps, off.dps), life: pc(now.life, off.life), sums: sums(off, now), worth: points(now.dps, off.dps) + now.t - off.t + now.u - off.u, better: false, held: null }; }      // for something already worn, say what it is contributing
+    const r = lookAll(it, now); return { slot: r.slot, dps: pc(r.then.dps, now.dps), life: pc(r.then.life, now.life), sums: sums(now, r.then), worth: r.worth, better: r.better, held: r.held ? { why: r.held, text: whyHeld(it, r, now) } : null, ...(r.door ? { door: true } : {}) };
   };
-  /* the item as it is and as the smith offers it, both by the measure of compare() and in the same slot: { slot, was: { dps, life }, now: { dps, life } }, percent.
+  /* the item as it is and as the smith offers it, both by the measure of compare() and in the same slot: { slot, was: { dps, life, sums }, now: { dps, life, sums } }, as in compare().
      Worn: against nothing in that slot. In the sack: against what is worn there */
   M.compareOffer = function (item) {
     const it = typeof item === 'string' ? find(item) : item, next = I.offered(it); if (!next) return null;
-    const at = slotOfUid(it.uid), slot = at || M.compare(it).slot, base = weigh(at ? outfit(at, null) : outfit()), pc = (a, b) => (b > 0 ? (a / b - 1) * 100 : 0), of = x => { const w = weigh(outfit(slot, x)); return { dps: pc(w.dps, base.dps), life: pc(w.life, base.life) }; };
+    const at = slotOfUid(it.uid), slot = at || M.compare(it).slot, base = weigh(at ? outfit(at, null) : outfit()), pc = (a, b) => (b > 0 ? (a / b - 1) * 100 : 0), of = x => { const w = weigh(outfit(slot, x)); return { dps: pc(w.dps, base.dps), life: pc(w.life, base.life), sums: sums(base, w) }; };
     return { slot, was: of(it), now: of(next) };
   };
+  /* something worn, one level of the smith further: { sums }, as in compare(), or null */
+  M.nextLevel = function (item) {
+    const it = typeof item === 'string' ? find(item) : item, at = it && slotOfUid(it.uid); if (!at || (it.enh || 0) >= I.maxEnh) return null;
+    return { sums: sums(weigh(outfit()), weigh(outfit(at, Object.assign({}, it, { enh: (it.enh || 0) + 1 })))) };
+  };
+  /* which of its lines does most for him, by what the outfit is worth without it: { part: 'base', key: 'stat|kind' } | { part: 'own' | 'affix', i: place in I.uniqueMods or item.affixes } or null, also where there is only one line.
+     slot: where it is worn or would be, as compare() says. Only for the card that is open */
+  M.strongest = function (item, slot) {
+    const it = typeof item === 'string' ? find(item) : item; if (!it) return null; const base = I.implicit(it), own = I.uniqueMods(it), aff = (it.affixes || []).map(a => I.raised(a.mods, it)), key = m => m[0] + '|' + m[1], shown = I.shown(own), told = own.filter(m => !shown.includes(m));      // told: what its first line has said already goes with that line
+    const lines = [...new Set(base.map(key))].map(k => [{ part: 'base', key: k }, m => base.includes(m) && key(m) === k]).concat(own.map((o, i) => [{ part: 'own', i }, m => m === o || i === 0 && told.includes(m)]).filter((l, i) => !told.includes(own[i])), aff.map((l, i) => [{ part: 'affix', i }, m => l.includes(m)])); if (lines.length < 2) return null;
+    const on = outfit(slot || M.compare(it).slot, it), known = new Map(), all = base.concat(own, ...aff), worth = l => { known.set(it, l); const w = weigh(on, known); return 100 * Math.log(Math.max(1e-9, w.dps)) + w.t + w.u; }, full = worth(all);
+    let best = null, most = 0.05; for (const [line, of] of lines) { const g = full - worth(all.filter(m => !of(m))); if (g > most) { most = g; best = line; } } return best;
+  };
   /* the same comparison with the find improved as far as the piece it would replace. step: how far that is, gold: what the smith wants for it, dmg and tough: percent
-     against what is worn, better: by the measure of the arrow in the sack. equal: nothing to catch up on (as far already, nothing worn there, or worn itself), so it says what compare says */
+     against what is worn, sums: the totals before and after, better: by the measure of the arrow in the sack. equal: nothing to catch up on (as far already, nothing worn there, or worn itself), so it says what compare says */
   M.compareAt = function (item) {
     const it = typeof item === 'string' ? find(item) : item; if (!it) return { equal: true, step: 0, gold: 0, dmg: 0, tough: 0, better: false };
     const c = M.compare(it), cur = slotOfUid(it.uid) ? null : M.equipped(c.slot), from = it.enh || 0, step = Math.min(I.maxEnh, Math.max(from, cur && cur.enh || 0)), equal = step === from;
     let gold = 0; for (let e = from; e < step; e++) gold += M.enhanceCost(Object.assign({}, it, { enh: e }));
     const r = equal ? c : M.compare(Object.assign({}, it, { enh: step }));
-    return { equal, step, gold, dmg: r.dps, tough: r.life, better: r.better, worth: r.worth, held: r.held };
+    return { equal, step, gold, dmg: r.dps, tough: r.life, sums: r.sums, better: r.better, worth: r.worth, held: r.held };
   };
   /* the arrow a find has: 'up' better, 'held' better but he leaves it alone, 'later' better once improved as far, '' none */
   M.arrow = item => { const it = typeof item === 'string' ? find(item) : item; if (!it || slotOfUid(it.uid)) return ''; const c = M.compare(it); return c.better ? (c.held ? 'held' : 'up') : M.compareAt(it).better ? 'later' : ''; };
@@ -785,9 +829,9 @@
   M.form = id => (save.abil[id] && save.abil[id].w === 1 ? 1 : 0);
   M.abilityDef = id => (MD.Forms && MD.Forms.of(id, M.form(id))) || (own(data('abilities'), id) ? data('abilities')[id] : null);      // what the ability does as he does it now
   M.canForm = function (id) {
-    if (!MD.Forms || !MD.Forms.has(id)) return { ok: false, why: 'There is only one way to do it' };
+    if (!MD.Forms || !MD.Forms.has(id)) return { ok: false, why: 'No second version' };
     if (M.abilityLevel(id).level < MD.Forms.AT) return { ok: false, why: 'At level ' + MD.Forms.AT };
-    return M.treeShut() ? { ok: false, shut: true, why: 'Only between descents' } : { ok: true, why: '' };
+    return M.treeShut() ? { ok: false, shut: true, why: 'Only between runs' } : { ok: true, why: '' };
   };
   M.setForm = function (id, w) {
     w = w ? 1 : 0; if (!M.canForm(id).ok) return false; if (M.form(id) === w) return true;
@@ -829,13 +873,13 @@
   M.canBury = function () {
     if (cleared() >= cfg.buryFloor) return { ok: true, why: '' };
     const run = active && !active.run.ended ? active.run : null, far = Math.max(save.maxFloorThisLife, run && !run.place && !run.guest ? run.floor || 0 : 0);     // for the words only: a floor counts once it is banked
-    return { ok: false, why: (far >= cfg.buryFloor ? 'You have seen floor ' + cfg.buryFloor + '. Now get to the bottom of it alive.' : 'Clear floor ' + cfg.buryFloor + ' first. ' + (far ? 'You have reached ' + far + '.' : save.burials ? 'You have only just got up.' : 'You have not even been down yet.')) + (run && run.place ? ' Only the hole counts.' : run && run.guest ? ' A visit does not count.' : '') };
+    return { ok: false, why: far > cfg.buryFloor ? 'You can be buried after this run.' : 'Clear floor ' + cfg.buryFloor + ' first.' + (far ? ' You have reached ' + far + '.' : '') + (run && run.place ? ' This place does not count.' : run && run.guest ? ' A visit does not count.' : '') };
   };
   M.sigilsOnBury = () => cfg.sigils(cleared());
   /* is it time? { good, say }. Never a prohibition: the button works whenever canBury does */
   const whole = n => Math.round(n).toLocaleString('en');
   /* hole descents since the one that got deepest. A deepest floor older than the twenty remembered: then all of them went by without a deeper one */
-  const holes = () => save.history.filter(h => !h.place), stuckFor = l => { const top = l.findIndex(h => h.floor >= save.maxFloorThisLife); return top < 0 ? l.length : l.length - 1 - top; };
+  const holes = () => save.history.filter(h => !h.place && !h.old), stuckFor = l => { const top = l.findIndex(h => h.floor >= save.maxFloorThisLife); return top < 0 ? l.length : l.length - 1 - top; };
   /* he has stood at the last door in this life, and what he wears is all it still asks about: how many pieces are missing. 0 once he is dressed and has not tried it five times yet. -1 for
      everybody else. Being buried or dug up would take those clothes, so nobody advises it. After the first victory only while he has just been sent home */
   M.lastDoor = function () {
@@ -844,19 +888,19 @@
   };
   M.buryHint = function () {
     const can = M.canBury(); if (!can.ok) return { good: false, say: can.why };
-    const less = M.lastDoor(); if (less >= 0) return { good: false, say: less ? 'The last door wants to see ' + ['', 'one more piece', 'two more pieces', 'three more pieces', 'four more pieces', 'five more pieces', 'six more pieces', 'seven more pieces'][less] + ' on you. ' + MD.Endgame.where() : 'You are dressed for the last door. A burial would take the clothes.' };
-    if (!save.burials || MD.Exhume && MD.Exhume.due()) return { good: true, say: 'It is time.' };
+    const less = M.lastDoor(); if (less >= 0) return { good: false, say: less ? 'The last door needs ' + less + (less === 1 ? ' more piece. ' : ' more pieces. ') + MD.Endgame.where() : '' };
+    if (!save.burials || MD.Exhume && MD.Exhume.due()) return { good: true, say: 'You can be buried now.' };
     const now = M.sigilsOnBury(), enough = now >= 0.35 * (MD.Exhume ? MD.Exhume.cycle() : save.totals.sigils), l = holes(), stuck = stuckFor(l); let turned = 0; while (turned < l.length && l[l.length - 1 - turned].turned) turned++;
     const door = turned && MD.Endgame ? MD.Endgame.get(l[l.length - 1].turned) : null, no = door ? MD.Endgame.may(door).why : 'rep';
-    if (turned >= 2 && no === 'rep' && enough) return { good: true, say: 'You will not get past that door by asking again. Sigils make a reputation, and a burial makes sigils.' };
-    if (stuck >= 5 && enough) return { good: true, say: 'You have not got any deeper in ' + stuck + ' descents. It may be time.' };
+    if (turned >= 2 && no === 'rep' && enough) return { good: true, say: 'That door needs more reputation. Sigils from burials raise it.' };
+    if (stuck >= 5 && enough) return { good: true, say: 'No new deepest floor in ' + stuck + ' runs. Burial is recommended.' };
     const more = Math.round(cfg.sigils(cleared() + 2) * (MD.Funeral && isObj(save.fun) ? save.fun.pay || 1 : 1)) - now;
-    return { good: false, say: more > 0 ? 'Two floors deeper would pay ' + whole(more) + ' more.' : '' };
+    return { good: false, say: more > 0 ? 'Two more floors will pay ' + whole(more) + ' more sigils.' : '' };
   };
   /* this life against the last one. Empty while there is none to compare with */
   M.lifeLine = function () {
     const l = save.lastLife, min = Math.round(save.lifeT / 60); if (!l) return '';
-    return 'The last one paid ' + whole(l.sigils) + ' in ' + whole(l.min) + (l.min === 1 ? ' minute. ' : ' minutes. ') + 'This one stands at ' + whole(M.sigilsOnBury()) + ' after ' + whole(min) + '.';
+    return 'Last life: ' + whole(l.sigils) + ' sigils in ' + whole(l.min) + ' min. This life: ' + whole(M.sigilsOnBury()) + ' in ' + whole(min) + ' min.';
   };
   /* for the stones in the Chronicle (js/ui/graves.js). first: which life the first of the list was, full: older ones have had to go */
   M.lives = () => { const over = livesOver(save), list = save.lives; return { over, list, first: over - list.length + 1, full: list.length >= LIVES }; };
@@ -995,11 +1039,12 @@
     const speed = MD.clamp(Math.min(save.prefs.speed || 1, M.stats().speedTier), 1, 5), wall = rec.t0 ? (Date.now() - rec.t0) / 1000 : 0, rt = Math.max(1, Math.min(sum.time, Math.max(wall, MD.Known ? MD.Known.least(run, sum.time, save) : sum.time / speed))); if (!guest) save.lifeT += rt; if (MD.Snail && !run.won && !guest) MD.Snail.walk(rt);
     if (MD.Road) MD.Road.finish(run, rt);
     if (!guest && (!hollow || raw)) save.history.push({ floor: sum.floor, kills: sum.kills, marrow: sum.marrow, gold: sum.gold, time: Math.round(sum.time * 10) / 10, rt: Math.round(rt * 10) / 10, by: by ? by.id : null, ...(run.place ? { place: run.place } : {}), ...(run.turned ? { turned: run.turned.id } : {}), ...(run.won ? { won: 1 } : {}), ...(sum.cause && by ? { why: sum.cause.why } : {}) });
-    if (save.history.length > 20) save.history.splice(0, save.history.length - 20); if (by && !guest && killer(by.id)) save.downBy[by.id] = (save.downBy[by.id] || 0) + 1;
+    while (save.history.length > 20) { const fell = save.history.filter(h => h.by && !h.place).pop(), held = save.history[0] === fell; if (held) fell.old = 1; save.history.splice(held ? 1 : 0, 1); }      // where he fell last is not forgotten (js/callings.js), but it is none of the last twenty any more: old
+    if (by && !guest && killer(by.id)) save.downBy[by.id] = (save.downBy[by.id] || 0) + 1;
 
     if ((L.items || []).some(i => i.rarity === 4) && !(save.totals.mythics > 0)) first('mythic', 'mythic', 'Mythic', 'Your first mythic item.');
     const mine = []; let grew = false;
-    for (const it of L.items || []) { if (!it) continue; if (guest && !guest.keeps(it)) { sum.deep = (sum.deep || 0) + 1; continue; } if (it.rarity === 4) t.mythics = (t.mythics || 0) + 1; if (MD.Finds && MD.Finds.note(it, Math.min(sum.floor, num(it.ilvl, 1)))) { sum.finds.push(it); sum.firsts.push({ kind: 'find', id: it.uid, name: it.name, text: 'New in the book: ' + it.name + '.', item: it }); } sum.items.push(it); mine.push(it); if (stow(it)) grew = true; }
+    for (const it of L.items || []) { if (!it) continue; if (guest && !guest.keeps(it)) { sum.deep = (sum.deep || 0) + 1; continue; } if (it.rarity === 4) t.mythics = (t.mythics || 0) + 1; if (MD.Finds && MD.Finds.note(it, Math.min(sum.floor, num(it.ilvl, 1)))) { sum.finds.push(it); sum.firsts.push({ kind: 'find', id: it.uid, name: it.name, text: 'New find: ' + it.name + '.', item: it }); } sum.items.push(it); mine.push(it); if (stow(it)) grew = true; }
     if (grew && save.prefs.autoEquip && !guest) sum.equipped = M.autoEquip();
     if (save.prefs.autoSalvage >= 0) for (const it of mine) if (it.rarity <= save.prefs.autoSalvage && !it.locked && find(it.uid) && !slotOfUid(it.uid) && !(save.prefs.keepUseful && M.arrow(it))) count(sum.salvaged, it, grind(it));
     trim(sum.salvaged, guest ? mine : null);
@@ -1007,7 +1052,7 @@
     checkSlow();
     for (const id in save.disc) { const d = data('disciplines')[id], from = m.disc[id] || 0, to = save.disc[id].l; if (d && to > from) sum.levels.push({ id, name: d.name, icon: d.icon, from, to, level: to }); }
     sum.levels.sort((a, b) => (b.to - b.from) - (a.to - a.from) || b.to - a.to);
-    for (const id in save.abil) { const a = data('abilities')[id], from = m.abil[id] || 0, to = save.abil[id].l; if (to > from) sum.abilities.push({ id, name: a ? a.name : id, icon: a && a.icon, from, to, ...(MD.Forms && from < wayAt() && to >= wayAt() && MD.Forms.has(id) ? { way: 'has learned a second way' } : {}) }); }
+    for (const id in save.abil) { const a = data('abilities')[id], from = m.abil[id] || 0, to = save.abil[id].l; if (to > from) sum.abilities.push({ id, name: a ? a.name : id, icon: a && a.icon, from, to, ...(MD.Forms && from < wayAt() && to >= wayAt() && MD.Forms.has(id) ? { way: 'has a second version' } : {}) }); }
     sum.abilities.sort((a, b) => (b.way ? 1 : 0) - (a.way ? 1 : 0));      // first in the list, which is cut off at nine
     const vl = (save.vocs[m.vocId] || { l: 0 }).l; if (vl > m.voc) { const v = data('vocations')[m.vocId]; sum.vocation = { id: m.vocId, name: v ? v.name : m.vocId, from: m.voc, to: vl }; }
     for (const id in save.deeds) { const d = data('deeds')[id]; if (d && !m.deeds[id]) sum.deeds.push({ id, name: d.name, icon: d.icon, mods: d.mods }); }
@@ -1024,7 +1069,7 @@
   const REST = 9;                                         // seconds between descents, as the app paces them
   /* marrow and gold per real second, from the best three of the last twenty descents */
   M.income = function () {
-    const h = save.history.filter(x => x.marrow > 0 || x.gold > 0).sort((a, b) => b.marrow / (b.rt + REST) - a.marrow / (a.rt + REST)).slice(0, 3);
+    const h = save.history.filter(x => !x.old && (x.marrow > 0 || x.gold > 0)).sort((a, b) => b.marrow / (b.rt + REST) - a.marrow / (a.rt + REST)).slice(0, 3);
     let marrow = 0, gold = 0, t = 0; for (const x of h) { marrow += x.marrow; gold += x.gold; t += x.rt + REST; }
     return t ? { marrow: marrow / t, gold: gold / t } : { marrow: 0, gold: 0 };
   };

@@ -10,7 +10,7 @@
     wall: '#a486c4', floor: '#4f8a4c', ceil: '#5a4480', trim: '#c8b0cc', fog: '#2a1838', torch: '#ec86b8', ambient: 0.33,
     propset: ['petstone', 'kennel', 'ballheap', 'fishbowl', 'pinklamp'], solid: ['petstone', 'kennel', 'ballheap', 'fishbowl', 'pinklamp'], music: { root: 48, scale: [0, 2, 4, 7, 9, 11], tempo: 84, mood: 'wistful' },
     layouts: { rooms: 2.4, loop: 2, maze: 1.6, hub: 1.2, twin: 0.8, cells: 0.4, hall: 0.6, cavern: 0, lair: 0.3 }, arenas: { den: 2, plain: 2, cross: 1 }, air: { c: '#e4b0ff', n: 34, s: 0.011, vy: -0.07, wob: 0.3, glow: 1 } };
-  B[17] = { id: 'cellars', band: 1, name: 'The Abbot’s Cellars', desc: 'The monks swore to give up everything but one thing. It is four miles long and mostly red.',
+  B[17] = { id: 'cellars', band: 1, name: 'The Abbot’s Cellars', desc: '',
     wall: '#7c2e62', floor: '#6a4a5c', ceil: '#3a1a34', trim: '#94487a', fog: '#200a24', torch: '#b4ee88', ambient: 0.28,
     propset: ['caskrack', 'bottlerack', 'winepress', 'demijohn', 'tasting'], solid: ['caskrack', 'bottlerack', 'winepress', 'demijohn', 'tasting'], music: { root: 38, scale: [0, 2, 3, 5, 7, 9, 10], tempo: 76, mood: 'swaying' },
     layouts: { gallery: 2.4, hall: 2.2, twin: 1.6, spiral: 1.4, hub: 1, rooms: 1, cavern: 0, lair: 0.3, cells: 0.4, maze: 0.8 }, arenas: { nave: 3, pillars: 2, cross: 1 }, air: { c: '#d8ff9a', n: 24, s: 0.008, vy: 0.03, wob: 0.34, glow: 1.1 } };
@@ -30,16 +30,16 @@
       desc: '' },
 
     /* 17 The Abbot's Cellars: large, unsteady, sentimental */
-    { id: 'cellars_friar', name: 'Merry friar', tag: 'two vows down', family: 'heretic', biome: 17, hp: 1.32, dmg: 1.24, speed: 0.55, armour: 0.5, type: 'phys', res: { fire: -25, venom: 25 }, weight: 1.2, pack: [1, 3], traits: ['stunning'],
-      desc: 'Took three vows. Cannot tell you which, at this hour, or say “vows”.' },
-    { id: 'cellars_cask', name: 'Thirsty cask', tag: 'there is one in every row', family: 'construct', biome: 17, hp: 1.68, dmg: 1.3, speed: 0.42, armour: 1.2, type: 'phys', res: { fire: -25, venom: 60, frost: 15 }, weight: 0.8, pack: [1, 2], traits: ['draining'],
-      desc: 'Holds two hundred gallons, or six novices. The cellar book says wine. The cellar book is being polite.' },
-    { id: 'cellars_grapes', name: 'Bunch of sour grapes', tag: 'never picked', family: 'aberration', biome: 17, hp: 0.96, dmg: 0.95, speed: 0.75, armour: 0.2, type: 'venom', res: { venom: 50, fire: -20, frost: -15 }, weight: 1.1, pack: [1, 2], traits: ['splitting'],
-      desc: 'Left on the vine at the last harvest. Says it never wanted to be wine, and says it often.' },
-    { id: 'cellars_spirit', name: 'Vintage spirit', tag: 'a good year for dying', family: 'undead', biome: 17, hp: 1.02, dmg: 1.3, speed: 0.6, armour: 0.2, type: 'frost', res: { frost: 40, shadow: 25, storm: -25 }, weight: 0.9, pack: [1, 2], traits: ['phasing', 'chilling'],
-      desc: 'Laid down in 1652 and never got up. Finds you young, earthy, and a little short in the finish.' },
-    { id: 'cellars_abbot', name: 'The Abbot', tag: 'nicely steeped', family: 'undead', biome: 17, boss: true, hp: 1.12, dmg: 1.18, speed: 0.5, armour: 0.9, type: 'phys', res: { venom: 50, fire: -25 }, weight: 1, pack: [1, 1], traits: ['stunning', 'summoner'],
-      desc: 'Fell into the great cask on a feast day. They threw him a rope. He asked for a cup.' }
+    { id: 'cellars_friar', name: 'Merry friar', tag: '', family: 'heretic', biome: 17, hp: 1.32, dmg: 1.24, speed: 0.55, armour: 0.5, type: 'phys', res: { fire: -25, venom: 25 }, weight: 1.2, pack: [1, 3], traits: ['stunning'],
+      desc: '' },
+    { id: 'cellars_cask', name: 'Thirsty cask', tag: '', family: 'construct', biome: 17, hp: 1.68, dmg: 1.3, speed: 0.42, armour: 1.2, type: 'phys', res: { fire: -25, venom: 60, frost: 15 }, weight: 0.8, pack: [1, 2], traits: ['draining'],
+      desc: '' },
+    { id: 'cellars_grapes', name: 'Bunch of sour grapes', tag: '', family: 'aberration', biome: 17, hp: 0.96, dmg: 0.95, speed: 0.75, armour: 0.2, type: 'venom', res: { venom: 50, fire: -20, frost: -15 }, weight: 1.1, pack: [1, 2], traits: ['splitting'],
+      desc: '' },
+    { id: 'cellars_spirit', name: 'Vintage spirit', tag: '', family: 'undead', biome: 17, hp: 1.02, dmg: 1.3, speed: 0.6, armour: 0.2, type: 'frost', res: { frost: 40, shadow: 25, storm: -25 }, weight: 0.9, pack: [1, 2], traits: ['phasing', 'chilling'],
+      desc: '' },
+    { id: 'cellars_abbot', name: 'The Abbot', tag: '', family: 'undead', biome: 17, boss: true, hp: 1.12, dmg: 1.18, speed: 0.5, armour: 0.9, type: 'phys', res: { venom: 50, fire: -25 }, weight: 1, pack: [1, 1], traits: ['stunning', 'summoner'],
+      desc: '' }
   ];
   for (const e of list) E[e.id] = Object.assign({ boss: false }, e);
 
@@ -48,62 +48,62 @@
   const pick = (label, o) => { const c = Object.assign({ label }, o); for (const k of ['win', 'lose']) if (Array.isArray(c[k])) c[k] = Object.assign({ t: c[k][0] }, c[k][1]); return c; };
   const meet = (id, art, name, o, text, idle, ...choices) => { D[id] = Object.assign({ id, art, name, w: 22, text, idle, choices, in: biome }, o); };
 
-  meet('shoebox', 'shoebox', 'A small funeral', { light: [0.7, 2.4, 0.6, '#ff9ccc', 0.05] },
-    '2 dead children bury a pet in a shoebox.', 0,
-    pick('Say a few words', { win: ['They pay you.', { xp: 3, marrow: 3 }] }),
+  meet('shoebox', 'shoebox', 'Pet funeral', { light: [0.7, 2.4, 0.6, '#ff9ccc', 0.05] },
+    'Two dead children bury their pet in a shoebox.', 0,
+    pick('Say a few words', { win: ['', { xp: 3, marrow: 3 }] }),
     pick('Check the pet', { odds: 55, help: ['luck', 28],
-      win: ['It sleeps on some coins.', { gold: 9, heal: 10 }],
-      lose: ['It wakes up and attacks.', { fight: { who: 'petscorner_hamster', n: 3, name: 'Previous hamster', hp: 0.7, pay: 1.3 } }] }),
-    pick('Tell a kind lie', { win: ['They believe you.', { buff: ['A white lie', 'paw', 3, [['luck', 'add', 8], ['allDamage', 'more', 6]]] }] }));
+      win: ['', { gold: 9, heal: 10 }],
+      lose: ['', { fight: { who: 'petscorner_hamster', n: 3, name: 'Previous hamster', hp: 0.7, pay: 1.3 } }] }),
+    pick('Tell a kind lie', { win: ['', { buff: ['White lie', 'paw', 3, [['luck', 'add', 8], ['allDamage', 'more', 6]]] }] }));
   meet('fetch', 'fetch', 'A dog with a ball', { light: [0.6, 2.4, 0.6, '#ff9ccc', 0.05] },
-    'A dead dog brings you a ball.', 0,
-    pick('Throw it', { win: ['It brings you a purse.', { gold: 4, marrow: 2 }] }),
+    '', 0,
+    pick('Throw it', { win: ['', { gold: 4, marrow: 2 }] }),
     pick('Pretend to throw it', { odds: 46, help: ['finesse', 34],
-      win: ['It leaves its hole unguarded.', { loot: 'cache', marrow: 4, gone: 1 }],
-      lose: ['It notices and attacks.', { fight: { who: 'petscorner_terrier', rank: 'elite', name: 'A dog who knows' } }] }),
-    pick('Throw it downstairs', { cost: { life: 8 }, win: ['You both run after it.', { skip: 1 }] }));
-  meet('birdcage', 'birdcage', 'A cage with a cloth on it', { light: [0.8, 2.2, 0.5, '#ffd0a0', 0.05] },
-    'A talking bird sits in a covered cage.', 1,
-    pick('Ask about the murder', { odds: 50, help: ['wit', 32],
-      win: ['It tells you where to look.', { marrow: 5, gold: 8 }],
-      lose: ['It screams and others come.', { fight: { who: 'petscorner_budgie', n: 3, name: 'Another witness', hp: 0.7, pay: 1.3 } }] }),
-    pick('Straighten the cloth', { win: ['You find a ring.', { gold: 3, xp: 3 }] }),
-    pick('Teach it to heckle', { cost: { gold: 4 }, win: ['It comes with you.', { buff: ['A heckler of your own', 'feather', 4, [['critChance', 'add', 6], ['allDamage', 'more', 7]]] }] }));
-  meet('tins', 'tins', 'The lady with the tins', { light: [0.7, 2.6, 0.7, '#ffb0b0', 0.06] },
-    'An old woman puts out food for dead pets.', 1,
-    pick('Let her call them', { odds: 52, help: ['luck', 30],
-      win: ['They keep you warm.', { heal: 45, xp: 3 }],
-      lose: ['They attack you.', { fight: { who: ['petscorner_hamster', 'petscorner_terrier'], n: 2, name: 'Somebody hungry', hp: 0.8, pay: 1.6 } }] }),
-    pick('Help her', { win: ['She shares the food.', { heal: 11, xp: 2 }] }),
-    pick('Buy a tin', { cost: { gold: 5 }, win: ['You eat it.', { buff: ['A glossy coat', 'paw', 5, [['maxHp', 'more', 8], ['moveSpeed', 'inc', 15]]] }] }));
+      win: ['', { loot: 'cache', marrow: 4, gone: 1 }],
+      lose: ['', { fight: { who: 'petscorner_terrier', rank: 'elite', name: 'A dog who knows' } }] }),
+    pick('Throw it downstairs', { cost: { life: 8 }, win: ['', { skip: 1 }] }));
+  meet('birdcage', 'birdcage', 'Covered birdcage', { light: [0.8, 2.2, 0.5, '#ffd0a0', 0.05] },
+    'A talking bird sits inside.', 1,
+    pick('Ask what it saw', { odds: 50, help: ['wit', 32],
+      win: ['', { marrow: 5, gold: 8 }],
+      lose: ['', { fight: { who: 'petscorner_budgie', n: 3, name: 'Another witness', hp: 0.7, pay: 1.3 } }] }),
+    pick('Straighten the cloth', { win: ['', { gold: 3, xp: 3 }] }),
+    pick('Buy the bird', { cost: { gold: 4 }, win: ['', { buff: ['Talking bird', 'feather', 4, [['critChance', 'add', 6], ['allDamage', 'more', 7]]] }] }));
+  meet('tins', 'tins', 'Old woman with tins', { light: [0.7, 2.6, 0.7, '#ffb0b0', 0.06] },
+    'She feeds dead pets.', 1,
+    pick('Let her call the pets', { odds: 52, help: ['luck', 30],
+      win: ['', { heal: 45, xp: 3 }],
+      lose: ['', { fight: { who: ['petscorner_hamster', 'petscorner_terrier'], n: 2, name: 'Somebody hungry', hp: 0.8, pay: 1.6 } }] }),
+    pick('Help feed them', { win: ['', { heal: 11, xp: 2 }] }),
+    pick('Buy a tin', { cost: { gold: 5 }, win: ['', { buff: ['Glossy coat', 'paw', 5, [['maxHp', 'more', 8], ['moveSpeed', 'inc', 15]]] }] }));
 
   biome = 17;
-  meet('tasting', 'tasting3', 'A tasting', { light: [0.8, 2.4, 0.6, '#8cf06a', 0.05], again: 'The same monk, the same three cups. He has forgotten which one was Brother Anselm, and so has Brother Anselm.' },
-    'A blindfolded monk has poured three cups. “One is the 1640,” he says. “One is vinegar. One is Brother Anselm.”', 1,
-    pick('Take the one on the left', { odds: 42, help: ['luck', 34],
-      win: ['The 1640. Plums, smoke, and having got away with something.', { heal: 25, buff: ['The good stuff', 'flask', 5, [['allDamage', 'more', 10], ['maxHp', 'more', 6]]] }],
-      lose: ['Vinegar. You tell him that it is lovely. He writes this down, and pours you another.', { hurt: 9, xp: 3 }] }),
-    pick('Say that you are working', { win: ['“So was Anselm,” he says, and finds you a piece of cheese that is older than the chapel.', { heal: 11, xp: 2 }] }),
-    pick('Drink all three', { cost: { life: 10 }, win: ['Plums, vinegar, and a quiet man who loved his garden. You know every door in the place now, and most of the psalms.', { map: 1, xp: 8 }] }));
-  meet('lent', 'lent', 'A voice in a cask', { again: 'The same cask, the same straw. “I did look out once,” says the voice. “I did not care for it.”' },
-    '“Is it still Lent?” says a voice inside a cask. There is a straw coming out of the bung. “I came in here for Lent.”', 1,
-    pick('Tell him that it is over', { odds: 50, help: ['wit', 32],
-      win: ['The lid lifts. A very pink man climbs out, asks which Lent, and gives you his savings, since he seems to have been dead.', { gold: 9, marrow: 6, gone: 1 }],
-      lose: ['“Whose turn is it, then?” he says. He is not on his own in there. He never said that he was.', { fight: { who: 'cellars_friar', n: 2, name: 'Pink friar', hp: 0.8, pay: 1.5 } }] }),
-    pick('Tell him that it has just begun', { win: ['A long sigh. A hand comes up and gives you something to look after until Easter.', { marrow: 3, xp: 3 }] }),
-    pick('Share the straw', { win: ['By the end you have told him everything, and he has told you where the abbot keeps it.', { heal: 22, gold: 7, curse: ['A little merry', 'flask', 2, [['moveSpeed', 'inc', -15], ['critChance', 'add', -3]]] }] }));
-  meet('angelshare', 'angelshare', 'The angel’s share', { light: [0.9, 2.6, 0.7, '#fff0b0', 0.05] },
-    'A small fat angel is asleep on a cask, with the tap in its mouth. It has come for two parts in every hundred.', 1,
+  meet('tasting', 'tasting3', 'Wine tasting', { light: [0.8, 2.4, 0.6, '#8cf06a', 0.05] },
+    'A monk poured three cups of wine.', 1,
+    pick('Take the left cup', { odds: 42, help: ['luck', 34],
+      win: ['', { heal: 25, buff: ['Good wine', 'flask', 5, [['allDamage', 'more', 10], ['maxHp', 'more', 6]]] }],
+      lose: ['', { hurt: 9, xp: 3 }] }),
+    pick('Decline the wine', { win: ['', { heal: 11, xp: 2 }] }),
+    pick('Drink all 3', { cost: { life: 10 }, win: ['', { map: 1, xp: 8 }] }));
+  meet('lent', 'lent', 'Voice in a cask', {},
+    'A man inside asks if Lent is over.', 1,
+    pick('Say it is over', { odds: 50, help: ['wit', 32],
+      win: ['', { gold: 9, marrow: 6, gone: 1 }],
+      lose: ['', { fight: { who: 'cellars_friar', n: 2, name: 'Pink friar', hp: 0.8, pay: 1.5 } }] }),
+    pick('Say it just began', { win: ['', { marrow: 3, xp: 3 }] }),
+    pick('Drink with him', { win: ['', { heal: 22, gold: 7, curse: ['Tipsy', 'flask', 2, [['moveSpeed', 'inc', -15], ['critChance', 'add', -3]]] }] }));
+  meet('angelshare', 'angelshare', 'Sleeping angel', { light: [0.9, 2.6, 0.7, '#fff0b0', 0.05] },
+    'It is drinking from a wine cask.', 1,
     pick('Wake it up', { odds: 48, help: ['resolve', 34],
-      win: ['It sits up, sees the time, and blesses everything within reach. You are within reach. So is the tap.', { ward: 22, xp: 5, marrow: 4 }],
-      lose: ['It wakes badly. For a small angel, it is a remarkable number of elbows.', { hurt: 13 }] }),
-    pick('Turn off the tap', { win: ['It smiles in its sleep. A feather comes loose, and somebody’s tithe falls out from behind it.', { gold: 4, xp: 3 }] }),
-    pick('Pay its tithe for it', { cost: { gold: 8 }, win: ['You sign the form with a cross, as you always have. Up there they take this for piety.', { buff: ['Good with the angels', 'wing', 5, [['dodge', 'add', 6], ['resAll', 'add', 8], ['luck', 'add', 6]]] }] }));
-  meet('treading', 'treading', 'The treading vat', {},
-    'Four pairs of feet are treading grapes in a vat. You look twice. There is nobody on top of them.', 2,
-    pick('Take your boots off and join in', { cost: { life: 9 }, win: ['Left, right, left. They are strict about the left. Nobody has led you so firmly since your wedding.', { buff: ['In step', 'boots', 5, [['attackSpeed', 'more', 9], ['moveSpeed', 'inc', 15]]] }] }),
-    pick('See what is at the bottom', { odds: 52, help: ['finesse', 32],
-      win: ['Skins, pips, and a great many toe rings.', { gold: 12, marrow: 4 }],
-      lose: ['You have been stepped on by professionals.', { hurt: 12, xp: 2 }] }),
-    pick('Clap in time', { win: ['They get faster, finish on a jump, and stand there steaming. You throw them a coin. They kick back two.', { gold: 3, xp: 3 }] }));
+      win: ['', { ward: 22, xp: 5, marrow: 4 }],
+      lose: ['', { hurt: 13 }] }),
+    pick('Turn off the tap', { win: ['', { gold: 4, xp: 3 }] }),
+    pick('Pay its tithe', { cost: { gold: 8 }, win: ['', { buff: ['Angel’s favor', 'wing', 5, [['dodge', 'add', 6], ['resAll', 'add', 8], ['luck', 'add', 6]]] }] }));
+  meet('treading', 'treading', 'Grape vat', {},
+    'Bodiless feet are treading grapes.', 2,
+    pick('Join in', { cost: { life: 9 }, win: ['', { buff: ['In step', 'boots', 5, [['attackSpeed', 'more', 9], ['moveSpeed', 'inc', 15]]] }] }),
+    pick('Search the bottom', { odds: 52, help: ['finesse', 32],
+      win: ['', { gold: 12, marrow: 4 }],
+      lose: ['', { hurt: 12, xp: 2 }] }),
+    pick('Clap along', { win: ['', { gold: 3, xp: 3 }] }));
 })(typeof window !== 'undefined' ? window : globalThis);

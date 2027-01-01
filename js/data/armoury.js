@@ -42,7 +42,7 @@
     'Rusty cleaver|Kitchen cleaver|Butcher cleaver|Tripe cleaver|Jawbone cleaver|Banquet cleaver|Cold cut cleaver|Last supper');
 
   base('leftknife', 'offhand', 'dagger', 'dagger', 8, [['weaponDamage', 'add', 0.45], ['doubleStrike', 'add', 4], ['dodge', 'add', 1.5]],
-    'Paring knife|Left hand knife|Parrying dagger|Swordbreaker|Rib shiv|Duelling dagger|Glass dagger|Other whisper');
+    'Paring knife|Left hand knife|Parrying dagger|Swordbreaker|Rib shiv|Dueling dagger|Glass dagger|Other whisper');
   base('colleague', 'offhand', 'skull', 'skull', 8, [['spellPower', 'add', 1.1], ['minionDamage', 'inc', 14], ['resShadow', 'add', 5]],
     'Cracked skull|Clerk’s skull|Polished skull|Copper-capped skull|Carved skull|Gilded skull|Frozen skull|Skull that hums');
   base('saint', 'offhand', 'idol', 'pray', 8, [['ward', 'add', 3], ['resAll', 'add', 3], ['maxHp', 'inc', 4], ['shrinePower', 'inc', 12]],
@@ -92,7 +92,7 @@
   pre('pious', 'W4 A3 R2', 'Pious|Consecrated|Exorcising', [['vsUndead', 'inc', 8], ['vsDemon', 'inc', 8]]);
   pre('hunting', 'W4 A3 B2', 'Hunting|Trapping|Taxidermist’s', [['vsBeast', 'inc', 8], ['vsAberration', 'inc', 8]]);
   pre('dismantling', 'W4 A3 G2', 'Prying|Dismantling|Iconoclastic', [['vsConstruct', 'inc', 8], ['vsHeretic', 'inc', 8]]);
-  pre('titled', 'W3 H4 A3', 'Duelling|Titled|Regicidal', [['bossDamage', 'inc', 6], ['eliteDamage', 'inc', 5]], 5);
+  pre('titled', 'W3 H4 A3', 'Dueling|Titled|Regicidal', [['bossDamage', 'inc', 6], ['eliteDamage', 'inc', 5]], 5);
   // standing still
   pre('braced', 'O6 G4', 'Braced|Riveted|Welded', [['blockPower', 'add', 2.5], ['block', 'add', 1.2]]);
   pre('bristling', 'O4 C5 H3', 'Bristling|Spined|Porcupine', [['thorns', 'add', 0.9], ['armour', 'add', 1.1]]);
@@ -149,8 +149,8 @@
   uniq('secondthoughts', 'flail', 8, 'Second thoughts', 'The first swing is only a question.', [['weaponDamage', 'add', 2], ['comboDamage', 'add', 6], ['attackSpeed', 'inc', 10], ['stunChance', 'add', 5]]);
   uniq('everyoneturn', 'flail', 28, 'Everyone gets a turn', 'It goes round. So does the room.', [['weaponDamage', 'add', 2.2], ['block', 'add', 10], ['thornsPct', 'add', 50], ['armour', 'inc', 30], ['comboDamage', 'add', 4]]);
   uniq('griefchain', 'flail', 42, 'Grief, on a chain', 'You keep throwing it away. It keeps coming back.', [['weaponDamage', 'add', 2.6], ['comboDamage', 'add', 8], ['bossDamage', 'inc', 40], ['attackSpeed', 'inc', -10]]);
-  uniq('returned', 'crossbow', 8, 'Returned to sender', 'Postage was paid in full.', [['weaponDamage', 'add', 3], ['openerDamage', 'inc', 90], ['overkill', 'add', 45], ['critMulti', 'add', 35]]);
-  uniq('onegoodshot', 'crossbow', 32, 'One good shot', 'There was no budget for a second.', [['weaponDamage', 'add', 4], ['ks_perfectEdge', 'add', 1], ['critChance', 'add', 16], ['penetration', 'add', 30], ['attackSpeed', 'more', -12]]);
+  uniq('returned', 'crossbow', 8, 'Returned to sender', 'Postage was paid in full.', [['hd_returned', 'add', 1], ['weaponDamage', 'add', 3], ['overkill', 'add', 45], ['critMulti', 'add', 35]]);
+  uniq('onegoodshot', 'crossbow', 32, 'One good shot', 'There was no budget for a second.', [['hd_onegoodshot', 'add', 1], ['attackSpeed', 'more', -50], ['attackDamage', 'more', 250], ['weaponDamage', 'add', 4], ['penetration', 'add', 30]]);
   uniq('castleletter', 'crossbow', 46, 'A letter to the castle', 'It is on fire, which is most of the message.', [['weaponDamage', 'add', 1.8], ['flatFire', 'add', 2], ['burnChance', 'add', 35], ['ks_wildfire', 'add', 1], ['fireDamage', 'inc', 35]]);
   uniq('baton', 'wand', 8, 'The conductor is dead', 'Nobody has told the orchestra.', [['weaponDamage', 'add', 0.8], ['spellPower', 'add', 3], ['spellEcho', 'add', 16], ['cooldownRate', 'inc', 20], ['mana', 'add', 8]]);
   uniq('chalkstub', 'wand', 24, 'Stub of chalk', 'Every circle in the parish was drawn with it. Two of them worked.', [['spellPower', 'add', 2.4], ['ks_timeDebt', 'add', 1], ['manaCost', 'inc', -20], ['spellDamage', 'inc', 35], ['wit', 'add', 5]]);
@@ -160,12 +160,12 @@
   uniq('houseofash', 'censer', 44, 'House of ash', 'Swept daily. Still ash.', [['flatFire', 'add', 2], ['ks_vampire', 'add', 1], ['lifesteal', 'add', 2.5], ['burnPower', 'inc', 60], ['fireDamage', 'inc', 30]]);
   uniq('deadringer', 'bell', 8, 'Dead ringer', 'It sounds exactly like him.', [['weaponDamage', 'add', 1.6], ['minionCount', 'add', 1], ['minionSpeed', 'inc', 35], ['stunChance', 'add', 6]]);
   uniq('passingbell', 'bell', 26, 'The passing bell', 'Nine strokes for a man, six for a woman, one for the bill.', [['spellPower', 'add', 2], ['minionCount', 'add', 2], ['minionGuard', 'add', 18], ['maxHp', 'inc', 18], ['attackDamage', 'inc', -20]]);
-  uniq('noanswer', 'bell', 42, 'No answer', 'You rang. Something down there let it ring.', [['weaponDamage', 'add', 2.8], ['ks_loneWolf', 'add', 1], ['minionCount', 'add', 2], ['stunChance', 'add', 10], ['shadowDamage', 'inc', 35]]);
+  uniq('noanswer', 'bell', 42, 'No answer', 'You rang. Something down there let it ring.', [['hd_noanswer', 'add', 1], ['ks_loneWolf', 'add', 1], ['weaponDamage', 'add', 2], ['minionCount', 'add', 2], ['stunChance', 'add', 10]]);
   uniq('motherlode', 'pickaxe', 10, 'Motherlode', 'She was down there somewhere.', [['weaponDamage', 'add', 2.4], ['goldGain', 'more', 25], ['chestChance', 'add', 15], ['itemFind', 'inc', 35], ['penetration', 'add', 10]]);
   uniq('canary', 'pickaxe', 22, 'The canary’s opinion', 'It stopped singing. That was the opinion.', [['weaponDamage', 'add', 2.4], ['trapDodge', 'add', 40], ['resVenom', 'add', 35], ['dodge', 'add', 7], ['critChance', 'add', 9]]);
   uniq('bedrock', 'pickaxe', 40, 'Argument with bedrock', 'Bedrock has conceded several points.', [['weaponDamage', 'add', 3], ['penetration', 'add', 50], ['vsConstruct', 'inc', 60], ['comboDamage', 'add', 4]]);
   uniq('sundayroast', 'cleaver', 8, 'The Sunday roast', 'Serves six. Has served six.', [['weaponDamage', 'add', 2], ['killHealPct', 'add', 5], ['executeAt', 'add', 9], ['vigor', 'add', 4]]);
-  uniq('neverwashed', 'cleaver', 22, 'Never been washed', 'The flavour is historical.', [['weaponDamage', 'add', 1.8], ['poisonChance', 'add', 45], ['poisonPower', 'inc', 50], ['healPower', 'inc', -20]]);
+  uniq('neverwashed', 'cleaver', 22, 'Never been washed', 'The flavor is historical.', [['weaponDamage', 'add', 1.8], ['poisonChance', 'add', 45], ['poisonPower', 'inc', 50], ['healPower', 'inc', -20]]);
   uniq('housespecial', 'cleaver', 38, 'House special', 'Do not ask what is in it. Ask who.', [['weaponDamage', 'add', 2], ['ks_openWounds', 'add', 1], ['bleedChance', 'add', 25], ['poisonChance', 'add', 25], ['attackSpeed', 'inc', 12]]);
 
   uniq('otherhand', 'leftknife', 10, 'What the other hand was doing', 'Nobody was watching it. That was the idea.', [['weaponDamage', 'add', 0.7], ['doubleStrike', 'add', 18], ['critChance', 'add', 5]]);
@@ -198,10 +198,10 @@
   uniq('clayfeet', 'boots_plate', 10, 'Feet of clay', 'Excellent feet. Terrible swimmer.', [['armour', 'add', 4], ['stunResist', 'add', 40], ['block', 'add', 5], ['vigor', 'add', 5]]);
   uniq('onehole', 'helm_leather', 32, 'Bag with one eyehole', 'Cut in a hurry, by somebody else.', [['critChance', 'add', 8], ['openerDamage', 'inc', 45], ['bossDamage', 'inc', 25], ['lightRadius', 'inc', -20]]);
   uniq('borrowedteeth', 'beads', 12, 'String of borrowed teeth', 'They are all on loan. Nobody has asked for one back.', [['minionDamage', 'inc', 30], ['spellDamage', 'inc', 25], ['killHealPct', 'add', 3], ['mana', 'add', 6]]);
-  uniq('oneofeach', 'bandolier', 14, 'One of each', 'The labels washed off. Dealer’s choice.', [['flatFrost', 'add', 0.7], ['flatStorm', 'add', 0.7], ['chillChance', 'add', 12], ['shockChance', 'add', 12], ['burnChance', 'add', 12], ['statusDuration', 'inc', 25]]);
-  uniq('donotshake', 'bandolier', 36, 'Do not shake', 'Underlined twice, in two different hands.', [['flatFire', 'add', 1], ['fireDamage', 'inc', 40], ['overkill', 'add', 60], ['burnPower', 'inc', 50], ['damageTaken', 'inc', 6]]);
+  uniq('oneofeach', 'bandolier', 14, 'One of each', 'The labels washed off. Dealer’s choice.', [['hd_oneofeach', 'add', 1], ['maxHp', 'add', 10], ['burnChance', 'add', 20], ['shockChance', 'add', 20]]);
+  uniq('donotshake', 'bandolier', 36, 'Do not shake', 'Underlined twice, in two different hands.', [['hd_donotshake', 'add', 1], ['maxHp', 'add', 10], ['flatFire', 'add', 1]]);
   uniq('usedonce', 'belt', 30, 'Used once', 'One careful owner.', [['maxHp', 'add', 7], ['executeAt', 'add', 7], ['lastStand', 'add', 18], ['resolve', 'add', 5]]);
-  uniq('belfryrope', 'sash', 22, 'The belfry rope', 'Pull it and count who turns up.', [['minionCount', 'add', 1], ['minionSpeed', 'inc', 30], ['stunResist', 'add', 40], ['ward', 'add', 4]]);
+  uniq('belfryrope', 'sash', 22, 'The belfry rope', 'Pull it and count who turns up.', [['hd_belfryrope', 'add', 1], ['maxHp', 'add', 12], ['minionCount', 'add', 1], ['stunResist', 'add', 40]]);
   uniq('withmeals', 'vial', 18, 'To be taken with meals', 'Three drops, it said. He took the bottle.', [['poisonChance', 'add', 15], ['poisonPower', 'inc', 60], ['venomDamage', 'inc', 35], ['lifesteal', 'add', 2.5], ['maxHp', 'inc', -5]]);
   uniq('mixedtears', 'vial', 36, 'Tears, assorted', 'Some of them are even yours.', [['ks_vampire', 'add', 1], ['healPower', 'inc', 35], ['lifesteal', 'add', 2], ['ward', 'add', 4]]);
   uniq('burnedhouse', 'key', 10, 'Key to a house that burned', 'It still fits the door. The door is all there is.', [['chestChance', 'add', 25], ['secretChance', 'add', 25], ['itemFind', 'inc', 45], ['trapDodge', 'add', 25]]);
@@ -216,7 +216,7 @@
 
   /* ==================== sets: percentages only, since a set bonus has no item level ==================== */
   const T = I.sets;
-  const set = (id, name, desc, pieces, bonuses) => { T[id] = { id, name, desc, pieces: Object.fromEntries(Object.entries(pieces).map(([slot, v]) => [slot, { slot, base: v[0], name: v[1] }])), bonuses }; };
+  const set = (id, name, desc, pieces, bonuses) => { T[id] = { id, name, desc, pieces: Object.fromEntries(Object.entries(pieces).map(([slot, v]) => [slot, { slot, base: v[0], name: v[1] }])), bonuses: I.setBonuses(bonuses) }; };
 
   set('harvesthome', 'Harvest home', 'Bring everything in before dark.',
     { weapon: ['scythe', 'The gleaner'], helm: ['helm_leather', 'Straw hat'], gloves: ['gloves_claws', 'Threshing hooks'], belt: ['belt', 'Baling twine'], boots: ['boots_leather', 'Field boots'] },
@@ -240,59 +240,59 @@
     { weapon: ['pickaxe', 'First refusal'], helm: ['helm_plate', 'Hat with a candle on'], belt: ['belt', 'Tool belt'], amulet: ['key', 'Strongbox key'], ring: ['signet', 'Fool’s signet'] },
     { 2: [['goldGain', 'inc', 25], ['penetration', 'add', 8]], 3: [['chestChance', 'add', 12], ['armour', 'inc', 25]], 4: [['ks_miser', 'add', 1], ['goldGain', 'more', 20]] });
   set('backkitchen', 'The back kitchen', 'The inspector came round. He is in the stew.',
-    { weapon: ['cleaver', 'Chef’s favourite'], offhand: ['meathook', 'Larder rail'], gloves: ['gloves_leather', 'Oven gloves'], belt: ['bandolier', 'Spice rack'], amulet: ['vial', 'Stock'] },
+    { weapon: ['cleaver', 'Chef’s favorite'], offhand: ['meathook', 'Larder rail'], gloves: ['gloves_leather', 'Oven gloves'], belt: ['bandolier', 'Spice rack'], amulet: ['vial', 'Stock'] },
     { 2: [['poisonChance', 'add', 12], ['killHealPct', 'add', 2]], 3: [['executeAt', 'add', 4], ['poisonPower', 'inc', 35]], 4: [['ks_plague', 'add', 1], ['attackDamage', 'more', 15]] });
   set('understudy', 'The understudy', 'Knows every part. Has been waiting.',
     { weapon: ['sword', 'Stage left'], offhand: ['leftknife', 'Stage right'], helm: ['helm_leather', 'The other mask'], chest: ['chest_leather', 'Borrowed costume'], boots: ['boots_leather', 'Quick exit'] },
     { 2: [['doubleStrike', 'add', 6], ['dodge', 'add', 3]], 3: [['attackSpeed', 'inc', 12], ['critChance', 'add', 5]], 4: [['ks_ghostStep', 'add', 1], ['doubleStrike', 'add', 10], ['dodge', 'add', 5]] });
   set('emptychair', 'The empty chair', 'Set a place for it. It is only polite.',
-    { offhand: ['saint', 'Guest of honour'], helm: ['helm_crown', 'Party hat'], chest: ['chest_leather', 'Best coat'], amulet: ['locket', 'The missing face'], ring: ['band', 'Napkin ring'] },
+    { offhand: ['saint', 'Guest of honor'], helm: ['helm_crown', 'Party hat'], chest: ['chest_leather', 'Best coat'], amulet: ['locket', 'The missing face'], ring: ['band', 'Napkin ring'] },
     { 2: [['resAll', 'add', 6], ['maxHp', 'inc', 10]], 3: [['healPower', 'inc', 20], ['attackSpeed', 'inc', 12]], 4: [['ks_loneWolf', 'add', 1], ['minionCount', 'add', 1], ['damageTaken', 'more', -10]] });
 
   /* ==================== disciplines: one per weapon type ==================== */
   const D = MD.DATA.disciplines;
   if (D) {
-    const disc = (id, type, name, desc, mods, ...marks) => { D[id] = { id, name, icon: type, group: 'Arms', desc, on: { ['hits_' + type]: 0.8 }, mods, marks: marks.map((m, i) => ({ lvl: [10, 25, 50, 100][i], name: m[0], mods: m[1] })) }; };
-    disc('scythework', 'scythe', 'Scythework', 'From the hip, and mind your own ankles.', [['physDamage', 'inc', 0.5], ['cleave', 'inc', 0.5]],
-      ['Neat rows', [['cleave', 'add', 6]]],
-      ['Nothing left standing', [['killHealPct', 'add', 1.5]]],
-      ['Only stubble', [['cleave', 'add', 10], ['physDamage', 'inc', 20]]],
-      ['The field is empty', [['attackDamage', 'more', 18], ['cleave', 'add', 12]]]);
-    disc('flailwork', 'flail', 'Flailwork', 'Everything is in reach, including you.', [['attackDamage', 'inc', 0.6], ['comboDamage', 'inc', 0.8]],
-      ['Hits only strangers', [['comboDamage', 'add', 0.8]]],
-      ['Finds the rhythm', [['attackSpeed', 'inc', 8]]],
-      ['Goes round corners', [['penetration', 'add', 10], ['comboDamage', 'add', 1.2]]],
-      ['It swings you', [['comboDamage', 'add', 3], ['attackDamage', 'more', 15]]]);
-    disc('boltwork', 'crossbow', 'Crossbow drill', 'Wind, wait, regret nothing, wind again.', [['openerDamage', 'inc', 0.8], ['critMulti', 'inc', 0.4]],
-      ['Keeps all ten fingers', [['attackSpeed', 'inc', 6]]],
-      ['Allows for the wind', [['critChance', 'add', 4]]],
-      ['Two with one', [['overkill', 'add', 25], ['penetration', 'add', 8]]],
-      ['Never needs a second', [['critMulti', 'add', 45], ['attackDamage', 'more', 15]]]);
-    disc('wandwork', 'wand', 'Wandwork', 'It is all in the wrist, and in what the wrist is holding.', [['spellDamage', 'inc', 0.5], ['cooldownRate', 'inc', 0.3]],
-      ['Stops waving it about', [['manaRegen', 'inc', 12]]],
-      ['Points it on purpose', [['spellEcho', 'add', 4]]],
-      ['Barely moves', [['cooldownRate', 'inc', 12], ['spellDamage', 'inc', 20]]],
-      ['Thinks it, and it happens', [['spellEcho', 'add', 8], ['spellDamage', 'more', 15]]]);
-    disc('censercraft', 'censer', 'Censer service', 'Swing it gently. Then less gently.', [['burnPower', 'inc', 0.8], ['ward', 'inc', 0.5]],
-      ['Stops coughing', [['resFire', 'add', 6]]],
-      ['Good thick smoke', [['burnChance', 'add', 8]]],
-      ['Blesses the roof too', [['ward', 'inc', 25], ['wardRegen', 'add', 1]]],
-      ['Holy, mostly', [['fireDamage', 'more', 18], ['ward', 'more', 15]]]);
-    disc('handbells', 'bell', 'Handbells', 'Ring it and somebody always comes. That is the trouble.', [['minionDamage', 'inc', 0.8], ['attackDamage', 'inc', 0.3]],
-      ['Somebody answers', [['minionCount', 'add', 1]]],
-      ['They know the tune', [['minionSpeed', 'inc', 10]]],
-      ['A full peal', [['minionDamage', 'inc', 30], ['stunChance', 'add', 4]]],
-      ['The whole parish', [['minionCount', 'add', 1], ['minionDamage', 'more', 18]]]);
-    disc('pickwork', 'pickaxe', 'Pickwork', 'Rock or skull, you start with the crack.', [['physDamage', 'inc', 0.6], ['goldGain', 'inc', 0.3]],
-      ['Swings from the knees', [['penetration', 'add', 5]]],
-      ['Hears the hollow bits', [['secretChance', 'add', 4], ['chestChance', 'add', 4]]],
-      ['Reads the grain', [['penetration', 'add', 10], ['physDamage', 'inc', 20]]],
-      ['Out the other side', [['penetration', 'add', 12], ['physDamage', 'more', 18]]]);
-    disc('jointing', 'cleaver', 'Jointing', 'Everything is a joint if you are confident.', [['attackDamage', 'inc', 0.4], ['poisonPower', 'inc', 0.7]],
-      ['Good with bones', [['poisonChance', 'add', 6]]],
-      ['Eats at the block', [['killHealPct', 'add', 1.5]]],
-      ['Prime cuts', [['executeAt', 'add', 3], ['poisonPower', 'inc', 25]]],
-      ['Nose to tail', [['executeAt', 'add', 3], ['attackDamage', 'more', 18]]]);
+    const disc = (id, type, name, mods, ...marks) => { D[id] = { id, name, icon: type, group: 'Arms', desc: '', on: { ['hits_' + type]: 0.8 }, mods, marks: marks.map((m, i) => ({ lvl: [10, 25, 50, 100][i], name: '', mods: m })) }; };
+    disc('scythework', 'scythe', 'Scythework', [['physDamage', 'inc', 0.5], ['cleave', 'inc', 0.5]],
+      [['cleave', 'add', 6]],
+      [['killHealPct', 'add', 1.5]],
+      [['cleave', 'add', 10], ['physDamage', 'inc', 20]],
+      [['attackDamage', 'more', 18], ['cleave', 'add', 12]]);
+    disc('flailwork', 'flail', 'Flailwork', [['attackDamage', 'inc', 0.6], ['comboDamage', 'inc', 0.8]],
+      [['comboDamage', 'add', 0.8]],
+      [['attackSpeed', 'inc', 8]],
+      [['penetration', 'add', 10], ['comboDamage', 'add', 1.2]],
+      [['comboDamage', 'add', 3], ['attackDamage', 'more', 15]]);
+    disc('boltwork', 'crossbow', 'Crossbow drill', [['openerDamage', 'inc', 0.8], ['critMulti', 'inc', 0.4]],
+      [['attackSpeed', 'inc', 6]],
+      [['critChance', 'add', 4]],
+      [['overkill', 'add', 25], ['penetration', 'add', 8]],
+      [['critMulti', 'add', 45], ['attackDamage', 'more', 15]]);
+    disc('wandwork', 'wand', 'Wandwork', [['spellDamage', 'inc', 0.5], ['cooldownRate', 'inc', 0.3]],
+      [['manaRegen', 'inc', 12]],
+      [['spellEcho', 'add', 4]],
+      [['cooldownRate', 'inc', 12], ['spellDamage', 'inc', 20]],
+      [['spellEcho', 'add', 8], ['spellDamage', 'more', 15]]);
+    disc('censercraft', 'censer', 'Censer service', [['burnPower', 'inc', 0.8], ['ward', 'inc', 0.5]],
+      [['resFire', 'add', 6]],
+      [['burnChance', 'add', 8]],
+      [['ward', 'inc', 25], ['wardRegen', 'add', 1]],
+      [['fireDamage', 'more', 18], ['ward', 'more', 15]]);
+    disc('handbells', 'bell', 'Handbells', [['minionDamage', 'inc', 0.8], ['attackDamage', 'inc', 0.3]],
+      [['minionCount', 'add', 1]],
+      [['minionSpeed', 'inc', 10]],
+      [['minionDamage', 'inc', 30], ['stunChance', 'add', 4]],
+      [['minionCount', 'add', 1], ['minionDamage', 'more', 18]]);
+    disc('pickwork', 'pickaxe', 'Pickwork', [['physDamage', 'inc', 0.6], ['goldGain', 'inc', 0.3]],
+      [['penetration', 'add', 5]],
+      [['secretChance', 'add', 4], ['chestChance', 'add', 4]],
+      [['penetration', 'add', 10], ['physDamage', 'inc', 20]],
+      [['penetration', 'add', 12], ['physDamage', 'more', 18]]);
+    disc('jointing', 'cleaver', 'Jointing', [['attackDamage', 'inc', 0.4], ['poisonPower', 'inc', 0.7]],
+      [['poisonChance', 'add', 6]],
+      [['killHealPct', 'add', 1.5]],
+      [['executeAt', 'add', 3], ['poisonPower', 'inc', 25]],
+      [['executeAt', 'add', 3], ['attackDamage', 'more', 18]]);
   }
 
   /* what trains them, in the words the disciplines panel uses */

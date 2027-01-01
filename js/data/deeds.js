@@ -15,30 +15,30 @@
   /* ---------- how deep ---------- */
   group = 'Depth';
   ladder('depth', 'stairs', { stat: 'maxFloor' }, 'Reach floor {n}.', [
-    [2, 'It gets worse', [['maxHp', 'add', 3]], 'Reach floor {n}.'],
+    [2, 'It gets worse', [['maxHp', 'add', 3]]],
     [5, 'Past the easy ones', [['allDamage', 'inc', 4]]],
-    [10, 'End of the Field', [['marrowGain', 'inc', 5]], 'Reach floor {n}.'],
+    [10, 'End of the Field', [['marrowGain', 'inc', 5]]],
     [20, 'Bottom of the garden', [['allDamage', 'inc', 6], ['maxHp', 'inc', 4]]],
     [30, 'Below the waterline', [['marrowGain', 'inc', 6]]],
     [40, 'Well done, both sides', [['resFire', 'add', 5], ['allDamage', 'inc', 6]]],
     [50, 'Cold feet', [['resFrost', 'add', 5], ['maxHp', 'inc', 6]]],
     [60, 'Among the saints', [['marrowGain', 'inc', 8]]],
     [80, 'An audience below', [['allDamage', 'more', 6], ['maxHp', 'more', 6]]],
-    [100, 'Further down than down', [['marrowGain', 'more', 10], ['allDamage', 'more', 8]], 'Reach floor {n}. The architect stopped at eighty.'],
+    [100, 'Further down than down', [['marrowGain', 'more', 10], ['allDamage', 'more', 8]]],
     [150, 'Echo of an echo', [['allDamage', 'more', 10], ['maxHp', 'more', 10]]]
   ]);
-  ladder('floors', 'door', { counter: 'floors' }, 'Clear {n} floors in all.', [
+  ladder('floors', 'door', { counter: 'floors' }, 'Clear {n} total floors.', [
     [25, 'Commuter', [['moveSpeed', 'inc', 3]]],
     [250, 'Season ticket', [['moveSpeed', 'inc', 4], ['restHeal', 'add', 2]]],
     [2500, 'Part of the furniture', [['startFloor', 'add', 1]]]
   ]);
   ladder('bosses', 'crown', { counter: 'bossKills' }, 'Kill {n} bosses or wardens.', [
-    [1, 'Above your station', [['bossDamage', 'inc', 5]], 'Kill a boss or a warden. Any one will do.'],
+    [1, 'Above your station', [['bossDamage', 'inc', 5]], 'Kill one boss or warden.'],
     [10, 'Vacancy at the top', [['bossDamage', 'inc', 6]]],
     [50, 'Kingbreaker', [['bossMarrow', 'inc', 12]]],
     [250, 'Regime change', [['bossDamage', 'more', 8], ['bossMarrow', 'inc', 15]]]
   ]);
-  ladder('runs', 'hourglass', { counter: 'runs' }, 'Start {n} descents.', [
+  ladder('runs', 'hourglass', { counter: 'runs' }, 'Start {n} runs.', [
     [10, 'Nothing better to do', [['xpGain', 'inc', 4]]],
     [100, 'Creature of habit', [['startLevel', 'add', 1]]],
     [500, 'This is just your life now', [['xpGain', 'inc', 10], ['startLevel', 'add', 1]]]
@@ -53,7 +53,7 @@
     [10000, 'Whole county', [['allDamage', 'inc', 8]]],
     [100000, 'You may need more land', [['allDamage', 'more', 8]]]
   ]);
-  ladder('runkills', 'skulls', { stat: 'bestRunKills' }, 'Kill {n} enemies in a single descent.', [
+  ladder('runkills', 'skulls', { stat: 'bestRunKills' }, 'Kill {n} enemies in one run.', [
     [3, 'Better than last time', [['maxHp', 'add', 3]]],
     [10, 'On a roll', [['attackSpeed', 'inc', 2]]],
     [40, 'Busy evening', [['attackSpeed', 'inc', 3]]],
@@ -63,7 +63,7 @@
   ]);
   ladder('elites', 'star', { counter: 'eliteKills' }, 'Kill {n} elites.', [
     [5, 'Nothing special', [['eliteDamage', 'inc', 5]]],
-    [60, 'Levelled', [['eliteDamage', 'inc', 8]]],
+    [60, 'Leveled', [['eliteDamage', 'inc', 8]]],
     [1000, 'Everyone is equal now', [['eliteDamage', 'inc', 12], ['eliteChance', 'add', 2]]]
   ]);
   ladder('undead', 'bone', { counter: 'kills_undead' }, 'Kill {n} undead.', [
@@ -91,7 +91,7 @@
     [2000, 'Not luck, then', [['critMulti', 'add', 8]]],
     [40000, 'Frankly rude', [['critChance', 'add', 2], ['critMulti', 'add', 12]]]
   ]);
-  ladder('multikills', 'cleave', { counter: 'multikills' }, 'Kill several enemies with one blow {n} times.', [
+  ladder('multikills', 'cleave', { counter: 'multikills' }, 'Kill 2+ enemies at once {n} times.', [
     [10, 'Family discount', [['cleave', 'add', 2]]],
     [500, 'Bulk order', [['cleave', 'add', 4]]]
   ]);
@@ -120,7 +120,7 @@
   group = 'Elements';
   ladder('bleeds', 'blood', { counter: 'bleeds' }, 'Cause {n} bleeds.', [
     [200, 'Mop', [['bleedPower', 'inc', 5]]], [15000, 'Bigger mop', [['bleedPower', 'inc', 10], ['bleedChance', 'add', 3]]]]);
-  ladder('burns', 'flame', { counter: 'burns' }, 'Set {n} enemies alight.', [
+  ladder('burns', 'flame', { counter: 'burns' }, 'Set {n} enemies on fire.', [
     [200, 'Warm welcome', [['burnPower', 'inc', 5]]], [15000, 'Known to the fire brigade', [['burnPower', 'inc', 10], ['burnChance', 'add', 3]]]]);
   ladder('poisons', 'venom', { counter: 'poisons' }, 'Poison enemies {n} times.', [
     [200, 'House special', [['poisonPower', 'inc', 5]]], [15000, 'Banned from catering', [['poisonPower', 'inc', 10], ['poisonChance', 'add', 3]]]]);
@@ -156,20 +156,20 @@
     [2500, 'Nobody home', [['block', 'add', 2], ['armour', 'inc', 4]]],
     [25000, 'Moved away years ago', [['blockPower', 'add', 4], ['armour', 'inc', 8]]]
   ]);
-  ladder('ward', 'candle', { counter: 'wardAbsorbed' }, 'Let ward soak up {n}% of your life, in total.', [
+  ladder('ward', 'candle', { counter: 'wardAbsorbed' }, 'Absorb {n}% of life with ward.', [
     [1000, 'Well lit', [['ward', 'inc', 6]]],
     [30000, 'Blinding, really', [['ward', 'inc', 14]]]
   ]);
-  ladder('brink', 'heart', { counter: 'lowHpTime' }, 'Spend {n} seconds under 35% life.', [
-    [60, 'A bad minute', [['lastStand', 'add', 2]], 'Spend a minute under 35% life, in total.'],
-    [900, 'A bad quarter of an hour', [['lastStand', 'add', 3]], 'Spend fifteen minutes under 35% life, in total.'],
-    [3600, 'A bad hour', [['desperateDamage', 'inc', 15], ['lastStand', 'add', 3]], 'Spend an hour under 35% life, in total.']
+  ladder('brink', 'heart', { counter: 'lowHpTime' }, 'Spend {n}s under 35% life.', [
+    [60, 'A bad minute', [['lastStand', 'add', 2]], 'Spend 60s under 35% life.'],
+    [900, 'A bad quarter of an hour', [['lastStand', 'add', 3]], 'Spend 15m under 35% life.'],
+    [3600, 'A bad hour', [['desperateDamage', 'inc', 15], ['lastStand', 'add', 3]], 'Spend 60m under 35% life.']
   ]);
   ladder('flasks', 'flask', { counter: 'flasks' }, 'Drink {n} flasks.', [
     [25, 'Social drinker', [['flaskHeal', 'add', 2]]],
     [500, 'Antisocial drinker', [['flaskHeal', 'add', 5]]]
   ]);
-  ladder('revives', 'angel', { counter: 'revives' }, 'Stand back up {n} times.', [
+  ladder('revives', 'angel', { counter: 'revives' }, 'Revive {n} times.', [
     [5, 'Only resting', [['reviveHp', 'add', 5]]],
     [40, 'The mourners went home', [['reviveHp', 'add', 10], ['maxHp', 'inc', 5]]]
   ]);
@@ -179,16 +179,16 @@
   ]);
 
   group = 'The dead';
-  ladder('minionkills', 'coffin', { counter: 'minionKills' }, 'Have your dead kill {n} enemies.', [
+  ladder('minionkills', 'coffin', { counter: 'minionKills' }, 'Have minions kill {n} enemies.', [
     [50, 'Work experience', [['minionDamage', 'inc', 5]]],
     [1000, 'Permanent position', [['minionDamage', 'inc', 8]]],
     [20000, 'Employee of the century', [['minionDamage', 'more', 10], ['minionSpeed', 'inc', 5]]]
   ]);
-  ladder('minionguards', 'ghost', { counter: 'minionGuards' }, 'Let the dead take {n} attacks for you.', [
+  ladder('minionguards', 'ghost', { counter: 'minionGuards' }, 'Have minions take {n} attacks for you.', [
     [100, 'It is what he would have wanted', [['minionGuard', 'add', 1]]],
     [3000, 'He has stopped saying so', [['minionGuard', 'add', 3]]]
   ]);
-  ladder('summons', 'skulls', { counter: 'casts_summon' }, 'Summon the dead {n} times.', [
+  ladder('summons', 'skulls', { counter: 'casts_summon' }, 'Summon minions {n} times.', [
     [50, 'Early riser', [['minionSpeed', 'inc', 4]]],
     [2000, 'Reunion tour', [['minionSpeed', 'inc', 8], ['buffDuration', 'inc', 6]]]
   ]);
@@ -213,7 +213,7 @@
     [10, 'Ow', [['trapDodge', 'add', 2]]],
     [150, 'Ow, again', [['trapDodge', 'add', 3], ['armour', 'inc', 4]]]
   ]);
-  ladder('trapsdodged', 'eye', { counter: 'trapsDodged' }, 'Step over {n} traps.', [
+  ladder('trapsdodged', 'eye', { counter: 'trapsDodged' }, 'Avoid {n} traps.', [
     [50, 'Watching your feet', [['trapDodge', 'add', 3]]],
     [1000, 'Mild disappointment', [['trapDodge', 'add', 6], ['dodge', 'add', 1]]]
   ]);
@@ -226,39 +226,39 @@
     [10, 'Hedging your bets', [['shrinePower', 'inc', 5]]],
     [200, 'All denominations accepted', [['shrinePower', 'inc', 12]]]
   ]);
-  ladder('time', 'clock', { counter: 'dungeonTime' }, 'Spend {n} seconds underground.', [
-    [3600, 'An hour you will not get back', [['disciplineGain', 'inc', 3]], 'Spend an hour underground.'],
-    [36000, 'Pale and interesting', [['disciplineGain', 'inc', 5]], 'Spend ten hours underground.'],
-    [360000, 'What is a sun', [['disciplineGain', 'inc', 10]], 'Spend a hundred hours underground.']
+  ladder('time', 'clock', { counter: 'dungeonTime' }, 'Spend {n}s in runs.', [
+    [3600, 'An hour you will not get back', [['disciplineGain', 'inc', 3]], 'Spend 60m in runs.'],
+    [36000, 'Pale and interesting', [['disciplineGain', 'inc', 5]], 'Spend 10h in runs.'],
+    [360000, 'What is a sun', [['disciplineGain', 'inc', 10]], 'Spend 100h in runs.']
   ]);
 
   group = 'Fortune';
-  ladder('items', 'belt', { counter: 'itemsFound' }, 'Find {n} pieces of gear.', [
+  ladder('items', 'belt', { counter: 'itemsFound' }, 'Find {n} items.', [
     [3, 'Second-hand', [['itemFind', 'inc', 3]]],
     [50, 'Third-hand', [['itemFind', 'inc', 5]]],
     [1000, 'Severed-hand', [['itemFind', 'inc', 10]]]
   ]);
-  ladder('rares', 'ring', { counter: 'raresFound' }, 'Find {n} rare or better pieces.', [
+  ladder('rares', 'ring', { counter: 'raresFound' }, 'Find {n} rare or better items.', [
     [3, 'Good taste', [['itemRarity', 'inc', 4]]],
     [60, 'Expensive taste', [['itemRarity', 'inc', 10]]],
     [500, 'A discerning grave', [['itemRarity', 'inc', 18]]]
   ]);
-  ladder('mythics', 'gem', { counter: 'mythicsFound' }, 'Find {n} mythic pieces.', [
-    [1, 'It has a name', [['itemRarity', 'inc', 5]], 'Find a mythic piece of gear.'],
+  ladder('mythics', 'gem', { counter: 'mythicsFound' }, 'Find {n} mythic items.', [
+    [1, 'It has a name', [['itemRarity', 'inc', 5]], 'Find one mythic item.'],
     [5, 'They all have names', [['itemRarity', 'inc', 12], ['luck', 'add', 6]]]
   ]);
   /* js/finds.js counts the book when it has loaded and sets the goals of the last two (book: the share of it) */
-  ladder('finds', 'book', { stat: 'finds' }, 'Have {n} different pieces in the book of finds.', [
-    [12, 'The first page is full', [['itemFind', 'inc', 6]], 'Have {n} different pieces in the book of finds. Only unique and set items count.']
+  ladder('finds', 'book', { stat: 'finds' }, 'Find {n} different unique or set items.', [
+    [12, 'The first page is full', [['itemFind', 'inc', 6]], 'Find {n} different unique or set items.']
   ]);
   ladder('finds_half', 'book', { stat: 'finds' }, 'Fill half the book of finds.', [[100, 'Mostly labels', [['itemRarity', 'inc', 12], ['luck', 'add', 4]]]], { book: 0.5 });
   ladder('finds_all', 'book', { stat: 'finds' }, 'Fill the whole book of finds.', [[200, 'Lost property office', [['itemFind', 'inc', 15], ['itemRarity', 'inc', 20]]]], { book: 1 });
-  ladder('salvage', 'dust', { counter: 'itemsSalvaged' }, 'Salvage {n} pieces of gear.', [
+  ladder('salvage', 'dust', { counter: 'itemsSalvaged' }, 'Salvage {n} items.', [
     [10, 'Spring clean', [['dustGain', 'inc', 5]]],
     [300, 'Scorched earth', [['dustGain', 'inc', 12]]],
     [3000, 'Dust to dust', [['dustGain', 'inc', 25]]]
   ]);
-  ladder('smithing', 'anvil', { counter: 'itemsEnhanced' }, 'Enhance your gear {n} times.', [
+  ladder('smithing', 'anvil', { counter: 'itemsEnhanced' }, 'Upgrade items {n} times.', [
     [10, 'Hit it harder', [['enhanceThrift', 'add', 2]]],
     [250, 'It was asking for it', [['enhanceThrift', 'add', 4], ['weaponDamage', 'inc', 4]]],
     [2500, 'More dent than anvil', [['weaponDamage', 'inc', 10], ['armour', 'inc', 10]]]
@@ -270,11 +270,11 @@
   ]);
 
   group = 'Study';
-  ladder('nodes', 'root', { stat: 'nodes' }, 'Own {n} tree nodes at once.', [
+  ladder('nodes', 'root', { stat: 'nodes' }, 'Own {n} skills at once.', [
     [5, 'Seedling', [['marrowGain', 'inc', 3]]],
     [25, 'Sapling', [['allDamage', 'inc', 4]]],
     [75, 'Taking up the garden', [['maxHp', 'inc', 6]]],
-    [150, 'The neighbours have written', [['marrowGain', 'inc', 8], ['thrift', 'add', 1]]],
+    [150, 'The neighbors have written', [['marrowGain', 'inc', 8], ['thrift', 'add', 1]]],
     [250, 'Forest, technically', [['allDamage', 'more', 6], ['thrift', 'add', 2]]]
   ]);
   ladder('disciplines', 'quill', { stat: 'disciplineLevels' }, 'Reach {n} discipline levels in total.', [
@@ -289,25 +289,25 @@
     [1500, 'Learned it many times', [['xpGain', 'inc', 8]]]
   ]);
   ladder('burials', 'coffin', { stat: 'burials' }, 'Bury yourself {n} times.', [
-    [1, 'Rest, briefly', [['marrowGain', 'more', 8]], 'Bury yourself. Bring the shovel in with you.'],
+    [1, 'Rest, briefly', [['marrowGain', 'more', 8]], 'Bury yourself.'],
     [3, 'Plot number three', [['allDamage', 'more', 8]]],
     [10, 'The ground knows you', [['marrowGain', 'more', 12], ['maxHp', 'more', 10]]],
     [25, 'Landowner', [['allDamage', 'more', 12], ['disciplineGain', 'more', 10]]]
   ]);
   /* js/data/funerals.js has 24. Not on the list before anybody asks how he would like it */
   ladder('ways', 'tombstone', { stat: 'ways' }, 'Be buried in {n} different ways.', [
-    [5, 'Tossing and turning', [['disciplineGain', 'inc', 4]], 'Be buried in {n} different ways. Turning over counts.'],
+    [5, 'Tossing and turning', [['disciplineGain', 'inc', 4]]],
     [12, 'Fussy sleeper', [['maxHp', 'inc', 6]]],
-    [24, 'Every way but out', [['allDamage', 'inc', 8], ['marrowGain', 'inc', 8]], 'Be buried in all {n} ways there are.']
+    [24, 'Every way but out', [['allDamage', 'inc', 8], ['marrowGain', 'inc', 8]], 'Be buried in all {n} ways.']
   ], { when: 'ways' });
 
   /* ---------- hidden until done ---------- */
   group = 'Peculiar';
   const hidden = { hidden: true };
-  ladder('odd_thirteen', 'blind', { counter: 'deaths' }, 'Die {n} times. It was always going to be thirteen.', [[13, 'Unlucky for some', [['luck', 'add', 5]]]], hidden);
-  ladder('odd_shovel', 'spade', { counter: 'hits_spade' }, 'Hit things with a spade {n} times. It is meant for digging.', [[20000, 'Calling it a spade', [['physDamage', 'inc', 8], ['marrowGain', 'inc', 5]]]], hidden);
-  ladder('odd_absent', 'door', { counter: 'offlineMinutes' }, 'Spend a whole day somewhere else, all told.', [[1440, 'You have a life', [['offlineRate', 'add', 1], ['offlineCap', 'add', 1]]]], hidden);
-  ladder('odd_nap', 'campfire', { counter: 'rests' }, 'Rest on the stairs {n} times. People have to step over you.', [[200, 'Blocking the stairs', [['restHeal', 'add', 5]]]], hidden);
-  ladder('odd_lastlaugh', 'claw', { counter: 'lowHpKills' }, 'Kill {n} enemies while nearly dead yourself.', [[250, 'You should see the other two hundred and fifty', [['desperateDamage', 'inc', 10], ['killHealPct', 'add', 0.5]]]], hidden);
-  ladder('odd_masochist', 'plus', { counter: 'healed' }, 'Recover {n}% of your life, in total.', [[66600, 'Suspiciously healthy', [['healPower', 'inc', 6]]]], hidden);
+  ladder('odd_thirteen', 'blind', { counter: 'deaths' }, 'Die {n} times.', [[13, 'Unlucky for some', [['luck', 'add', 5]]]], hidden);
+  ladder('odd_shovel', 'spade', { counter: 'hits_spade' }, 'Land {n} hits with a spade.', [[20000, 'Calling it a spade', [['physDamage', 'inc', 8], ['marrowGain', 'inc', 5]]]], hidden);
+  ladder('odd_absent', 'door', { counter: 'offlineMinutes' }, 'Be away for 24h.', [[1440, 'You have a life', [['offlineRate', 'add', 1], ['offlineCap', 'add', 1]]]], hidden);
+  ladder('odd_nap', 'campfire', { counter: 'rests' }, 'Rest on the stairs {n} times.', [[200, 'Blocking the stairs', [['restHeal', 'add', 5]]]], hidden);
+  ladder('odd_lastlaugh', 'claw', { counter: 'lowHpKills' }, 'Kill {n} enemies while under 35% life.', [[250, 'You should see the other two hundred and fifty', [['desperateDamage', 'inc', 10], ['killHealPct', 'add', 0.5]]]], hidden);
+  ladder('odd_masochist', 'plus', { counter: 'healed' }, 'Recover {n}% life.', [[66600, 'Suspiciously healthy', [['healPower', 'inc', 6]]]], hidden);
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -34,21 +34,21 @@
   /* a row for what he has held; a press shows what it did for him */
   function row(e) {
     const open = st.open === e.key;
-    return '<button type="button" class="loot-r book-r' + (open ? ' on' : '') + '" data-k="' + e.key + '" ' + color(4) + ' data-act="bookOpen" data-id="' + e.key + '" aria-expanded="' + open + '"><span class="cell px r4">' + img(e) + pips(4) + '</span><span class="loot-t"><b>' + esc(e.name) + '</b><small>' + esc(e.text) + '</small><small class="book-f">' + where(e.floor) + '</small></span></button>' +
-      (open ? '<div class="book-d" data-k="open" ' + color(4) + '><h5>' + esc(what(e)) + ', as it was on floor ' + e.floor + '</h5><ul class="mods own">' + MD.Stats.html(I.uniqueMods(e.item)) + '</ul></div>' : '');
+    return '<button type="button" class="loot-r book-r' + (open ? ' on' : '') + '" data-k="' + e.key + '" ' + color(4) + ' data-act="bookOpen" data-id="' + e.key + '" aria-expanded="' + open + '"><span class="cell px r4">' + img(e) + pips(4) + '</span><span class="loot-t"><b>' + esc(e.name) + '</b>' + (MD.cfg.quips && e.text ? '<small>' + esc(e.text) + '</small>' : '') + '<small class="book-f">' + where(e.floor) + '</small></span></button>' +
+      (open ? '<div class="book-d" data-k="open" ' + color(4) + '><h5>' + esc(what(e)) + '</h5><ul class="mods own">' + MD.Stats.html(I.shown(I.uniqueMods(e.item))).replace('class="', 'class="' + (I.headline(I.uniqueMods(e.item)) ? 'headline ' : '')) + '</ul></div>' : '');
   }
   /* a gap: its shadow, and how deep it can be at the earliest */
   const gap = e => '<li data-k="' + e.key + '"><span class="cell px">' + img(e) + '</span><b>' + esc(what(e)) + '</b>' + (e.from ? '<small>from floor ' + e.from + '</small>' : '') + '</li>';
   function setCard(T, l, h) {
     const got = found(l).length, show = l.filter(e => fits(e) && wants(e)); if (!show.length) return '';
-    return '<article class="book-s' + (got ? ' has' : '') + '"><h4>' + (got ? esc(T.name) : 'Unknown set') + ' <span>' + got + ' of ' + l.length + '</span></h4>' + (got ? '<p class="fine">' + esc(T.desc) + '</p>' : '') + '<ul class="book-g">' + show.map(e => (!e.floor ? gap(e) : '<li class="got" data-k="' + e.key + '" ' + color(3) + '><span class="cell px r3">' + img(e) + pips(3) + '</span><b>' + esc(e.name) + '</b><small>floor ' + e.floor + '</small></li>')).join('') + '</ul>' +
+    return '<article class="book-s' + (got ? ' has' : '') + '"><h4>' + (got ? esc(T.name) : 'Unknown set') + ' <span>' + got + ' of ' + l.length + '</span></h4>' + (MD.cfg.quips && got && T.desc ? '<p class="fine">' + esc(T.desc) + '</p>' : '') + '<ul class="book-g">' + show.map(e => (!e.floor ? gap(e) : '<li class="got" data-k="' + e.key + '" ' + color(3) + '><span class="cell px r3">' + img(e) + pips(3) + '</span><b>' + esc(e.name) + '</b><small>floor ' + e.floor + '</small></li>')).join('') + '</ul>' +
       (got ? '<ul class="set-n">' + Object.keys(T.bonuses).map(n => '<li><b>' + n + ' worn</b><span>' + esc(cap(h.modText(T.bonuses[n]))) + '</span></li>').join('') + '</ul>' : '') + '</article>';
   }
   F.blocks = function (h) {
     const l = read(), u = l.filter(e => e.kind !== 'set'), parts = l.filter(e => e.kind === 'set'), have = found(l).length, out = []; let shown = 0;
-    out.push(['b-head', h.head('Book of finds', 'Named items you have found. This page is permanent.', '<div class="p-sum"><b>' + have + '</b><span>of ' + l.length + ' found</span></div>')]);
+    out.push(['b-head', h.head('Book of finds', '', '<div class="p-sum"><b>' + have + '</b><span>of ' + l.length + ' found</span></div>')]);
     out.push(['pages', h.pages('book')], ['b-bar', UI().bar(have / l.length, 'thin book-b', have + ' of ' + l.length + ' found')]);
-    out.push(['b-tools', '<div class="book-t"><div class="seg" role="group" aria-label="Show">' + [['all', 'All'], ['found', 'Found'], ['missing', 'Missing']].map(o => '<button type="button" data-act="bookShow" data-v="' + o[0] + '" aria-pressed="' + (st.show === o[0]) + '">' + o[1] + '</button>').join('') + '</div>' + h.select('bookSlot', 'Where it is worn', [['', 'Everywhere'], ...SLOTS], st.slot) + '</div>']);
+    out.push(['b-tools', '<div class="book-t"><div class="seg" role="group" aria-label="Show">' + [['all', 'All'], ['found', 'Found'], ['missing', 'Missing']].map(o => '<button type="button" data-act="bookShow" data-v="' + o[0] + '" aria-pressed="' + (st.show === o[0]) + '">' + o[1] + '</button>').join('') + '</div>' + h.select('bookSlot', 'Slot', [['', 'Everywhere'], ...SLOTS], st.slot) + '</div>']);
     for (const [slot, name] of SLOTS) {
       const here = u.filter(e => e.slot === slot), show = here.filter(e => fits(e) && wants(e)), rows = found(show), gaps = show.filter(e => !e.floor); if (!show.length) continue; shown++;
       out.push(['b-g-' + slot, h.group(name, found(here).length + ' of ' + here.length)]);

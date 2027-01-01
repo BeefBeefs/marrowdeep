@@ -14,12 +14,11 @@
 
    e.move = { shape, name, t: 0..1 of the wind-up, type } while it is announced, else null. e.half: true from half life on, for good.
    Bus: 'bossmove' { uid, shape, name, type, phase: 'wind' | 'hit' | 'broken', hits }   'hit' is told once, as the first blow falls. hits: blows to come (volley 3, breath 4 beats half a second apart), helpers for a call
-        'bosssay' { uid, text, when: 'hello' | 'half' }   'bosshalf' { uid, turn }
+        'bosssay' { uid, text, when: 'hello' }, shown only with MD.cfg.quips (js/ui/hud.js)   'bosshalf' { uid, turn }
    Every blow of a move is also an ordinary 'hit' on the hero with heavy: true and move: shape.
 
-   Wardens: e.office = { id, title, wears, hello, half, heavy | null } is used in place of the boss's entry. Life, blows and pay are those of any warden, the move only gathers them.
-   At the bottom of the file: who gets which office, and what a boss says to somebody he knows. save.said = { boss id: number of the line he used last, 0 for his own, _: the last one of all }.
-   At half life everybody has several things to say (js/data/halves.js, js/heard.js): e._halfSay() picks one when it is time, without it his `half` is said. */
+   Wardens: e.office = { id, title, wears, hello, heavy | null } is used in place of the boss's entry. Life, blows and pay are those of any warden, the move only gathers them.
+   At the bottom of the file: who gets which office. */
 (function (root) {
   'use strict';
   const MD = root.MD, B = MD.Bosses = {}, D = MD.DATA;
@@ -52,7 +51,7 @@
     const v = e._mv; if (!v) return false;
     if (!e.half && e.hp < e.maxHp / 2) {
       e.half = true; if (v.plan !== NEVER) v.plan = B.plan(v.d.heavy.shape, true); v.cd *= SOONER;
-      if (api.live()) { api.emit('bosshalf', { uid: e.uid, turn: v.d.turn }); const t = e._halfSay ? e._halfSay() : v.d.half; if (t) api.emit('bosssay', { uid: e.uid, text: t, when: 'half' }); }
+      if (api.live()) api.emit('bosshalf', { uid: e.uid, turn: v.d.turn });
     }
     if (v.left > 0) { v.wait -= dt; strike(e, api); return true; }
     if (e.move) {
@@ -86,39 +85,11 @@
   const PLAIN = 10, EASY = 20;                          // above this floor an office comes without a move, above that one only with something quick or something to walk through
   /* may he have it? A breath needs an element, and holding on would outlast a shield, as with the bosses. o.heavy is never 'call' */
   B.suits = (o, floor, e) => floor < PLAIN || (floor >= EASY || o.heavy.shape === 'volley' || o.heavy.shape === 'breath') && (o.heavy.shape !== 'breath' || e.type !== 'phys') && (o.heavy.shape !== 'grab' || !(e.traits || []).includes('shielding'));
+  const SHE = ['rootwitch', 'siren', 'glasswidow', 'saltmine_wife', 'fleet_figurehead', 'hotel_maid', 'waitinglist_angel', 'waitinglist_ticket'], HER = { He: 'She', he: 'she', his: 'her', him: 'her', himself: 'herself' };
   /* recent: ids of the last ones, kept up to date here. The dice are the caller's */
   B.office = function (floor, e, recent, rng) {
     const all = D.wardens && Object.values(D.wardens.offices) || [], l = all.filter(o => !recent.includes(o.id) && B.suits(o, floor, e)); if (!l.length) return null;
-    const o = rng.pick(l); recent.push(o.id); if (recent.length > 3) recent.shift(); const she = ['rootwitch', 'siren', 'glasswidow', 'saltmine_wife', 'fleet_figurehead', 'hotel_maid', 'waitinglist_angel', 'waitinglist_ticket'].includes(e.id), as = t => (she ? t.replace(/\b(He|he|his|himself|him)\b/g, w => WORDS.she[w] || 'herself') : t); return Object.assign({}, o, { hello: as(o.hello), half: as(o.half), halves: B.halves('office:' + o.id, o.half).map(as), heavy: floor < PLAIN ? null : o.heavy });
-  };
-
-  /* everything he may say at half life, his first line in front */
-  B.halves = (key, half) => [half].concat(D.halves && Object.prototype.hasOwnProperty.call(D.halves, key) ? D.halves[key] : []);
-  const halfSay = (e, api) => { const o = e.office, l = o ? o.halves : B.halves(e.id, B.of(e.id).half); return l && l.length > 1 && MD.Heard ? l[MD.Heard.place(api.save, 'half:' + (o ? 'office:' + o.id : e.id), l.length, api.wordRng, true)] : o ? o.half : l[0]; };
-
-  /* ---------- somebody he knows ---------- */
-  const LINES = [], G = D.greetings || { lines: [], she: [], it: [] }; for (const g of G.lines) g.forEach((t, i) => { if (i) LINES.push({ n: LINES.length + 1, when: g[0], t }); });
-  const WORDS = { she: { He: 'She', he: 'she', his: 'her', him: 'her' }, it: { He: 'It', he: 'it', his: 'its', him: 'it' }, he: { He: 'He', he: 'he', his: 'his', him: 'him' } };
-  B.speak = (id, t) => { const w = WORDS[G.she.includes(id) ? 'she' : G.it.includes(id) ? 'it' : 'he']; return t.replace(/\{(\w+)\}/g, (m, k) => w[k] || m); };
-  /* what there is between the two of them, as [history, now]: names of groups, or ''. run: the descent they meet in */
-  B.known = function (id, run, save) {
-    const past = (save.history || []).filter(h => h && h.by), won = (save.beasts && save.beasts[id] || 0) + (run.killsBy && run.killsBy[id] || 0), lost = Math.max(save.counters && save.counters['by_' + id] || 0, past.filter(h => h.by === id).length), hero = run.hero, life = hero.maxHp > 0 ? hero.hp / hero.maxHp : 1;
-    /* whoever has won twice as often as the other sets the tone. Three defeats and neither of them that far ahead: they are even */
-    const often = lost >= 3 && won < lost * 2 && (lost >= won * 2 ? 'often' : 'even');
-    return [past.length && past[past.length - 1].by === id ? 'last' : often ? often : won >= 20 ? 'twenty' : won >= 5 ? 'five' : won >= 1 ? 'once' : '', life < 0.4 ? 'hurt' : run.time < 60 ? 'early' : life > 0.995 ? 'whole' : '', won + lost > 0];
-  };
-  /* the line for this meeting, and a note of it. The first time it is his own, afterwards it is his own about half of the time; never the same one twice running, nor one that somebody else has just used */
-  B.greet = function (id, run, save, rng) {
-    const d = B.of(id); if (!d) return ''; const said = save.said && typeof save.said === 'object' ? save.said : (save.said = {}), was = said[id], k = B.known(id, run, save); let n = 0, l = [];
-    const met = k[2] || was != null, own = !met || was !== 0 && rng() < 0.7; if (!own) {
-      const of = w => (w ? LINES.filter(q => q.when === w && q.n !== was && q.n !== said._) : []), past = of(k[0]), now = of(k[1]); l = past.length && (!now.length || rng() < 0.67) ? past : now; if (l.length) n = MD.Heard ? MD.Heard.from(save, 'hello', l.map(q => q.n), rng, MD.Heard.KEEP) : rng.pick(l).n;
-    }
-    said[id] = n; if (n) said._ = n; return n ? B.speak(id, LINES[n - 1].t) : d.hello;
-  };
-  /* js/meta.js: takes over what a stored save has of it. Nothing there, nothing added */
-  B.keep = function (raw, s) {
-    const q = raw && raw.said, out = {}; if (!q || typeof q !== 'object') return; let any = false;
-    for (const k of Object.keys(q)) if ((k === '_' || B.of(k)) && Number.isInteger(q[k]) && q[k] >= 0 && q[k] <= LINES.length) { out[k] = q[k]; any = true; } if (any) s.said = out;
+    const o = rng.pick(l); recent.push(o.id); if (recent.length > 3) recent.shift(); return Object.assign({}, o, { hello: SHE.includes(e.id) ? o.hello.replace(/\b(He|he|his|himself|him)\b/g, w => HER[w]) : o.hello, heavy: floor < PLAIN ? null : o.heavy });
   };
 
   (MD.Extras = MD.Extras || []).push({ id: 'wardens', attach(run, api) {
@@ -126,8 +97,7 @@
     return {
       warden: (def, floor, e) => B.office(floor, e, recent, api.rng),
       /* the errands may have made somebody else of him by now, then he keeps that. The office goes in place of 'Grim' or 'Vast', what those did to him stays */
-      floor() { for (const e of run.enemies) if (e.office) { if (e.errand || e.boss) { e.office = null; continue; } e.wears = e.office.wears; const d = D.enemies[e.id]; if (d) e.name = d.name; } },
-      fight(pack) { if (api.live()) for (const e of pack) { const boss = e.boss && !!B.of(e.id); if (e._mv || e.dead || !boss && !e.office) continue; if (boss) e._hello = B.greet(e.id, run, api.save, api.wordRng); e._halfSay = () => halfSay(e, api); } }
+      floor() { for (const e of run.enemies) if (e.office) { if (e.errand || e.boss) { e.office = null; continue; } e.wears = e.office.wears; const d = D.enemies[e.id]; if (d) e.name = d.name; } }
     };
   } });
 })(typeof window !== 'undefined' ? window : globalThis);

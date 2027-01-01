@@ -6,7 +6,7 @@
      He waits on 199 until the last door has been answered. The half hour of floor 199 begins there, so he gets to the doorstep some time after the win, never with it.
      A save from before this: whichever is more of the lives written down and half of the dungeon time (most of it is spent at 2x and more), and a twelfth of the time away that was paid.
 
-   save.snail = { s, met: his floor when he last crossed in front of him, row: the life (1 for the first) in which a crowd has stood aside, told: what the stone said last, at: his floor then, run: save.runs then, doors: [keepers who have said they let him through] }
+   save.snail = { s, met: his floor when he last crossed in front of him, row: the life (1 for the first) in which a crowd has stood aside, told: what the stone said last, at: his floor then, run: save.runs then }
    run.snail = null | { map, crew, x, y, dx, dy, p, far, on, t, step, still }     where he is on this floor and which way he crosses it, and the crowd that stands aside for him, if there is one */
 (function (root) {
   'use strict';
@@ -17,17 +17,13 @@
   const mine = () => MD.Meta && MD.Meta.save, of = s => (s && isObj(s.snail) ? s.snail : null), won = s => !!(s && isObj(s.end) && s.end.won > 0), top = s => ((won(s) ? BOTTOM : BOTTOM - 1) - 1) * PLAY, life = s => 1 + (s.burials || 0) + Math.floor(pos(s.counters && s.counters.exhumations));
 
   /* ================= where he is ================= */
-  const KINDS = ['ahead', 'behind', 'here', 'far', 'wait', 'home'], DOORS = {
-    doorman: 'The Doorman let the snail through. It was on the list.', tailor: 'The Tailor let the snail through. It came dressed.', choir: 'The Choir let the snail through. It did not clap between verses.',
-    surveyor: 'The Surveyor let the snail through. It is the only thing down here that agrees with his plans.', landlady: 'The Landlady let the snail through. It has its own place.'
-  };
-  N.fresh = () => ({ s: 0, met: 0, row: 0, told: '', at: 0, run: 0, doors: [] });
+  const KINDS = ['ahead', 'behind', 'here', 'far', 'wait', 'home'];
+  N.fresh = () => ({ s: 0, met: 0, row: 0, told: '', at: 0, run: 0 });
   /* js/meta.js, after save.end is there */
   N.clean = function (raw, s) {
     const v = N.fresh(), had = isObj(raw) && typeof raw.s === 'number' && isFinite(raw.s) && raw.s >= 0;
     v.s = Math.min(top(s), had ? raw.s : Math.max(pos(s.lifeT) + (Array.isArray(s.lives) ? s.lives : []).reduce((n, l) => n + pos(l && l.min) * 60, 0), pos(s.totals && s.totals.time) / 2) + pos(s.counters && s.counters.offlineMinutes) * 60 / AWAY); if (!isObj(raw)) return v;
-    v.met = whole(raw.met, BOTTOM); v.row = whole(raw.row, life(s)); v.at = whole(raw.at, BOTTOM); v.run = whole(raw.run, s.runs || 0); if (KINDS.includes(raw.told)) v.told = raw.told;
-    if (Array.isArray(raw.doors)) v.doors = [...new Set(raw.doors)].filter(id => typeof id === 'string' && Object.prototype.hasOwnProperty.call(DOORS, id)); return v;
+    v.met = whole(raw.met, BOTTOM); v.row = whole(raw.row, life(s)); v.at = whole(raw.at, BOTTOM); v.run = whole(raw.run, s.runs || 0); if (KINDS.includes(raw.told)) v.told = raw.told; return v;
   };
   N.floor = s => { s = s || mine(); const v = of(s); return v ? Math.min(won(s) ? BOTTOM : BOTTOM - 1, 1 + Math.floor(v.s / PLAY)) : 0; };      // 0: a save that knows nothing of him, as in tests
   const add = sec => { const s = mine(), v = of(s); if (v && sec > 0) v.s = Math.max(v.s, Math.min(top(s), v.s + sec)); };
@@ -49,8 +45,7 @@
   };
 
   /* ================= once a life, on his own floor, the first ordinary crowd stands aside ================= */
-  D.crowds = Object.assign(D.crowds || {}, { snail: { n: 1, word: 'Making way', pose: 'row', wears: 'scene_hat', seats: [[-0.55, 0], [-0.55, 0.6], [-0.55, -0.6], [-0.65, 1.15], [-0.65, -1.15]],
-    lines: ['Hats off. The snail is coming through.', 'Nobody says a word until it is across.', 'The snail has right of way. It always had.', 'They stand aside for it. They have never done that for you.'] } });
+  D.crowds = Object.assign(D.crowds || {}, { snail: { n: 1, word: 'Making way', pose: 'row', wears: 'scene_hat', seats: [[-0.55, 0], [-0.55, 0.6], [-0.55, -0.6], [-0.65, 1.15], [-0.65, -1.15]], lines: [] } });
   /* nobody can be touched and nobody strikes for as long as it takes, so it is the same fight two seconds later. MD.Scenes.weigh looks after what is left of a difference */
   if (MD.Scenes) MD.Scenes.RULES.snail = { wait: 2.2, begin: c => { for (const m of c.list) c.away(m); } };
   /* js/scenes.js asks before it draws for a floor. done: they stand there now */
@@ -117,22 +112,20 @@
 
   /* ================= the stone: now and then a line, and only when something has changed between the two of them ================= */
   const GAP = 6, NEWS = 2, LONG = 12, FAR = 15;          // descents between two lines at least; floors he must have come on since, when they have changed places, and when they have not; from here on he is far ahead
-  const ON = ['The snail is on floor {n}.'], SAY = { ahead: ON, behind: ON, here: ON, far: ON, near: ON, wait: ON, home: ['The snail has reached the bottom.'], still: ON };
   /* the first time it has to be clear what he is up to */
-  const ALSO = 'A snail is also going down. It is on floor {n}.', FIRST = { ahead: ALSO, behind: ALSO, here: ALSO, far: ALSO, wait: ALSO, home: 'A snail was also going down. It has reached the bottom.' };
+  const FIRST = 'A snail is on floor {n}.', ON = 'The snail is on floor {n}.', HOME = 'The snail has reached the bottom.';
   const said = new WeakMap();
   /* the line for this summary, or ''. The same one however often it is asked; nothing is written down before N.told(sum) */
   N.stone = function (sum) {
     if (!sum || sum.stale || sum.place || sum.guest || sum.won || sum.left && !sum.turned) return ''; if (said.has(sum)) return said.get(sum).text;
     const s = mine(), v = of(s), f = N.floor(), d = sum.floor, put = q => { said.set(sum, q); return q.text; }; if (!v || f < 3 || v.told && (s.runs || 0) - v.run < GAP) return '';
-    const kind = f >= BOTTOM ? 'home' : f === BOTTOM - 1 ? 'wait' : f - d >= FAR ? 'far' : f > d ? 'ahead' : f < d ? 'behind' : 'here', r = MD.rng(hash(sum.seed | 0, f)), t = sum.turned && sum.turned.id, fill = l => l.replace('{n}', f);
-    if (!v.told) return put({ kind, f, text: fill(FIRST[kind]) }); if (t && Object.prototype.hasOwnProperty.call(DOORS, t) && f > d && !v.doors.includes(t)) return put({ kind, f, door: t, text: DOORS[t] });
+    const kind = f >= BOTTOM ? 'home' : f === BOTTOM - 1 ? 'wait' : f - d >= FAR ? 'far' : f > d ? 'ahead' : f < d ? 'behind' : 'here', text = (kind === 'home' ? HOME : v.told ? ON : FIRST).replace('{n}', f); if (!v.told) return put({ kind, f, text });
     const on = f - v.at, other = kind !== v.told, last = kind === 'home' || kind === 'wait'; if (!(other && (last || on >= NEWS)) && !(on >= LONG)) return '';
-    return put({ kind, f, text: fill(r.pick(SAY[!other ? 'still' : kind === 'ahead' && v.told === 'far' ? 'near' : kind])) });
+    return put({ kind, f, text });
   };
   /* it stands there and can be read */
-  N.told = function (sum) { const q = said.get(sum), s = mine(), v = of(s); if (!q || q.done || !v) return; q.done = true; v.told = q.kind; v.at = q.f; v.run = s.runs || 0; if (q.door) v.doors = v.doors.concat(q.door); MD.Meta.persist(); };
+  N.told = function (sum) { const q = said.get(sum), s = mine(), v = of(s); if (!q || q.done || !v) return; q.done = true; v.told = q.kind; v.at = q.f; v.run = s.runs || 0; MD.Meta.persist(); };
 
   /* ================= the credits ================= */
-  N.credit = () => { const f = N.floor(); return f ? [['The snail', 'dim'], ['Floor ' + f, 'big'], [f >= BOTTOM ? 'It got there on a Thursday.' : 'It is expected on Thursday.', '']] : null; };
+  N.credit = () => { const f = N.floor(); return f ? [['The snail', 'dim'], ['Floor ' + f, 'big']] : null; };
 })(typeof window !== 'undefined' ? window : globalThis);

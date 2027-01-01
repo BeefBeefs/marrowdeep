@@ -102,7 +102,6 @@
   base('borrowedspade', 'weapon', 'spade', 'spade', 0, [['secretChance', 'add', 2]],
     'Borrowed spade|Borrowed spade|Borrowed spade|Borrowed spade|Borrowed spade|Borrowed spade|Borrowed spade|Borrowed spade');
   B.borrowedspade.perEnh = [['weaponDamage', 'add', 0.4]];
-  B.borrowedspade.desc = 'The parish expects it back.';
 
   const SLOT_WEIGHT = { weapon: 15, offhand: 9, helm: 10, chest: 10, gloves: 10, boots: 10, belt: 9, amulet: 9, ring: 14 };
   I.slots = Object.keys(SLOT_WEIGHT);
@@ -125,7 +124,7 @@
   pre('heavy', 'W10 G6 R5 A4', 'Heavy|Brutal|Skull-splitting', [['physDamage', 'inc', 6]]);
   pre('angry', 'W8 G6 A5 L3', 'Angry|Vicious|Merciless', [['attackDamage', 'inc', 5]]);
   pre('grim', 'W4 A5 R3', 'Grim|Dire|Baleful', [['allDamage', 'inc', 4]]);
-  pre('smoulder', 'W7 G3 R4', 'Smouldering|Burning|Kiln-fired', [['flatFire', 'add', 0.9]]);
+  pre('smoulder', 'W7 G3 R4', 'Smoldering|Burning|Kiln-fired', [['flatFire', 'add', 0.9]]);
   pre('chilly', 'W7 G3 R4', 'Chilly|Frostbitten|Rimebound', [['flatFrost', 'add', 0.9]]);
   pre('crackle', 'W7 G3 R4', 'Crackling|Stormlit|Thunderstruck', [['flatStorm', 'add', 0.9]]);
   pre('gloom', 'W7 G3 R4', 'Gloomy|Lightless|Eclipsed', [['flatShadow', 'add', 0.9]]);
@@ -148,7 +147,7 @@
   pre('sooty', 'W5 G4 O3 R3', 'Sooty|Blistering|Cremating', [['burnPower', 'inc', 12]]);
   pre('rancid', 'W5 G4 O3 R3', 'Rancid|Festering|Blighted', [['poisonPower', 'inc', 12]]);
   pre('defiant', 'W5 A4 H3', 'Defiant|Insolent|Kingslaying', [['bossDamage', 'inc', 8]]);
-  pre('envious', 'W4 R4 G3', 'Envious|Spiteful|Levelling', [['eliteDamage', 'inc', 10]]);
+  pre('envious', 'W4 R4 G3', 'Envious|Spiteful|Leveling', [['eliteDamage', 'inc', 10]]);
   pre('sudden', 'W5 B4 G3', 'Sudden|Ambushing|Unannounced', [['openerDamage', 'inc', 12]]);
   pre('desperate', 'W3 C3 A3 R3', 'Nervous|Desperate|Cornered', [['desperateDamage', 'inc', 14]]);
   pre('padded', 'C5 H4 L4 O3', 'Padded|Cushioned|Merciful', [['damageTaken', 'inc', -2]], 12);
@@ -203,7 +202,7 @@
   suf('study', 'O3 H3 A3', 'study|mastery|the old master', [['masteryGain', 'inc', 5]]);
   suf('lessons', 'H3 C2 A2 R2', 'lessons|experience|hindsight', [['xpGain', 'inc', 5]]);
   suf('marching', 'O4 H3 G2 A3', 'the march|the muster|the restless', [['minionSpeed', 'inc', 5]]);
-  suf('pallbearing', 'O3 C3 H2', 'the bearer|the pall|the honour guard', [['minionGuard', 'add', 2.5]], 10);
+  suf('pallbearing', 'O3 C3 H2', 'the bearer|the pall|the honor guard', [['minionGuard', 'add', 2.5]], 10);
   suf('grudges', 'W3 G2 R2 L2', 'grudges|bloodlust|the massacre', [['killRage', 'add', 0.6]], 8);
   suf('tonics', 'L8', 'tonics|strong drink|the last round', [['flaskHeal', 'add', 5]]);
   suf('naps', 'C3 B4 L4', 'naps|sound sleep|the grave', [['restHeal', 'add', 3]]);
@@ -242,13 +241,13 @@
 
   uniq('sundaybest', 'spade', 1, 'The Sunday spade', 'Only for the funerals people actually attend.', [['weaponDamage', 'add', 2], ['marrowGain', 'more', 20], ['secretChance', 'add', 12], ['lightRadius', 'inc', 20]]);
   uniq('undertow', 'spade', 24, 'Six feet', 'A unit of measurement, and a promise.', [['weaponDamage', 'add', 3], ['stunChance', 'add', 12], ['executeAt', 'add', 10], ['ks_reaper', 'add', 1], ['attackSpeed', 'inc', -8]]);
-  uniq('longgoodbye', 'sword', 6, 'The long goodbye', 'It never leaves after the first one.', [['weaponDamage', 'add', 2], ['doubleStrike', 'add', 25], ['comboDamage', 'add', 3], ['attackSpeed', 'inc', 12]]);
+  uniq('longgoodbye', 'sword', 6, 'The long goodbye', 'It never leaves after the first one.', [['hd_longgoodbye', 'add', 1], ['weaponDamage', 'add', 2], ['doubleStrike', 'add', 25], ['attackSpeed', 'inc', 12]]);
   uniq('secondedition', 'sword', 30, 'Spellbinder', 'Bound in steel. The pages are extra.', [['weaponDamage', 'add', 2], ['spellPower', 'add', 2.5], ['spellDamage', 'inc', 30], ['ks_spellblade', 'add', 1], ['cooldownRate', 'inc', 15]]);
   uniq('oldargument', 'axe', 6, 'The old argument', 'Nobody remembers who started it. The axe does.', [['weaponDamage', 'add', 2.4], ['bleedChance', 'add', 30], ['bleedPower', 'inc', 40], ['ks_openWounds', 'add', 1]]);
-  uniq('redtide', 'axe', 28, 'Red Tuesday', 'It was an ordinary week until then.', [['weaponDamage', 'add', 2.6], ['ks_berserk', 'add', 1], ['cleave', 'add', 25], ['maxHp', 'inc', -15], ['lifesteal', 'add', 2]]);
+  uniq('redtide', 'axe', 28, 'Red Tuesday', 'It was an ordinary week until then.', [['hd_redtide', 'add', 1], ['ks_berserk', 'add', 1], ['weaponDamage', 'add', 2.6], ['cleave', 'add', 25]]);
   uniq('dinnerbell', 'mace', 6, 'Dinner bell', 'They come running. They always come running.', [['weaponDamage', 'add', 3], ['stunChance', 'add', 14], ['eliteChance', 'add', 8], ['eliteDamage', 'inc', 35], ['marrowGain', 'inc', 12]]);
-  uniq('paperweight', 'mace', 34, 'The paperweight', 'It has never once been used on paper.', [['weaponDamage', 'add', 3], ['ks_colossus', 'add', 1], ['maxHp', 'inc', 25], ['attackSpeed', 'more', -10]]);
-  uniq('lastword', 'dagger', 6, 'The last word', 'Short, pointed, and hard to argue with.', [['weaponDamage', 'add', 1.6], ['critChance', 'add', 10], ['critMulti', 'add', 50], ['executeAt', 'add', 6]]);
+  uniq('paperweight', 'mace', 34, 'The paperweight', 'It has never once been used on paper.', [['hd_paperweight', 'add', 1], ['ks_colossus', 'add', 1], ['weaponDamage', 'add', 3], ['maxHp', 'inc', 25], ['attackSpeed', 'more', -10]]);
+  uniq('lastword', 'dagger', 6, 'The last word', 'Short, pointed, and hard to argue with.', [['hd_lastword', 'add', 1], ['weaponDamage', 'add', 1.6], ['critChance', 'add', 10], ['critMulti', 'add', 50]]);
   uniq('housekey', 'dagger', 30, 'Everybody’s house key', 'Opens every door. Most of them are ribs.', [['weaponDamage', 'add', 1.6], ['dodge', 'add', 8], ['ks_ghostStep', 'add', 1], ['goldGain', 'inc', 40], ['openerDamage', 'inc', 50]]);
   uniq('tenfoot', 'spear', 8, 'Ten foot pole', 'He would not touch it. He had this instead.', [['weaponDamage', 'add', 2.2], ['penetration', 'add', 25], ['openerDamage', 'inc', 60], ['trapDodge', 'add', 30], ['dodge', 'add', 4]]);
   uniq('stormrod', 'spear', 26, 'Bad place to stand', 'The tallest thing in any field, briefly.', [['weaponDamage', 'add', 1.8], ['flatStorm', 'add', 2.4], ['ks_thunderhead', 'add', 1], ['shockChance', 'add', 25], ['resStorm', 'add', 25]]);
@@ -261,7 +260,7 @@
   uniq('debtbook', 'grimoire', 26, 'The hourglass ledger', 'All time borrowed. No time returned.', [['spellPower', 'add', 2], ['ks_timeDebt', 'add', 1], ['cooldownRate', 'inc', 20], ['manaCost', 'inc', -15]]);
   uniq('bloodpsalm', 'grimoire', 14, 'Psalms in red', 'The ink is warm. Do not ask whose.', [['spellPower', 'add', 2.4], ['spellDamage', 'more', 18], ['ks_bloodPrice', 'add', 1], ['maxHp', 'inc', 15]]);
 
-  uniq('bucket', 'helm_plate', 1, 'The honest bucket', 'It is a bucket. It has never claimed otherwise.', [['armour', 'add', 4], ['maxHp', 'add', 6], ['stunResist', 'add', 40], ['lightRadius', 'inc', -15]]);
+  uniq('bucket', 'helm_plate', 1, 'The honest bucket', 'It is a bucket. It has never claimed otherwise.', [['hd_bucket', 'add', 1], ['armour', 'add', 4], ['maxHp', 'add', 6], ['stunResist', 'add', 40]]);
   uniq('crowncold', 'helm_plate', 32, 'Crown of the third winter', 'The first two were practice.', [['armour', 'add', 2], ['frostDamage', 'inc', 45], ['chillChance', 'add', 20], ['ks_shatter', 'add', 1]]);
   uniq('foxmask', 'helm_leather', 12, 'Mask of the wrong fox', 'The right fox is still looking for it.', [['luck', 'add', 6], ['critChance', 'add', 6], ['itemRarity', 'inc', 30], ['dodge', 'add', 4]]);
   uniq('beak', 'helm_leather', 22, 'The good doctor’s beak', 'Stuffed with lavender and denial.', [['poisonChance', 'add', 25], ['poisonPower', 'inc', 40], ['ks_plague', 'add', 1], ['resVenom', 'add', 30]]);
@@ -274,7 +273,7 @@
   uniq('emptyshroud', 'chest_cloth', 16, 'Unoccupied shroud', 'Still folded the way someone sat up in it.', [['ward', 'add', 7], ['revives', 'add', 1], ['reviveHp', 'add', 20], ['spellDamage', 'inc', 20]]);
 
   uniq('butterfingers', 'gloves_leather', 8, 'Other people’s fingers', 'Quicker than yours. Less loyal.', [['attackSpeed', 'inc', 16], ['itemFind', 'inc', 40], ['goldGain', 'inc', 30], ['critChance', 'add', 3]]);
-  uniq('patienthands', 'gloves_plate', 18, 'Hands of the patient man', 'He waited. Look where it got everyone else.', [['ks_perfectEdge', 'add', 1], ['critChance', 'add', 8], ['weaponDamage', 'add', 1.6], ['armour', 'add', 2]]);
+  uniq('patienthands', 'gloves_plate', 18, 'Hands of the patient man', 'He waited. Look where it got everyone else.', [['hd_patienthands', 'add', 1], ['weaponDamage', 'add', 1.6], ['armour', 'add', 2]]);
   uniq('surgeonwraps', 'gloves_cloth', 24, 'Surgeon’s second pair', 'The first pair is still inside someone.', [['lifesteal', 'add', 2.5], ['ks_vampire', 'add', 1], ['bleedChance', 'add', 15], ['healPower', 'inc', 15]]);
   uniq('hangmangrip', 'gloves_leather', 36, 'The hangman’s day off', 'He brought his work home.', [['ks_executioner', 'add', 1], ['executeAt', 'add', 8], ['attackDamage', 'inc', 25], ['overkill', 'add', 30]]);
 
@@ -284,26 +283,29 @@
   uniq('muddytracks', 'boots_leather', 40, 'Tracks leading in', 'There are no tracks leading out.', [['secretChance', 'add', 25], ['eliteChance', 'add', 10], ['marrowGain', 'more', 12], ['moveSpeed', 'inc', 15]]);
 
   uniq('butcherbelt', 'belt', 12, 'The butcher’s good belt', 'Every hook is numbered. One is missing.', [['maxHp', 'add', 8], ['killHealPct', 'add', 4], ['might', 'add', 5], ['bleedPower', 'inc', 25]]);
-  uniq('tightpurse', 'belt', 24, 'Purse string', 'It has never been loosened. It has been cut twice.', [['ks_miser', 'add', 1], ['goldGain', 'more', 25], ['enhanceThrift', 'add', 15], ['armour', 'add', 3]]);
+  uniq('tightpurse', 'belt', 24, 'Purse string', 'It has never been loosened. It has been cut twice.', [['hd_tightpurse', 'add', 1], ['ks_miser', 'add', 1], ['goldGain', 'more', 25], ['maxHp', 'add', 7]]);
   uniq('lastorders', 'sash', 10, 'Last orders', 'One for the road. The road goes down.', [['flaskCharges', 'add', 2], ['flaskHeal', 'add', 25], ['healPower', 'inc', 15], ['maxHp', 'add', 3]]);
 
   uniq('unsentletter', 'locket', 6, 'The unsent letter', 'It starts well.', [['maxHp', 'inc', 18], ['xpGain', 'inc', 25], ['boonRerolls', 'add', 1], ['boonRarity', 'inc', 25]]);
   uniq('saintsknuckle', 'charm', 20, 'Saint Osric’s knuckle', 'One of eleven, all certified genuine.', [['allDamage', 'more', 10], ['vsUndead', 'inc', 35], ['vsDemon', 'inc', 35], ['resAll', 'add', 8]]);
   uniq('drownedpearl', 'beads', 28, 'Pearl from a drowned mouth', 'He had been saving it to say something.', [['ks_manaShield', 'add', 1], ['mana', 'add', 14], ['manaRegen', 'add', 0.8], ['resFrost', 'add', 20]]);
-  uniq('stoppedwatch', 'locket', 40, 'Watch, stopped', 'Correct twice a day. Down here, once.', [['cooldownRate', 'more', 15], ['buffDuration', 'inc', 35], ['statusDuration', 'inc', 35], ['attackSpeed', 'inc', 8]]);
+  uniq('stoppedwatch', 'locket', 40, 'Watch, stopped', 'Correct twice a day. Down here, once.', [['hd_stoppedwatch', 'add', 1], ['cooldownRate', 'more', 15], ['buffDuration', 'inc', 35], ['attackSpeed', 'inc', 8]]);
 
   uniq('weddingband', 'band', 4, 'Wedding band, unworn', 'Till death, it said. It got a head start.', [['physDamage', 'inc', 25], ['lifeOnHit', 'add', 0.6], ['vigor', 'add', 4], ['resolve', 'add', 4]]);
   uniq('tollring', 'signet', 14, 'The ferryman’s change', 'Two coins in. One ring back.', [['goldGain', 'more', 20], ['marrowGain', 'inc', 20], ['thrift', 'add', 3], ['luck', 'add', 4]]);
   uniq('rootring', 'knot', 18, 'Ring that grew back', 'You do not take it off. It lets go.', [['regenPct', 'add', 1.5], ['maxHp', 'add', 6], ['healPower', 'inc', 20], ['resVenom', 'add', 15]]);
-  uniq('ringofnine', 'eyering', 24, 'The ninth eye', 'The other eight are watching something else.', [['critChance', 'add', 7], ['critMulti', 'add', 45], ['spellEcho', 'add', 6], ['bossDamage', 'inc', 20]]);
+  uniq('ringofnine', 'eyering', 24, 'The ninth eye', 'The other eight are watching something else.', [['hd_ringofnine', 'add', 1], ['critChance', 'add', 7], ['critMulti', 'add', 45], ['maxHp', 'add', 3]]);
   uniq('quietring', 'eyering', 34, 'A ring of silence', 'Put it on and everyone stops asking.', [['flatShadow', 'add', 2.4], ['shadowDamage', 'inc', 30], ['killRage', 'add', 3], ['stunResist', 'add', 25]]);
 
   /* ---------- sets ---------- */
   const T = I.sets = {};
-  const set = (id, name, desc, pieces, bonuses) => { T[id] = { id, name, desc, pieces: Object.fromEntries(Object.entries(pieces).map(([slot, v]) => [slot, { slot, base: v[0], name: v[1] }])), bonuses }; };
+  /* what every set gives besides its own bonuses, or four pieces would be worth less than four relics without a set */
+  const ALL = { 2: ['allDamage', 'more', 20], 3: ['maxHp', 'more', 25], 4: ['allDamage', 'more', 50] };
+  I.setBonuses = own => Object.fromEntries(Object.keys(ALL).map(n => [n, (own[n] || []).concat([ALL[n]])]));
+  const set = (id, name, desc, pieces, bonuses) => { T[id] = { id, name, desc, pieces: Object.fromEntries(Object.entries(pieces).map(([slot, v]) => [slot, { slot, base: v[0], name: v[1] }])), bonuses: I.setBonuses(bonuses) }; };
 
   set('sexton', 'The sexton’s wages', 'Paid weekly, in kind.',
-    { weapon: ['spade', 'Sexton’s favourite'], chest: ['chest_plate', 'Sexton’s oilskin'], gloves: ['gloves_leather', 'Sexton’s calluses'], boots: ['boots_leather', 'Sexton’s wellingtons'] },
+    { weapon: ['spade', 'Sexton’s favorite'], chest: ['chest_plate', 'Sexton’s oilskin'], gloves: ['gloves_leather', 'Sexton’s calluses'], boots: ['boots_leather', 'Sexton’s wellingtons'] },
     { 2: [['marrowGain', 'inc', 15], ['secretChance', 'add', 8]], 3: [['attackDamage', 'inc', 25], ['chestChance', 'add', 15]], 4: [['marrowGain', 'more', 15], ['ks_reaper', 'add', 1], ['stunChance', 'add', 8]] });
   set('kilnwidow', 'The kiln widow’s trousseau', 'She married the fire and it lasted.',
     { weapon: ['staff', 'Kiln widow’s poker'], helm: ['helm_cloth', 'Kiln widow’s veil'], gloves: ['gloves_cloth', 'Kiln widow’s mitts'], amulet: ['beads', 'Kiln widow’s cinders'], ring: ['band', 'Kiln widow’s ring'] },
@@ -364,6 +366,12 @@
     return Math.max(min, 0);
   }
 
+  /* a set piece that is found belongs with this chance to a set he wears already, and is one he does not wear yet. It changes which piece it is, not how many there are.
+     o.sets of I.generate: what I.openSets(worn) says, [[set id, [slots not worn]]]. slot, weapon: when only these will do */
+  I.setPull = 0.25;
+  I.openSets = worn => I.setCounts(worn).map(c => [c.id, Object.keys(c.set.pieces).filter(s => !c.slots.includes(s))]).filter(x => x[1].length);
+  const missing = (sets, slot, weapon) => sets.map(([id, l]) => [id, l.filter(s => (!slot || s === slot) && (!weapon || B[T[id].pieces[s].base].type === weapon))]).filter(x => x[1].length);
+
   I.generate = function (rng, ilvl, o) {
     rng = rng || MD.rng(Math.random() * 4294967295); o = o || {}; ilvl = clampLvl(ilvl);
     let slot = o.slot ? String(o.slot).replace(/^ring[12]$/, 'ring') : null; if (o.weapon) slot = 'weapon';
@@ -379,7 +387,11 @@
     slot = slot || rng.weighted(I.slots, s => SLOT_WEIGHT[s]);
     if (rarity === 3 && rng() < 0.4) {
       const pool = []; for (const s of Object.values(T)) { const p = s.pieces[slot]; if (p && (!o.weapon || B[p.base].type === o.weapon)) pool.push([s, p]); }
-      if (pool.length) { const [s, p] = rng.pick(pool); return I.makeSetPiece(rng, s.id, p.slot, ilvl); }
+      if (pool.length) {
+        const mine = o.sets && o.sets.length ? missing(o.sets, o.slot || o.weapon ? slot : null, o.weapon) : [];      // no dice of their own while he wears none
+        if (mine.length && rng() < I.setPull) { const [id, l] = rng.pick(mine); return I.makeSetPiece(rng, id, rng.pick(l), ilvl); }
+        const [s, p] = rng.pick(pool); return I.makeSetPiece(rng, s.id, p.slot, ilvl);
+      }
     }
     const b = rng.weighted(Object.values(B).filter(x => x.slot === slot && x.weight > 0 && (!o.weapon || x.type === o.weapon)), x => x.weight);
     const it = make(b.id, ilvl, rarity);
@@ -397,9 +409,9 @@
     let room = Math.min(I.dropCap, I.findRoom * (MD.cfg.dropMult[kind] || 1) * (more || 1)); for (let i = 4; i >= 0; i--) { odds[i] = Math.min(odds[i], room); room -= odds[i]; }   // the best rarities claim their share first
     return odds;
   };
-  I.rollDrop = function (rng, floor, kind, S, more) {
+  I.rollDrop = function (rng, floor, kind, S, more, sets) {      // sets: I.openSets of what he wears
     const odds = I.dropChances(floor, kind, S, more); let t = rng();
-    for (let i = 4; i >= 0; i--) { if (t < odds[i]) return I.generate(rng, floor, { rarity: i }); t -= odds[i]; }
+    for (let i = 4; i >= 0; i--) { if (t < odds[i]) return I.generate(rng, floor, { rarity: i, sets }); t -= odds[i]; }
     return null;
   };
   function makeUnique(rng, u, ilvl) {
@@ -430,12 +442,24 @@
     if (b.perEnh && item.enh) for (const m of b.perEnh) out.push([m[0], m[1], round(m[2] * item.enh * curve(m[0], m[1], item.ilvl))]);
     return out;
   };
-  I.uniqueMods = item => { const u = item.unique && U[item.unique]; return u ? grow(u.mods, item.ilvl) : []; };
+  /* Everything else on it, its affixes and what a named thing has of its own, rises half as fast: flat numbers by 4% a level, percent and chances by 1% and never by more than 30%.
+     Drawbacks, multiplying lines, powers and whatever is counted in pieces stay as they are. Worked out whenever the thing is read, nothing of it is stored */
+  const UP_FLAT = 0.04, UP_PCT = 0.01, UP_MOST = 0.3;
+  const raise = (m, enh) => {
+    const D = MD.STATS[m[0]], flat = m[1] === 'add' && CURVE_OF[m[0]]; if (!(enh > 0) || m[1] === 'more' || !D || !flat && m[1] === 'add' && D.unit !== 'pct' || !MD.Stats.isGood(m)) return m;
+    return [m[0], m[1], round(m[2] * (1 + (flat ? UP_FLAT * enh : Math.min(UP_MOST, UP_PCT * enh))))];
+  };
+  /* what a named thing does that nothing else can (hd_ in js/stats.js) comes first in its lines. shown: lines as a card lists them, without those that sentence has told already */
+  I.headline = mods => { const m = mods[0]; return m && MD.STATS[m[0]] && MD.STATS[m[0]].of ? m : null; };
+  I.shown = mods => { const h = I.headline(mods), held = h ? MD.STATS[h[0]].holds : []; return held.length ? mods.filter(m => !held.includes(m[0])) : mods; };
+  I.cardMods = item => { const own = I.shown(I.uniqueMods(item)), h = I.headline(own) ? 1 : 0; return own.slice(0, h).concat(I.implicit(item), own.slice(h), ...(item.affixes || []).map(a => I.raised(a.mods, item))); };
+  I.raised = (mods, item) => (item && item.enh > 0 ? mods.map(m => raise(m, item.enh)) : mods);
+  I.uniqueMods = item => { const u = item.unique && U[item.unique]; return u ? I.raised(grow(u.mods, item.ilvl), item) : []; };
   I.mods = function (item) {
     if (!item) return [];
     const out = I.implicit(item);
     for (const m of I.uniqueMods(item)) out.push(m);
-    for (const a of item.affixes || []) for (const m of a.mods) out.push(m);
+    for (const a of item.affixes || []) for (const m of a.mods) out.push(raise(m, item.enh));
     return out;
   };
   I.name = item => item ? item.name : '';                     // without the +N, which the UI draws separately
@@ -474,7 +498,7 @@
     restHeal: 0.2, flaskCharges: 9, flaskHeal: 0.12, revives: 25, reviveHp: 0.1, abilitySlots: 15, spellEcho: 0.3, minionCount: 10, minionGuard: 0.4, trapDodge: 0.06, secretChance: 0.12, chestChance: 0.15, startFloor: 1, startLevel: 5,
     eliteChance: 0.1, boonChoices: 8, boonRerolls: 4, deathMarrow: 0.5, thrift: 0.8, enhanceThrift: 0.15, offlineRate: 0.6, offlineCap: 0.3
   };
-  const KS = { ks_undying: 25, ks_vampire: 8, ks_miser: 12, ks_reaper: 8, ks_timeDebt: 8, ks_executioner: 14, ks_thunderhead: 14, ks_berserk: 14, ks_colossus: 12, ks_openWounds: 8, ks_ironMaiden: 10, ks_ghostStep: 8, ks_wildfire: 6, ks_plague: 6, ks_shatter: 6, ks_spellblade: 10, ks_manaShield: 8 };
+  const KS = { ks_undying: 25, ks_vampire: 8, ks_miser: 12, ks_reaper: 8, ks_timeDebt: 8, ks_executioner: 14, ks_thunderhead: 14, ks_berserk: 14, ks_colossus: 12, ks_openWounds: 8, ks_ironMaiden: 10, ks_ghostStep: 8, ks_wildfire: 6, ks_plague: 6, ks_shatter: 6, ks_spellblade: 10, ks_manaShield: 8 }; for (const k in MD.STATS) if (/^hd_/.test(k)) KS[k] = 30;      // the first lines of named things
   let baseStats = null;
   const plain = () => baseStats || (baseStats = MD.Stats.compute([]));
   const ln = r => Math.log(Math.max(0.15, r));
@@ -574,7 +598,7 @@
     const e = [], V = (m, w) => e.push(...MD.Stats.validate(m, w)), icon = (i, w) => MD.ICONS.includes(i) || e.push(w + ': icon ' + i);
     for (const b of Object.values(B)) { V(b.mods, 'base ' + b.id); icon(b.icon, b.id); if (b.names.length !== 8 || b.names.some(n => !n)) e.push('base ' + b.id + ': needs 8 names'); }
     for (const a of Object.values(A)) { V(a.mods, 'affix ' + a.id); if (a.names.length !== 3) e.push('affix ' + a.id + ': needs 3 names'); if (!Object.keys(a.slots).every(s => SLOT_WEIGHT[s])) e.push('affix ' + a.id + ': bad slot'); }
-    for (const u of Object.values(U)) { V(u.mods, 'unique ' + u.id); if (!u.flavour) e.push('unique ' + u.id + ': no flavour'); }
+    for (const u of Object.values(U)) { V(u.mods, 'unique ' + u.id); }
     for (const s of Object.values(T)) { for (const p of Object.values(s.pieces)) if (!B[p.base] || B[p.base].slot !== p.slot) e.push('set ' + s.id + ': bad piece ' + p.slot); for (const n in s.bonuses) V(s.bonuses[n], 'set ' + s.id + ' ' + n); }
     return e;
   };

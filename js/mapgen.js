@@ -465,12 +465,12 @@
 
   /* ---------- rare floors ---------- */
   G.SPECIALS = {
-    vault: { name: 'A counting room', text: 'Somebody saved up. Somebody else is about to spend it.', min: 4, odds: 0.022 },
-    silent: { name: 'A quiet floor', text: 'Only one thing lives here. It ate the others.', min: 4, odds: 0.018 },
-    shrines: { name: 'A floor of shrines', text: 'Every god nobody wanted, under one roof.', min: 3, odds: 0.018 },
-    lost: { name: 'Lost property', text: 'All of it well hidden. None of it by the owners.', min: 5, odds: 0.014 },
-    snares: { name: 'A careful floor', text: 'Whoever lived here hated visitors. The floorboards still do.', min: 4, odds: 0.016 },
-    queue: { name: 'A single file', text: 'One way in, one way out, and everybody was here before you.', min: 8, odds: 0.016 }
+    vault: { name: 'Treasure floor', text: 'A room full of chests.', min: 4, odds: 0.022 },
+    silent: { name: 'Quiet floor', text: 'One strong enemy guards the exit.', min: 4, odds: 0.018 },
+    shrines: { name: 'Shrine floor', text: 'Up to 3 shrines.', min: 3, odds: 0.018 },
+    lost: { name: 'Hidden caches', text: 'Up to 3 hidden caches.', min: 5, odds: 0.014 },
+    snares: { name: 'Trapped floor', text: 'Many traps guard a chest.', min: 4, odds: 0.016 },
+    queue: { name: 'Narrow floor', text: 'One path with every enemy on it.', min: 8, odds: 0.016 }
   };
   /* which kind this roll is, or null. The late ones (js/specials.js) take their share from all the others evenly, so there are as many rare floors as ever. Above the
      first of them the roll is read as it always was. away: he digs in another place, and his own first floor is not there */

@@ -5,7 +5,7 @@
                  bolts: [landing ids beaten, for good], gifts: [landing ids that have left their thing this life], tried: { id: times turned away }, won: times, wonAt: play time of the first,
                  owed: he has won and nobody has shown him how it ends yet (E.owed) }
    run.deep = { rule, landing, barred, foe }     what the screen may show. run.turned = { id, why } when the descent ended at somebody's door, run.won when it ended at the bottom
-   Bus: 'landing' {id, barred, why, say}, 'turned' {id, why, say}, 'bolt' {id, first}, 'keeper' {id, uid, act, n}, 'phase' {n}, 'knock' {n}, 'won' {} */
+   Bus: 'landing' {id, barred, why | say: his greeting}, 'turned' {id, why}, 'bolt' {id, first}, 'keeper' {id, uid, act, n}, 'phase' {n}, 'knock' {n}, 'won' {} */
 (function (root) {
   'use strict';
   const MD = root.MD, D = MD.DATA, G = D.endgame, M = MD.Meta, X = MD.Exhume, E = MD.Endgame = {}, isObj = v => !!v && typeof v === 'object' && !Array.isArray(v), whole = v => typeof v === 'number' && isFinite(v) && v > 0 ? Math.floor(v) : 0;
@@ -35,15 +35,15 @@
   /* pieces short, and where to get them */
   E.missing = s => Math.max(0, G.dress - E.dressed(s));
   const sacked = () => { const s = M.save, on = u => u && s.items.find(i => i.uid === u), worn = new Set(Object.values(s.equip || {})), l = s.items.filter(i => !worn.has(i.uid) && E.fine(i)); let n = 0; for (const slot of MD.SLOTS) { if (E.fine(on(s.equip[slot]))) continue; const i = l.findIndex(q => q.slot === slot.replace(/\d/, '')); if (i >= 0) { l.splice(i, 1); n++; } } return n; };
-  E.where = () => (sacked() >= E.missing() ? 'You have what it takes in your sack.' : 'People leave good ones at the Left Luggage Office.');
+  E.where = () => (sacked() >= E.missing() ? 'You have enough in your sack.' : 'Try the Left Luggage Office.');
   E.formal = () => !!of(M.save).formal;
   E.setFormal = on => { mine().formal = !!on; if (on) M.autoEquip(); M.invalidate(); MD.bus.emit('change', { what: 'gear' }); M.persist(); return E.dressed(); };
-  /* { ok, why, say } */
+  /* { ok, why } */
   E.may = function (l, s) {
     s = s || M.save; if (of(s).bolts.includes(l.id) && !l.last) return { ok: true, why: '' };
-    if (rep(s) < l.rep) return { ok: false, why: 'rep', say: l.no };
-    if (l.last && L.some(q => !q.last && !of(s).bolts.includes(q.id))) return { ok: false, why: 'bolts', say: 'The door has five bolts, and ' + ['none', 'one', 'two', 'three', 'four'][L.filter(q => !q.last && of(s).bolts.includes(q.id)).length] + ' of them drawn.' };
-    if (l.last && E.dressed(s) < G.dress) return { ok: false, why: 'dress', say: l.shabby };
+    if (rep(s) < l.rep) return { ok: false, why: 'rep' };
+    if (l.last && L.some(q => !q.last && !of(s).bolts.includes(q.id))) return { ok: false, why: 'bolts' };
+    if (l.last && E.dressed(s) < G.dress) return { ok: false, why: 'dress' };
     return { ok: true, why: '' };
   };
   E.near = () => (M.save.maxFloorEver || 0) >= 70 || of(M.save).bolts.length > 0;       // from here on the panel may talk about it
@@ -91,7 +91,7 @@
       const part = e.hp / e.maxHp;
       if (m.held) { m.heldT += dt; if (!api.others(e) || m.heldT > 40) { m.held = false; e.phased = false; api.tell(e, 'letgo', 2); } else { e.phased = true; e._atk = 0; return; } }
       if (!m.two && part < 0.66) { m.two = m.held = true; m.heldT = 0; e.phased = true; api.crowd(4, 1, 'you_before', api.selves); api.phase(2); return; }
-      if (!m.three && part < 0.33) { m.three = true; e.dmg *= 1.2; e._speed *= 1.25; api.addBuff('dark', 'The lantern is out', 'candle', 1e6, [['critChance', 'add', -10], ['dodge', 'more', -30], ['blockPower', 'more', -20]]); api.phase(3); }
+      if (!m.three && part < 0.33) { m.three = true; e.dmg *= 1.2; e._speed *= 1.25; api.addBuff('dark', 'Darkness', 'candle', 1e6, [['critChance', 'add', -10], ['dodge', 'more', -30], ['blockPower', 'more', -20]]); api.phase(3); }
       if (m.k > 0) { m.w -= dt; if (m.w <= 0) { m.w = 0.55; const n = 4 - m.k; m.k--; if (api.live()) MD.bus.emit('knock', { n, uid: e.uid }); if (n === 3) api.blow(e, m.three ? 3.4 : 2.8); } }
       else if (every(m, 't', m.three ? 7 : 10, dt)) { m.k = 3; m.w = 0; }
     }
@@ -130,7 +130,7 @@
       },
       fight(pack) {
         const l = st.landing, him = !!l && !!boss && pack.includes(boss); if (him) { const v = E.may(l, s); st.barred = v.ok ? null : v; }      // he may have changed his clothes on the way
-        if (him && st.barred) { turn = 3.4; run.turned = { id: l.id, why: st.barred.why, say: st.barred.say }; if (api.live()) MD.bus.emit('landing', { id: l.id, barred: true, why: st.barred.why, say: st.barred.say }); if (o) o.tried[l.id] = (o.tried[l.id] || 0) + 1; api.count('turnedAway'); return; }
+        if (him && st.barred) { turn = 3.4; run.turned = { id: l.id, why: st.barred.why }; if (api.live()) MD.bus.emit('landing', { id: l.id, barred: true, why: st.barred.why }); if (o) o.tried[l.id] = (o.tried[l.id] || 0) + 1; api.count('turnedAway'); return; }
         if (him) { run.grace = l.grace; pace(boss, l.least); api.bite(boss, l.bite); if (st.rule && st.rule.foe.dmg) boss.dmg *= st.rule.foe.dmg; if (api.live()) MD.bus.emit('landing', { id: l.id, barred: false, say: l.yes }); } b.fight(pack);
       },
       /* true: nobody lifts a hand. He is reading the list */
@@ -160,7 +160,7 @@
   E.finish = function (run, sum) { if (run.turned) sum.turned = run.turned; if (run.won) sum.won = of(M.save).won; if (MD.Errands) MD.Errands.finish(run, sum); return sum; };
   /* a page closed at somebody's door, or between the last blow and the way out */
   const note = X.note, recall = X.recall; X.note = run => { const n = note(run); return run && (run.turned || run.won) ? Object.assign(n || {}, run.turned ? { turned: { id: run.turned.id, why: run.turned.why } } : {}, run.won ? { won: true } : {}) : n; };
-  X.recall = q => { const r = recall(q), t = isObj(q) && isObj(q.turned) && typeof q.turned.id === 'string' && Object.prototype.hasOwnProperty.call(BY, q.turned.id) ? BY[q.turned.id] : null; if (t) r.turned = { id: t.id, why: ['rep', 'bolts', 'dress'].includes(q.turned.why) ? q.turned.why : 'rep', say: q.turned.why === 'dress' ? t.shabby || t.no : t.no }; if (isObj(q) && q.won === true) r.won = true; return r; };
+  X.recall = q => { const r = recall(q), t = isObj(q) && isObj(q.turned) && typeof q.turned.id === 'string' && Object.prototype.hasOwnProperty.call(BY, q.turned.id) ? BY[q.turned.id] : null; if (t) r.turned = { id: t.id, why: ['rep', 'bolts', 'dress'].includes(q.turned.why) ? q.turned.why : 'rep' }; if (isObj(q) && q.won === true) r.won = true; return r; };
   /* deeds nobody should read about too early: d.when is 'deep', 'last', 'luggage' or 'ways' */
   const knownDeed = X.knownDeed, HEARD = { deep: () => E.near(), last: () => of(M.save).won > 0 || !!(M.save.counters.lastDeaths || M.save.counters.selves), luggage: () => X.open('luggage'), ways: () => !!MD.Funeral && MD.Funeral.open() };
   X.knownDeed = d => !!(M.save.deeds && M.save.deeds[d.id]) || knownDeed(d) && (!d.when || !!HEARD[d.when] && HEARD[d.when]());

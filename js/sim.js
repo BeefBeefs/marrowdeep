@@ -6,7 +6,7 @@
 
    Other files hang on without this one knowing them: (MD.Extras = MD.Extras || []).push({ id, attach(run, api) }) . attach is called once for every descent, after the laws
    and the meetings and before the first floor, and returns null or a part: an object with any of these functions. A part that throws is left out for the rest of that descent.
-     listen   floor(M), fight(pack), struck(e, how, info), cast(a, echo), kill(e, info, excess), over(), tick(dt)
+     listen   floor(M), fight(pack), struck(e, how, info), crit(e, info), cast(a, echo), kill(e, info, excess), over(), tick(dt)
      change   blow(e, raw, info) -> raw, bear(e, dmg, info) -> dmg
      take over (true: the old code stays out of it)   chest(p), cache(p), shrine(p), sight(p)
      answer (the first one counts)   words(kind, p, event) -> { title, sub, word }, trapOf(p) -> { type, killer }, warden(def, floor, e) -> e.office
@@ -32,7 +32,7 @@
     shrineTime: 90,
     chestGold: 8, cacheGold: 5, cacheMarrow: 3,
     offerTime: 6, sightTime: 0.8, sightGap: 1.1,      // seconds for a choice somebody else asks for; standing before something that only wants looking at, and from how far
-    draftNext: 6, draftQuick: 1.2     // seconds for every further choice of the same hand (the first has cfg.draftTimeout), and for one that needs no thinking about
+    draftNext: 6, draftQuick: 1.2, draftSkip: 0.8     // seconds for every further choice of the same hand (the first has cfg.draftTimeout), for one that needs no thinking about, and until a board without a wanted boon is rerolled by itself
   };
   const TYPES = MD.DAMAGE_TYPES;              // phys fire frost storm venom shadow
   const TI = {}; TYPES.forEach((t, i) => { TI[t] = i; });
@@ -41,21 +41,21 @@
   const DOT_TYPE = { bleed: 0, burn: 1, poison: 4 };
   const AIL_COUNTER = { bleed: 'bleeds', burn: 'burns', poison: 'poisons', chill: 'chills', shock: 'shocks', stun: 'stuns' };
   const KIND_COUNTER = { strike: 'casts_strike', bolt: 'casts_bolt', nova: 'casts_nova', dot: 'casts_bolt', buff: 'casts_buff', debuff: 'casts_buff', heal: 'casts_heal', summon: 'casts_summon' };
-  const HOOKS = Sim.HOOKS = ['floor', 'fight', 'struck', 'cast', 'kill', 'over', 'tick', 'blow', 'bear', 'chest', 'cache', 'shrine', 'sight', 'words', 'trapOf', 'warden'], WORDS = ['title', 'sub', 'word'];
+  const HOOKS = Sim.HOOKS = ['floor', 'fight', 'struck', 'crit', 'cast', 'kill', 'over', 'tick', 'blow', 'bear', 'chest', 'cache', 'shrine', 'sight', 'words', 'trapOf', 'warden'], WORDS = ['title', 'sub', 'word'];
   const BOON_WEIGHT = [100, 48, 20, 7, 1.8];
 
   /* Blessings last shrineTime seconds. Numbers are scaled by shrinePower. */
   const SHRINES = Sim.SHRINES = [
-    { id: 'grudge', name: 'Shrine of the old grudge', icon: 'sword', mods: [['allDamage', 'inc', 30]] },
-    { id: 'haste', name: 'Shrine of indecent haste', icon: 'speed', mods: [['attackSpeed', 'inc', 25], ['moveSpeed', 'inc', 10]] },
-    { id: 'slab', name: 'Shrine of the heavy slab', icon: 'tombstone', mods: [['armour', 'inc', 60], ['damageTaken', 'inc', -12]] },
-    { id: 'marrow', name: 'Shrine of the split bone', icon: 'marrow', mods: [['marrowGain', 'inc', 50]] },
-    { id: 'coffers', name: 'Shrine of the full pocket', icon: 'coins', mods: [['goldGain', 'inc', 80], ['itemFind', 'inc', 40]] },
-    { id: 'mercy', name: 'Shrine of rare mercy', icon: 'heart', heal: 40, mods: [['regenPct', 'add', 0.8]] },
-    { id: 'moon', name: 'Shrine of the patient moon', icon: 'moon', mods: [['manaRegen', 'inc', 100], ['cooldownRate', 'inc', 25]] },
-    { id: 'keeneye', name: 'Shrine of the keen eye', icon: 'eye', mods: [['critChance', 'add', 12], ['critMulti', 'add', 20]] },
-    { id: 'wick', name: 'Shrine of the long wick', icon: 'candle', mods: [['lightRadius', 'inc', 40], ['moveSpeed', 'inc', 25]] },
-    { id: 'company', name: 'Shrine of poor company', icon: 'ghost', mods: [['minionCount', 'add', 1], ['minionDamage', 'inc', 30]] }
+    { id: 'grudge', name: 'Shrine of anger', icon: 'sword', mods: [['allDamage', 'inc', 30]] },
+    { id: 'haste', name: 'Shrine of haste', icon: 'speed', mods: [['attackSpeed', 'inc', 25], ['moveSpeed', 'inc', 10]] },
+    { id: 'slab', name: 'Shrine of stone', icon: 'tombstone', mods: [['armour', 'inc', 60], ['damageTaken', 'inc', -12]] },
+    { id: 'marrow', name: 'Shrine of marrow', icon: 'marrow', mods: [['marrowGain', 'inc', 50]] },
+    { id: 'coffers', name: 'Shrine of gold', icon: 'coins', mods: [['goldGain', 'inc', 80], ['itemFind', 'inc', 40]] },
+    { id: 'mercy', name: 'Shrine of mercy', icon: 'heart', heal: 40, mods: [['regenPct', 'add', 0.8]] },
+    { id: 'moon', name: 'Shrine of mana', icon: 'moon', mods: [['manaRegen', 'inc', 100], ['cooldownRate', 'inc', 25]] },
+    { id: 'keeneye', name: 'Shrine of precision', icon: 'eye', mods: [['critChance', 'add', 12], ['critMulti', 'add', 20]] },
+    { id: 'wick', name: 'Shrine of light', icon: 'candle', mods: [['lightRadius', 'inc', 40], ['moveSpeed', 'inc', 25]] },
+    { id: 'company', name: 'Shrine of minions', icon: 'ghost', mods: [['minionCount', 'add', 1], ['minionDamage', 'inc', 30]] }
   ];
 
   Sim.biomeOf = (f, seed, save) => (MD.biomeFor ? MD.biomeFor(f, seed, save) : Math.floor((f - 1) / cfg.biomeFloors) % 8);
@@ -416,9 +416,9 @@
         for (const l of lists) for (const m of l) { const d = MD.STATS[m[0]]; S[m[0]] = MD.clamp(m[1] === 'add' ? S[m[0]] + m[2] : S[m[0]] * (1 + m[2] / 100), d.min, d.max); }
         if (S.ks_spellblade) S.attackDamage *= 1 + (S._incSpell || 0) / 200;
       } else S = MD.Stats.compute(lists);
-      run.S = S;
+      run.S = S; S._stay = kept;      // for the advice (js/stats.js: raised)
       typeMult = [S.physDamage, S.fireDamage, S.frostDamage, S.stormDamage, S.venomDamage, S.shadowDamage];
-      weaponBase = S.weaponDamage + (S.ks_colossus ? 0.015 * S.maxHp : 0);
+      weaponBase = MD.Stats.blade(S);
       avgHit = (weaponBase * S.physDamage + S.flatFire * S.fireDamage + S.flatFrost * S.frostDamage + S.flatStorm * S.stormDamage + S.flatShadow * S.shadowDamage) * S.attackDamage * S.allDamage;
       const hr = hero.maxHp ? hero.hp / hero.maxHp : 1, mr = hero.manaMax ? hero.mana / hero.manaMax : 1;
       hero.maxHp = S.maxHp; hero.hp = S.maxHp * hr;
@@ -431,8 +431,8 @@
 
     /* his numbers without what passes again in a minute (blessings, boosts): what a card would add is held against these */
     run.lasting = function () {
-      if (!baseMods || !buffMods().length) return S; const l = (hero.level > 1 ? [MD.Stats.scale(cfg.levelMods, hero.level - 1)] : []).concat(boonMods, [baseMods]), s = MD.Stats.compute(l);
-      return s.ks_spellblade ? MD.Stats.compute(l.concat([[['attackDamage', 'inc', s._incSpell / 2]]])) : s;
+      if (!baseMods || !buffMods().length) return S; const l = (hero.level > 1 ? [MD.Stats.scale(cfg.levelMods, hero.level - 1)] : []).concat(boonMods, [baseMods]), s = MD.Stats.compute(l), o = s.ks_spellblade ? MD.Stats.compute(l.concat([[['attackDamage', 'inc', s._incSpell / 2]]])) : s;
+      o._stay = kept; return o;
     };
 
     /* ---------- counters: batched so a flurry of hits costs one call a second ---------- */
@@ -453,14 +453,14 @@
     let forced = null, comboUid = null, attacks = 0, ghost = false, execT = 0, safeT = 0, safeDur = 0, undyingUsed = false;
     let flaskT = 0, heroDotT = 0, stolen = 0, castT = 0, dmgAcc = 0, regenAcc = 0;
     const dealtBy = run.dealt = { blows: 0, helpers: 0, thorns: 0, bleed: 0, burn: 0, poison: 0, other: 0 };      // life and shield taken off, by what took it (js/sums.js). Abilities join under their own id
-    let rage = [], lastKillT = -9, streak = 0, temps = [], pendingDrafts = [], uid = 1, acc = 0, announced = false;
+    let rage = [], lastKillT = -9, streak = 0, temps = [], kept = 0, keptTell = null, rest = {}, pendingDrafts = [], uid = 1, acc = 0, announced = false;
     const status = {};                         // hero ailments by id
     let law = null;                            // js/exhume.js: the rules of another place, or of an epitaph
     let meet = null;                           // js/encounters.js, attached before the first floor
     const H = {}, asked = []; for (const h of HOOKS) H[h] = null;      // one list per hook, null while nobody listens. asked: offers waiting for a quiet moment
     function unhook(q, where, err) {
       if (q.off) return; q.off = true; for (const h of HOOKS) if (H[h]) { const l = H[h].filter(o => o !== q); H[h] = l.length ? l : null; }
-      console.warn('Marrowdeep: "' + q.id + '" failed in ' + where + ' and is left out for the rest of this descent.', err);
+      console.warn('Marrowdeep: "' + q.id + '" failed in ' + where + ' and is left out for the rest of this run.', err);
     }
     function tell(h, a, b, c) { const l = H[h]; if (l) for (let i = 0; i < l.length && !run.ended; i++) if (!l[i].off) try { l[i].part[h](a, b, c); } catch (x) { unhook(l[i], h, x); } }
     function answer(h, a, b, c) { const l = H[h]; if (l) for (let i = 0; i < l.length; i++) if (!l[i].off) try { const r = l[i].part[h](a, b, c); if (r) return r; } catch (x) { unhook(l[i], h, x); } return null; }
@@ -473,6 +473,7 @@
       return (it && it.type) || (v && v.weapon) || 'spade';
     })();
     const hitsWeapon = 'hits_' + mainWeapon;
+    run.openSets = MD.Items && MD.Items.openSets ? MD.Items.openSets((save.items || []).filter(i => i && i.set && Object.values(save.equip || {}).includes(i.uid))) : [];      // what he went down with decides, as with everything he wears
     const alive = e => !e.dead;
     const lowLife = () => hero.hp < hero.maxHp * T.lowLife;
 
@@ -548,6 +549,7 @@
       M = run.map = Sim.makeFloor(mapRng, f, { chestChance: S.chestChance, secretChance: S.secretChance, propset: biome && biome.propset, biome: run.biome, deepest, last: M && M.style, place: !!(law && law.biome != null) }); const home = run.biome; if (M.biome != null) run.biome = M.biome;
       dist = new Int32Array(M.w * M.h);
       run.enemies = []; act = []; fight = null; hero.target = null; forced = null;
+      if (kept) { temps = temps.filter(t => !t.by); rest = {}; syncMinions(); keptTell(0); }
       populate(home); if (law) law.floor(M);
       if (meet) meet.populate(M, f); if (H.floor) tell('floor', M);
       goals = M.goals.slice(); goal = null; path = null; roomSeen = new Uint8Array(M.rooms.length); stepCell = -1;
@@ -778,7 +780,7 @@
     function rollLoot(kind, x, y) {
       if (!MD.Items || !MD.Items.rollDrop) return null;
       if (law) kind = law.kind(kind);
-      let it = MD.Items.rollDrop(rng, run.floor, kind, S, run.place === 'luggage' ? 2.4 : 1); if (!it) return null; if (law) it = law.loot(it);
+      let it = MD.Items.rollDrop(rng, run.floor, kind, S, run.place === 'luggage' ? 2.4 : 1, run.openSets); if (!it) return null; if (law) it = law.loot(it);
       run.loot.items.push(it); count('itemsFound'); if (it.rarity >= 2) count('raresFound'); if (it.rarity >= 4) count('mythicsFound');
       if (live) emit('item', { item: it, x, y });
       return it;
@@ -805,8 +807,8 @@
     /* whose list it goes by, and into whose collection every card goes that he has been offered: only the player's own, never that of some other save a test or a balance run brings. Watched or not makes no difference */
     const his = () => !!MD.Meta && MD.Meta.save === (opts.owner || save), met = ids => { if (MD.Boons && MD.Boons.meet && his()) MD.Boons.meet(ids); };
     let rerolls = 0, hand = 0;                 // hand: which one of the choices that were waiting together this is
-    /* run.draft = { choices, t, max, rerolls, reason: 'level' | 'boss' | 'start' | 'meeting' | 'second', n, of: the third of six on this board,
-         will: what the clock takes, mine: because he asked for it (js/boons.js), quick: at once } */
+    /* run.draft = { choices, t, max, rerolls, reason: 'level' | 'boss' | 'start' | 'lamp' | 'meeting' | 'second', n, of: the third of six on this board,
+         will: what the clock takes, mine: because he asked for it (js/boons.js), quick: at once, wait: nothing on it is wanted, and when its clock runs out it is rerolled, stay: not this one, he stopped it } */
     function openDraft(reason) {
       const choices = rollBoons(); if (!choices.length) return false;
       hand++; run.draft = { choices, t: 0, max: 0, rerolls, reason, n: hand, of: hand + pendingDrafts.length }; run.state = 'draft'; vel = 0;
@@ -819,10 +821,13 @@
       const d = run.draft, B = MD.Boons, own = B && B.will && !run.autoDraft && his(), id = own ? B.dearest(d.choices) : null;
       d._auto = run.autoDraft; d.mine = id != null; d.will = d.mine ? d.choices.indexOf(id) : B && B.best ? B.best(d.choices, B.ctx(run)) : bestBoon();
       if (!d.mine && law && law.will) { const w = law.will(d.choices); if (w != null) d.will = w; }
-      d.quick = run.autoDraft || d.mine && !!B.habit();
+      d.wait = !!own && !d.mine && !d.stay && d.rerolls > 0 && MD.Meta.save === save && B.again(run);      // not on a visit (js/guest.js), which runs on a copy. The second board of an epitaph has no rerolls
+      d.quick = run.autoDraft || (d.mine ? !!B.habit() : !!own && !d.wait && B.swift());
     }
-    function wind() { const d = run.draft; d.t = d.max = d.quick ? T.draftQuick : d.n > 1 ? T.draftNext : cfg.draftTimeout; }
-    run.rethink = function () { const d = run.draft; if (!d || run.ended || d.take) return; const was = d.quick; judge(); if (d.quick !== was) wind(); };
+    function wind() { const d = run.draft; d.t = d.max = d.wait ? T.draftSkip : d.quick ? T.draftQuick : d.n > 1 ? T.draftNext : cfg.draftTimeout; }
+    const pace = d => (d.wait ? 2 : d.quick ? 1 : 0);      // which clock it goes by. Another one starts afresh
+    run.rethink = function () { const d = run.draft; if (!d || run.ended || d.take) return; const was = pace(d); judge(); if (pace(d) !== was) wind(); };
+    run.stay = function () { const d = run.draft; if (!d || !d.wait || run.ended) return false; d.stay = true; judge(); wind(); return true; };      // he wants to read these
     /* without js/boons.js: rarity first, then the school already started, then whatever helps now */
     function bestBoon() {
       let bi = 0, bs = -1e9;
@@ -855,7 +860,7 @@
     };
     run.reroll = function () {
       const d = run.draft; if (!d || d.take || d.rerolls <= 0 || run.ended) return false;
-      rerolls = --d.rerolls; d.choices = rollBoons(d.choices); met(d.choices); const quick = d.quick; judge(); if (d.quick !== quick) wind(); else d.t = d.max;
+      rerolls = --d.rerolls; d.choices = rollBoons(d.choices); met(d.choices); const was = pace(d); d.stay = false; judge(); if (pace(d) !== was) wind(); else d.t = d.max;
       if (live) emit('draft', { choices: d.choices, n: d.n, of: d.of, reason: d.reason });
       return true;
     };
@@ -864,8 +869,8 @@
     const speedNow = () => (MD.Known ? MD.Known.total(run, save, top()) : MD.clamp(Math.min((save.prefs && save.prefs.speed) || 1, S.speedTier), 1, 5));
     const readSpeed = () => (!live ? 1 : run.autoDraft ? Math.max(1, speedNow() / 5) /* or the board would only flash */ : speedNow());
     function draft() {
-      const d = run.draft; if (d.will == null || d._auto !== run.autoDraft) { judge(); if (d.quick) wind(); }
-      d.t -= tick / readSpeed(); if (d.t <= 0) run.pickBoon(d.will, { by: d.mine && d.quick ? 'habit' : 'clock' });
+      const d = run.draft; if (d.will == null || d._auto !== run.autoDraft) { judge(); if (pace(d)) wind(); }
+      d.t -= tick / readSpeed(); if (d.t > 0) return; if (d.wait) run.reroll(); else run.pickBoon(d.will, { by: d.quick && !run.autoDraft ? 'habit' : 'clock' });
     }
 
     /* ---------- a choice somebody else puts on the table (a part's api.offer). It uses the board of the boons and nothing else of theirs: it is not counted, remembered or rerolled.
@@ -965,7 +970,7 @@
     function startFight(pack, spots, facing, march) {
       // march: how far along the path the hero still walks while the pack forms up
       const stride = Math.max(cfg.chargePerSec, cfg.tilesPerSec * Math.min(S.moveSpeed, 4)), wait = march ? (march - path.s) / stride : 0;
-      fight = { t: 0, facing, march, stride, boss: pack.some(e => e.boss || e.champion) }; run.state = 'combat'; vel = 0; afresh();
+      fight = { t: 0, on: 0 /* seconds since he stood before them */, bell: 0, facing, march, stride, boss: pack.some(e => e.boss || e.champion) }; run.state = 'combat'; vel = 0; afresh();
       pack.forEach((e, i) => { activate(e); sendTo(e, spots[i][0], spots[i][1], wait); });
       hero.swing = Math.max(hero._sw || 0, 0.4); hero._sw = hero.swing; comboUid = null; hero.combo = 0; if (law) law.fight(pack); if (H.fight) tell('fight', pack);
       if (live) emit('encounter', { uids: pack.map(e => e.uid), boss: fight.boss });
@@ -1017,6 +1022,7 @@
         damage: (e, amt, info) => (run.ended ? 0 : damage(e, amt, Object.assign({ src: 'ability', ability: q.id }, info, { type: kindOf(info && info.type) }))), ailment, sicken, badge, strike: (e, k) => (e.dead || run.ended ? 0 : enemyAttack(e, k)),      // one blow of his, worth so many ordinary ones
         lend: id => { const i = run.boons[id] > 0 && DATA.boons[id] ? boonMods.lastIndexOf(DATA.boons[id].mods) : -1; if (i < 0) return null; const m = boonMods.splice(i, 1)[0]; recompute(); return () => { boonMods.splice(Math.min(i, boonMods.length), 0, m); recompute(); }; },      // one card of his set aside. What comes back gives it back
         mods: l => { boonMods.push(l); recompute(); }, follow: (t, share) => { const o = { id: q.id, t, hit: share }; temps.push(o); syncMinions(); return o; /* t = 0 sends him away */ },
+        keepRaised: (most, say) => { kept = most; keptTell = say; S._stay = kept; },      // what his abilities raise stays until the next floor, the oldest leaves for the new one (js/callings.js)
         drop: id => { const i = hero.buffs.findIndex(b => b.id === id); if (i < 0) return false; hero.buffs.splice(i, 1); recompute(); return true; },
         // each of these pays once, whoever asks and however often
         openChest: p => { if (p.state !== 'open') openChest(p); }, openCache: p => { if (p.state !== 'open') openCache(p); }, pray: (p, id, k) => { if (p.state !== 'used') pray(p, id, k); }, bless: (id, k) => { const s = SHRINES.find(o => o.id === id); if (s) bless(s, k); return s || null; },
@@ -1058,13 +1064,19 @@
       const life = hero.hp / hero.maxHp;
       if (life < T.lowLife) m *= S.desperateDamage;
       if (S.killRage && rage.length) m *= 1 + S.killRage / 100 * Math.min(10, rage.length);
-      if (S.ks_miser) m *= 1 + 0.03 * miserDigits;
-      if (S.ks_berserk) m *= 2 - MD.clamp(life, 0, 1);
-      if (S.ks_loneWolf) m *= 1 + 0.12 * boundDead();
+      if (S.ks_miser) m *= 1 + MD.Stats.miser(S) * miserDigits;
+      if (S.ks_berserk) m *= Math.max(S.hd_redtide ? 1.6 : 1, 2 - MD.clamp(life, 0, 1));
+      if (S.ks_loneWolf) m *= 1 + MD.Stats.wolf(S) * boundDead();
       if (S.ks_perfectEdge) m *= 1 + 1.5 * S.critChance / 100;
+      if (S.hd_patienthands && fight) m *= 1 + Math.min(2, 0.1 * fight.on);
       if (status.curse) m *= 0.8;
       return m;
     }
+    /* the first hit an enemy takes from him, blow, cleave or ability */
+    const meets = e => { if (!S.hd_returned || e._met || e.phased) return 1; e._met = true; return 10; };
+    /* once per fight no hit takes more than half */
+    const bucket = d => { if (!S.hd_bucket || !fight || safeT > 0 || fight.bucket || d <= hero.maxHp / 2) return d; fight.bucket = true; return hero.maxHp / 2; };
+    const AILS = ['bleed', 'burn', 'poison', 'chill', 'shock', 'stun'];
     const rollCrit = () => !S.ks_perfectEdge && rng.chance(S.critChance);
     /* damage that gets through armour (type 0) or resistance */
     function through(e, type) {
@@ -1084,6 +1096,8 @@
       if (e.dead || e.phased || !(amt > 0)) return 0;
       if (e.status.shock.t > 0) amt *= 1 + Math.min(1, 0.2 * S.shockPower * (e.status.shock.k || 1));
       if (e._hexT > 0) amt *= 1 + e._hex;
+      if (run.scorch && e._burn) amt *= 1 + run.scorch;      // js/callings.js, the ash witch
+      if (S.hd_oneofeach) { let n = 0; for (const k of AILS) if (e.status[k].t > 0) n++; amt *= 1 + 0.12 * n; }
       if (!e._f.guarding && act.some(o => o._f.guarding && !o.dead)) amt *= 0.75;
       if (amt > 1e300) amt = 1e300;
       if (e._pace) { amt = Math.min(amt, e._room); if (!(amt > 0)) amt = 0; e._room -= amt; }      // the great ones do not hurry: so much of them a second and no more
@@ -1092,9 +1106,10 @@
       const before = e.hp; e.hp -= left; e.lastHit = run.time;
       const dealt = (amt - left) + Math.min(before, left); dmgAcc += dealt; credit(info, dealt);
       if (amt > run.best.hit && info.src !== 'dot') run.best.hit = amt;
-      if (live && (amt > 0 || !e._pace)) emit('hit', { src: info.src, uid: e.uid, from: info.from, dmg: amt, type: TYPES[info.type || 0], crit: !!info.crit, blocked: false, dodged: false, ability: info.ability });
-      const excess = Math.max(0, -e.hp);
-      if (e.hp > 0 && !e.boss && S.executeAt > 0 && e.hp < e.maxHp * S.executeAt / 100) { credit(info, e.hp); e.hp = 0; count('executes'); }
+      if (live && (amt > 0 || !e._pace)) emit('hit', { src: info.src, uid: e.uid, from: info.from, dmg: amt, type: TYPES[info.type || 0], crit: !!(info.crit || info.strong), blocked: false, dodged: false, ability: info.ability });
+      if (H.crit && info.crit && dealt > 0) tell('crit', e, info);
+      const excess = Math.max(0, -e.hp), at = MD.Stats.fallsAt(S);
+      if (e.hp > 0 && !e.boss && !e._pace && at > 0 && e.hp < e.maxHp * at / 100) { credit(info, e.hp); e.hp = 0; count('executes'); }
       if (e.hp <= 0 && e._stay && e._stay(info)) return dealt;      // down, but somebody is going to help him up (js/tricks.js)
       if (e.hp <= 0) { e.hp = 0; if (excess >= e.maxHp * 0.5) count('overkills'); kill(e, info, excess); }
       return dealt;
@@ -1163,6 +1178,7 @@
       let m = S.attackDamage * S.allDamage * situational(e) * (1 + S.comboDamage / 100 * Math.min(10, hero.combo));
       if (S.ks_legion) m *= 0.6;
       if (crit) m *= S.critMulti / 100;
+      const fourth = !!S.hd_longgoodbye && attacks % 4 === 0; if (fourth) m *= 8;
       const parts = [weaponBase, S.flatFire, S.flatFrost, S.flatStorm, 0, S.flatShadow];
       let raw = 0, top = 0, tt = 0;
       for (let i = 0; i < 6; i++) { if (!parts[i]) continue; const r = parts[i] * roll * m; raw += r; parts[i] = r * typeMult[i]; if (parts[i] > top) { top = parts[i]; tt = i; } }
@@ -1172,11 +1188,11 @@
       for (let i = 0; i < 6; i++) if (parts[i]) count('hits_' + TYPES[i]);
       const others = S.cleave > 0 ? act.filter(o => o !== e && !o.dead) : null;
       hero.combo++;
-      let dealt = damage(e, land(e), { src: 'hero', type: tt, crit });
+      const first = meets(e); let dealt = damage(e, land(e) * first, { src: 'hero', type: tt, crit, strong: fourth || first > 1 });
       if (e._f.thorned && dealt > 0) reflect(e, dealt);
       if (run.ended) return raw;
-      afflict(e, raw, parts[0], true);
-      if (others) for (const o of others) dealt += damage(o, land(o) * S.cleave / 100, { src: 'hero', type: tt, crit });
+      afflict(e, raw * first, parts[0] * first, true);
+      if (others) for (const o of others) { const k = meets(o); dealt += damage(o, land(o) * S.cleave / 100 * k, { src: 'hero', type: tt, crit, strong: fourth || k > 1 }); }
       if (S.lifeOnHit) heal(S.lifeOnHit, 'hit');
       if (S.lifesteal && dealt > 0) {
         const room = Math.max(0, hero.maxHp * 0.25 - stolen), h = Math.min(room, dealt * S.lifesteal / 100);
@@ -1237,6 +1253,7 @@
         let left = 0, t = 0, n = 0; for (const s of e._poisons) { left += s.dps * s.t; t = Math.max(t, s.t); n += s.n; }
         if (left > 0 && t > 0) for (const o of others()) { stack(o._poisons, { dps: left / 2 / t, t, n: Math.max(1, Math.round(n / 2)) }); show(o.status.poison, o._poisons); count('poisons'); if (live) emit('ailment', { uid: o.uid, id: 'poison' }); }
       }
+      if (S.hd_donotshake) for (const o of others()) damage(o, e.maxHp * 0.5 * through(o, 1), { src: 'ability', type: 1, ability: 'donotshake' });
       if (S.ks_shatter && e.status.chill.t > 0) for (const o of others()) damage(o, e.maxHp * 0.25 * through(o, 2), { src: 'ability', type: 2, ability: 'shatter' });
       if (excess > 0 && S.overkill > 0) { const o = others().sort((a, b) => a.hp - b.hp)[0]; if (o) damage(o, excess * S.overkill / 100, { src: info.src, type: info.type, from: info.from, ability: info.ability, of: info.of }); }
 
@@ -1264,7 +1281,7 @@
     }
     /* what came off his life and ward, in shares of a whole life and never more than there was: over the descent (all), since the last fight began (now, by) and the last blow. Slot 6: what nothing stops.
        js/cause.js reads it when he is dead. Nothing here may change what happens */
-    const took = run.took = { all: [0, 0, 0, 0, 0, 0, 0], now: [0, 0, 0, 0, 0, 0, 0], by: { blow: 0, move: 0, burn: 0, poison: 0, trap: 0, thorns: 0, burst: 0, keeper: 0, toll: 0, sunrise: 0 }, at: 1 /* life he went into it with */, paid: 0 /* by his own abilities since then */, gave: 0 /* to meetings on the way there */,
+    const took = run.took = { sum: 0 /* everything, also what has no kind */, all: [0, 0, 0, 0, 0, 0, 0], now: [0, 0, 0, 0, 0, 0, 0], by: { blow: 0, move: 0, burn: 0, poison: 0, trap: 0, thorns: 0, burst: 0, keeper: 0, toll: 0, sunrise: 0 }, at: 1 /* life he went into it with */, paid: 0 /* by his own abilities since then */, gave: 0 /* to meetings on the way there */,
       type: 0, kind: '', big: 0 /* the last blow, uncut */, had: 1 /* life before it */, end: null };
     function afresh() { took.now.fill(0); for (const k in took.by) took.by[k] = 0; took.at = hero.hp / hero.maxHp; took.paid = 0; }
     /* who is still standing when he falls, and what was in the way */
@@ -1279,7 +1296,8 @@
       if (amt > 1e300) amt = 1e300;
       if (tell) tell(amt);
       count('dmgTaken', Math.min(200, amt / hero.maxHp * 100)); hero.lastHit = run.time;
-      if (kind) { const n = Math.min(amt, hero.hp + hero.ward) / hero.maxHp; took.all[type] += n; took.now[type] += n; took.by[kind] += n; took.type = type; took.kind = kind; took.big = amt / hero.maxHp; took.had = hero.hp / hero.maxHp; }
+      const n = Math.min(amt, hero.hp + hero.ward) / hero.maxHp; took.sum += n;
+      if (kind) { took.all[type] += n; took.now[type] += n; took.by[kind] += n; took.type = type; took.kind = kind; took.big = amt / hero.maxHp; took.had = hero.hp / hero.maxHp; }
       let left = amt;
       if (S.ks_manaShield && hero.mana > 0) { const m = Math.min(hero.mana, left / 3); hero.mana -= m; left -= m; }
       if (hero.ward > 0) { const w = Math.min(hero.ward, left); hero.ward -= w; left -= w; count('wardAbsorbed', w / hero.maxHp * 100); }
@@ -1352,6 +1370,7 @@
       let d = mitigate(e.dmg * k * r.range(0.85, 1.15) * enrage() * lead * ramp, type, e.floor);
       if (blocked) { d *= 1 - S.blockPower / 100; if (!again) count('blocks'); }
       if (H.bear) d = weighed('bear', e, d, { type, blocked, heavy: !!o, again: !!again });
+      d = bucket(d);
       const took = hurt(d, e, n => say(n, blocked, false), type, o ? 'move' : 'blow');
       if (run.ended) return took;
       if (e._f.ramping) e._ramp = Math.min(12, (e._ramp || 0) + 1);
@@ -1459,6 +1478,7 @@
       if (castT > 0) castT -= tick;
       while (rage.length && (run.time - rage[0] > 8 || rage.length > 10)) rage.shift();
       if (temps.length) { const n = temps.length; for (const t of temps) t.t -= tick; temps = temps.filter(t => t.t > 0); if (temps.length !== n) syncMinions(); }
+      if (kept) for (const k in rest) rest[k] -= tick;
     }
     function recover() {
       const h = (S.hpRegen + hero.maxHp * S.regenPct / 100) * tick;
@@ -1527,7 +1547,7 @@
       if (d.when === 'boss' && !tough && pool < avgHit * 8) return false;
       if (d.buff && hero.buffs.some(b => b.id === d.id && b.t > 0.4)) return false;
       if (d.kind === 'buff') return pool > avgHit * 3;
-      if (d.kind === 'summon') return !temps.some(q => q.id === d.id) && pool > avgHit * 2;
+      if (d.kind === 'summon') return !(kept ? rest[d.id] > 0 : temps.some(q => q.id === d.id)) && pool > avgHit * 2;
       if (d.kind === 'debuff') { const id = d.ailment && d.ailment.id; if (id ? t.status[id].t > 0.5 : t._hexT > 0.5) return false; return pool > avgHit * 3; }
       if (d.kind === 'dot' && pool < avgHit * 1.5) return false;
       return !(n === 1 && (d.cd || 0) >= 5 && pool < avgHit * 0.9);     // the next swing will do
@@ -1563,7 +1583,7 @@
       const scale = d.base === 'weapon' ? Math.max(S.attackDamage, S.spellDamage) : S.spellDamage;
       if (hostile) for (let h = 0; h < Math.max(1, d.hits || 1); h++) for (const e of targets) {
         if (e.dead || run.ended) continue;
-        const crit = power > 0 && rollCrit(), m = power * scale * S.allDamage * situational(e) * rng.range(0.85, 1.15) * (crit ? S.critMulti / 100 : 1);
+        const crit = power > 0 && rollCrit(), first = power > 0 && !(d.kind === 'dot' && d.dur) ? meets(e) : 1, m = power * scale * S.allDamage * situational(e) * rng.range(0.85, 1.15) * (crit ? S.critMulti / 100 : 1) * first;
         const parts = [0, 0, 0, 0, 0, 0];
         if (d.base === 'weapon') { parts[type] = weaponBase; const flats = [0, S.flatFire, S.flatFrost, S.flatStorm, 0, S.flatShadow]; for (let i = 1; i < 6; i++) parts[i] += flats[i]; }
         else parts[type] = S.spellPower;
@@ -1573,7 +1593,7 @@
         if (d.kind === 'dot' && d.dur) linger(e, d, type, raw * typeMult[type]);
         else if (power > 0) {
           count('hits'); count('hits_' + TYPES[type]); if (crit) count('crits');
-          damage(e, dmg, { src: 'ability', type, crit, ability: a.id });
+          damage(e, dmg, { src: 'ability', type, crit, ability: a.id, strong: first > 1 });
         }
         if (d.ailment && !e.dead && rng.chance(d.ailment.chance == null ? 100 : d.ailment.chance)) ailment(e, d.ailment.id, raw || avgHit, phys || raw || avgHit, (d.ailment.mult || 1) * (d.kind === 'debuff' ? lvl : 1));
         if (power > 0 && !(d.kind === 'dot' && d.dur)) afflict(e, raw, phys, false);
@@ -1583,7 +1603,11 @@
       if (d.heal) heal(hero.maxHp * d.heal / 100 * lvl, 'ability');
       if (d.wardPct) hero.ward = Math.max(hero.ward, Math.min(hero.wardMax + hero.maxHp, hero.ward + hero.maxHp * d.wardPct / 100 * lvl));
       if (d.buff) addBuff(a.id, d.name, d.icon, d.buff.dur * S.buffDuration, d.buff.mods.map(m => m[0].startsWith('ks_') ? m : [m[0], m[1], m[2] * lvl]));
-      if (d.count) { const n = d.count * (S.ks_legion ? 2 : 1), t = (d.dur || 12) * S.buffDuration; for (let i = 0; i < n; i++) temps.push({ id: a.id, by: a.id, t, strong: d.strong || 0 }); syncMinions(); badge(a.id, d.name, d.icon, t); }
+      if (d.count) {
+        const n = d.count * (S.ks_legion ? 2 : 1), t = (d.dur || 12) * S.buffDuration; for (let i = 0; i < n; i++) temps.push({ id: a.id, by: a.id, t: kept ? 1e9 : t, strong: d.strong || 0 });
+        if (kept) { rest[a.id] = t; /* cast again when it would have been without the rule */ for (let over = temps.filter(q => q.by).length - kept; over > 0; over--) temps.splice(temps.findIndex(q => q.by), 1); }
+        syncMinions(); if (kept) keptTell(temps.filter(q => q.by).length); else badge(a.id, d.name, d.icon, t);
+      }
       if (H.cast) tell('cast', a, !!echo);
     }
     /* a lingering ability: its whole power dealt over its duration, filed under the ailment of its element */
@@ -1610,12 +1634,16 @@
       fight.t += tick; patience();
       if (fight.march) { marchIn(); if (run.ended) return; }
       if (law && law.truce && law.truce(tick)) return;
+      if (S.hd_belfryrope && fight.on >= fight.bell) {      // a bell for everybody, bosses too
+        fight.bell += 10; for (const e of act) if (!e.dead && !e.phased) { const st = e.status.stun; st.n = 1; st.t = Math.max(st.t, 3); e._stunOk = Math.max(e._stunOk, run.time + st.t + T.stunGrace); count('stuns'); if (live) emit('ailment', { uid: e.uid, id: 'stun' }); }
+      }
+      fight.on += tick;
       let cx = 0, cy = 0, n = 0; const tg = act.find(e => e.uid === hero.target);
       for (const e of act) if (!e.dead) { const w = e === tg ? 2 : 1; cx += e._x * w; cy += e._y * w; n += w; }
       if (n) turnTo(Math.atan2(cy / n - hy, cx / n - hx), cfg.turnPerSec * 0.8);
       const len = act.length; for (let i = 0; i < len; i++) { if (!act[i].dead) updateEnemy(act[i]); if (run.ended) return; }
       if (!status.stun) {
-        hero._sw += tick * S.attackSpeed * (execT > 0 ? 1.3 : 1) * (status.chill ? 0.8 : 1);
+        hero._sw += tick * S.attackSpeed * (execT > 0 ? 1.3 : 1) * (status.chill ? 0.8 : 1) * (S.hd_stoppedwatch && (fight.on - tick) % 10 < 5 ? 5 : 1);
         for (let k = 0; hero._sw >= 1 && k < 6; k++) { hero._sw -= 1; if (!swing()) { hero._sw = 1; break; } if (run.ended) return; }
         if (hero._sw > 1) hero._sw = 1;
       }
@@ -1705,7 +1733,7 @@
       drop: id => { const i = hero.buffs.findIndex(b => b.id === id); if (i >= 0) { hero.buffs.splice(i, 1); recompute(); } },
       calm: () => { asked.length = pendingDrafts.length = 0; run.draft = null; if (run.state === 'draft') run.state = 'walk'; safeT = safeDur = 1; hero.hp = Math.max(hero.hp, 1); vel = 0; pauseT = 1; },
       // a blow of k ordinary ones that no dodge or shield gets out of, but armour, resistance and ward do. toll: a share of his life
-      blow: (e, k) => { const type = TI[e.type] || 0; felt(e, hurt(mitigate(e.dmg * k * enrage(), type, e.floor), e, live ? d => emit('hit', { src: 'attack', uid: 'hero', from: e.uid, dmg: d, type: TYPES[type], crit: true, blocked: false, dodged: false }) : null, type, 'keeper')); },
+      blow: (e, k) => { const type = TI[e.type] || 0; felt(e, hurt(bucket(mitigate(e.dmg * k * enrage(), type, e.floor)), e, live ? d => emit('hit', { src: 'attack', uid: 'hero', from: e.uid, dmg: d, type: TYPES[type], crit: true, blocked: false, dodged: false }) : null, type, 'keeper')); },
       toll: (e, k) => { felt(e, hurt(hero.maxHp * k * Math.min(1, S.damageTaken), e, live ? d => emit('hit', { src: 'attack', uid: 'hero', from: e.uid, dmg: d, type: e.type, crit: false, blocked: false, dodged: false }) : null, 6, 'toll')); }
     }) : null;
     if (forKeepers) { law = MD.Endgame.attach(run, forKeepers, law); if (MD.Errands) law = MD.Errands.attach(run, forKeepers, law); }

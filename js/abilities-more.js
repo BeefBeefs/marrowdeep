@@ -34,10 +34,10 @@
   L.of = function (save, w) {
     const s = save && save.shown, X = D.shown, a = D.abilities[DEMO]; if (!X || !a || !L.known(s)) return null; const key = s + (w ? '/1' : ''); if (made.has(key)) return made.get(key);
     const type = s === 'clock' ? 'shadow' : s.startsWith('trap:') ? trapOf(s).type : D.enemies[s].type, k = L.how(s), h = k !== 'left' ? X.how[k] : X.left[type] || X.how.heavy, q = h.set, lasts = q.ailment && /^(bleed|burn|poison)$/.test(q.ailment.id), f = MD.Forms.list[DEMO];
-    const d = Object.assign({}, a, { hits: 1, targets: 1 }, q, { dtype: type, color: X.color[type], desc: 'As demonstrated by ' + who(s) + ': ' + h.say });
+    const d = Object.assign({}, a, { hits: 1, targets: 1 }, q, { dtype: type, color: X.color[type], desc: 'Copies the last thing to kill you: ' + who(s) + '.' });
     d.kind = q.kind || (type === 'phys' ? 'strike' : d.targets > 1 ? 'nova' : 'bolt');
     if (w) {      // the same in small: what is a share of the blow gets smaller with it, everything else by its chance
-      const c = X.small; Object.assign(d, { power: +(q.power * c).toFixed(3), cd: a.cd * c, mana: +(a.mana * c).toFixed(1), way: f.name, desc: 'As demonstrated by ' + who(s) + ', only smaller and sooner: ' + h.say }); if (q.heal) d.heal = q.heal * c;
+      const c = X.small; Object.assign(d, { power: +(q.power * c).toFixed(3), cd: a.cd * c, mana: +(a.mana * c).toFixed(1), way: f.name }); if (q.heal) d.heal = q.heal * c;
       if (q.ailment && !lasts) d.ailment = Object.assign({}, q.ailment, { chance: Math.round(q.ailment.chance * c) });
     }
     made.set(key, d); return d;
@@ -49,11 +49,11 @@
   L.facts = function (a, up) {
     const f = [], pc = v => Math.round(v * up * 100) + '%';
     if (a.volley) f.push('all your dead strike at once' + (a.volley > 1 ? ', twice' : ''));
-    if (a.bill) f.push('hands back ' + pc(a.bill.each) + ' of weapon damage for each blow, up to ' + a.bill.most + ' of them, shared out');
-    if (a.arm) f.push('up to ' + Math.round(a.arm * cfg.armourCap * 100) + '% harder with armour');
-    if (a.again) f.push('repeats the last one' + (a.again > 1 ? ' twice' : ''));
-    if (a.pit) f.push((a.pit.all ? 'stuns all of them' : 'stuns the largest other one') + ' for ' + a.pit.t + 's, bosses half as long');
-    if (a.rush) f.push(Math.min(100, Math.round(a.rush * up)) + '% of what is still to bleed, burn and fester, at once');
+    if (a.bill) f.push('then deals ' + pc(a.bill.each) + ' of weapon damage per hit you took or blocked, up to ' + a.bill.most + ' hits, shared between enemies');
+    if (a.arm) f.push('up to ' + Math.round(a.arm * cfg.armourCap * 100) + '% harder with armor');
+    if (a.again) f.push('repeats your last damaging ability' + (a.again > 1 ? ' twice' : ''));
+    if (a.pit) f.push((a.pit.all ? 'stuns all enemies' : 'stuns the largest other enemy, or a lone target,') + ' for ' + a.pit.t + 's, bosses half as long');
+    if (a.rush) f.push(Math.min(100, Math.round(a.rush * up)) + '% of remaining bleed, burn and poison damage at once');
     return f;
   };
   /* the definition to draw and to hear for a cast: what went down with him, dressed as the one it looks like. Null for everybody else */
@@ -74,7 +74,7 @@
 
     /* one blow of his as it stands, thorns included: whoever is hard to touch has more to hand back */
     function blowOf(e) {
-      const S = api.S(), wd = S.weaponDamage + (S.ks_colossus ? S.maxHp * 0.015 : 0), crit = !S.ks_perfectEdge && api.rng.chance(S.critChance);
+      const S = api.S(), wd = MD.Stats.blade(S), crit = !S.ks_perfectEdge && api.rng.chance(S.critChance);
       const v = (wd * S.physDamage + S.flatFire * S.fireDamage + S.flatFrost * S.frostDamage + S.flatStorm * S.stormDamage + S.flatShadow * S.shadowDamage) * Math.max(S.attackDamage, S.spellDamage) + (S.thorns + (S.ks_ironMaiden ? S.armour : 0)) * S.physDamage;
       return { crit, v: v * S.allDamage * (crit ? S.critMulti / 100 : 1) * (e.boss || e.champion ? S.bossDamage : 1) * (e.elite ? S.eliteDamage : 1) * api.rng.range(0.85, 1.15) };
     }

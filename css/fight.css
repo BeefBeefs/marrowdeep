@@ -110,3 +110,5 @@ body.paused :is(#view:has(.d-board:not([hidden])),#view:has(.meet:not([hidden]))
 @container hud (max-width:389px){.h-play:not(.has-boss) .h-depth{grid-template-columns:auto minmax(40px,1fr)}}
 /* where a sign hangs on a low view (hud.js, seatSign), unless the bar of a boss is up: that has its own rule */
 @container hud (max-height:399px){.h-play:not(.has-boss) .h-banner.hung{--top:var(--seat,30cqh)}}
+/* on a short phone the sign stands above the row of effects */
+@container hud (max-width:479px) and (min-height:400px) and (max-height:620px){.h-play:has(.h-bot.many) .h-banner.small:not(.hung){top:54%}}

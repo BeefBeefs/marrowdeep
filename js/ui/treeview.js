@@ -117,9 +117,9 @@
     }
     motes = motes.filter(m => m.l._on === 2);
     applyFilter();
-    ui.count.innerHTML = whole ? owned + '\u00a0of ' + (list.length - 1) + '<span> nodes</span>' : !owned ? 'No nodes yet' : owned + (owned === 1 ? ' node' : ' nodes');
+    ui.count.innerHTML = whole ? owned + '\u00a0of ' + (list.length - 1) + '<span> skills</span>' : !owned ? 'No skills yet' : owned + (owned === 1 ? ' skill' : ' skills');
     ui.find.hidden = ui.respec.hidden = ui.key.hidden = !whole; if (!whole && !ui.search.hidden) toggleSearch(false);
-    ui.affordN.textContent = buyable.length || ''; ui.afford.title = buyable.length ? 'Show the ' + (buyable.length === 1 ? 'node' : buyable.length + ' nodes') + ' you can afford' : 'You cannot afford anything yet'; ui.afford.setAttribute('aria-label', ui.afford.title);
+    ui.affordN.textContent = buyable.length || ''; ui.afford.title = buyable.length ? 'Show the ' + (buyable.length === 1 ? 'skill' : buyable.length + ' skills') + ' you can afford' : 'You cannot afford anything yet'; ui.afford.setAttribute('aria-label', ui.afford.title);
     showHint();
     ui.all.hidden = !all; ui.all.disabled = shut(); ui.respec.disabled = !owned || shut();
     for (const b of ui.jump.querySelectorAll('[data-region]')) { const r = b.dataset.region, k = list.filter(n => n.region === r && n._rank > 0).length; b.hidden = !(regionOf[r]._named = whole || k > 0); b.querySelector('small').innerHTML = !k ? '' : whole ? k + '<u>/' + regionOf[r]._count + '</u>' : k; b.classList.toggle('tv-can', buyable.some(n => n.region === r)); }
@@ -130,7 +130,7 @@
   let about = null, aboutTimer = 0, said = '', saidTimer = 0;
   function showHint() {
     if (said === SHUT && !shut()) said = '';
-    const fresh = !list.some(n => n._rank && n.id !== 'root'), text = said ? said : about ? about.desc : shut() ? SHUT : fresh && cam.s > 0.45 ? buyable.length ? (coarse ? 'Tap' : 'Click') + ' a gold node to read it, again to buy it.' : 'Marrow from descents buys skills here.' : '';
+    const fresh = !list.some(n => n._rank && n.id !== 'root'), text = said ? said : about ? about.desc : shut() ? SHUT : fresh && cam.s > 0.45 ? buyable.length ? (coarse ? 'Tap' : 'Click') + ' a gold skill to view it and again to buy it.' : '' : '';
     ui.hint.hidden = !text || !ui.search.hidden && W < 640; if (text && ui.hint.textContent !== text) ui.hint.textContent = text; ui.hint.style.borderColor = about && !said ? about.color : ''; ui.side.hidden = ui.hint.hidden && !(whole && W >= 640 && H > 420); bars();
   }
   /* what the strips and the panel cover, in the pixels of the map: no name is put there. Measured when they change, not while the map moves */
@@ -500,7 +500,7 @@
     return { n: k, total };
   }
   /* during a descent there is nothing but looking and planning */
-  const shut = () => { const M = meta(); return !!(M && M.treeShut && M.treeShut()); }, SHUT = 'You can buy after this descent.';
+  const shut = () => { const M = meta(); return !!(M && M.treeShut && M.treeShut()); }, SHUT = '';
   function buy(n, count) {
     const M = meta(), before = rankOf(n.id);
     if (shut()) { nope(); say(SHUT); return false; }
@@ -524,8 +524,8 @@
   const num = n => n < 1e6 ? n.toLocaleString('en-US') : MD.fmt(n);
   function buyAll() { // everything the purse covers, cheapest first, then one look at the result and one burst
     if (!canAll()) return; if (shut()) { nope(); say(SHUT); return; } let r; busy = true; try { r = meta().buyAll(); } finally { busy = false; }
-    if (r && r.ranks) { bursts.push({ n: N.root, l: null, t: 0, dur: 1.1, reach: 420, big: true, col: COL.marrow }); say(num(r.nodes) + (r.nodes === 1 ? ' node, ' : ' nodes, ') + num(r.ranks) + (r.ranks === 1 ? ' rank.' : ' ranks.')); } 
-    refresh(); if (!r || !r.ranks) say(buyable.length ? 'Only excluded nodes are left.' : 'Not enough marrow.');
+    if (r && r.ranks) { bursts.push({ n: N.root, l: null, t: 0, dur: 1.1, reach: 420, big: true, col: COL.marrow }); say(num(r.nodes) + (r.nodes === 1 ? ' skill, ' : ' skills, ') + num(r.ranks) + (r.ranks === 1 ? ' rank.' : ' ranks.')); } 
+    refresh(); if (!r || !r.ranks) say(buyable.length ? '' : 'Not enough marrow.');
   }
   function nope() { sfx('deny'); if (calm()) return; for (const e of [card, document.querySelector('#purse .m')]) { if (!e) continue; e.classList.remove('tv-shake'); void e.offsetWidth; e.classList.add('tv-shake'); } }
   const abilityName = id => { const a = MD.DATA.abilities && MD.DATA.abilities[id]; return a ? a.name : id; };
@@ -567,7 +567,7 @@
   function facts(a) {
     const out = [], kinds = { phys: 'physical', fire: 'fire', frost: 'frost', storm: 'storm', venom: 'venom', shadow: 'shadow' };
     if (a.power) out.push((a.hits > 1 ? a.hits + ' x ' : '') + Math.round(a.power * 100) + '% ' + (a.base === 'weapon' ? 'of an attack' : 'of ability power') + ' as ' + kinds[a.dtype] + (a.targets > 1 ? ', to everyone' : '') + (a.kind === 'dot' && a.dur ? ', over ' + a.dur + 's' : ''));
-    if (a.count) out.push(a.count + ' minions for ' + a.dur + 's');
+    if (a.count) out.push(a.count + ' minions ' + (MD.Callings && MD.Callings.stay(MD.Meta.save.voc) ? 'until the next floor' : 'for ' + a.dur + 's'));
     if (a.buff) out.push(a.buff.mods.map(MD.Stats.text).join(', ') + ' for ' + a.buff.dur + 's');
     return out.concat('every ' + a.cd + 's', a.mana + ' mana').join('. ').replace(/\. every/, ', every').replace(/^e/, 'E') + '.';
   }
@@ -578,8 +578,8 @@
     const bad = M.clashes ? M.clashes(n.id) : [], w = MD.Funeral && MD.Funeral.now && MD.Funeral.now();
     if (bad.length === 1) out.push(tree.clash.find(p => p.includes(n._flag) && p.includes(bad[0])).map(ruleName).join(' and ') + ' conflict.'); else if (bad.length) out.push(n.name + ' conflicts with ' + bad.map(ruleName).join(' or ') + '.');
     if (n._rest && st[n._flag] > 0) out.push('Another source still gives this effect.');
-    if (!n._rest && w && (w.without || []).includes(n._flag)) out.push('Your funeral switches this off.');
-    if (M.restWaits && M.restWaits(n.id)) out.push('Takes effect next descent.');
+    if (!n._rest && w && (w.without || []).includes(n._flag)) out.push('Your burial type disables this.');
+    if (M.restWaits && M.restWaits(n.id)) out.push('Takes effect next run.');
     return out.map(t => '<p class="tv-note">' + MD.esc(t) + '</p>').join('');
   }
   function restSwitch(n) {
@@ -589,7 +589,7 @@
   function drawCard() {
     card.classList.remove('tv-short', 'tv-more'); trimmed = ''; const n = N[cardId], reg = regionOf[n.region], M = meta(), can = n.id === 'root' ? { ok: false } : M && M.canBuy ? M.canBuy(n.id) : { ok: n._ok }, bulk = affordable(n);
     const keep = card.contains(document.activeElement) && document.activeElement.dataset.do;
-    let h = '<header>' + icon(n.icon, 30, reg ? reg.color : COL.bone) + '<div><h3>' + MD.esc(n.name) + '</h3><p>' + TYPE_NAME[n.type] + (reg ? ' of the ' + MD.esc(reg.name.toLowerCase()) : '') + (reg && coffin(n) !== 1 ? coffin(n) < 1 ? ', grown round your coffin' : ', blocked by your coffin' : '') + '</p></div>' +
+    let h = '<header>' + icon(n.icon, 30, reg ? reg.color : COL.bone) + '<div><h3>' + MD.esc(n.name) + '</h3><p>' + TYPE_NAME[n.type] + (reg ? ' of the ' + MD.esc(reg.name.toLowerCase()) : '') + (reg && coffin(n) !== 1 ? coffin(n) < 1 ? ', cheaper in this life' : ', much dearer in this life' : '') + '</p></div>' +
       (n.max > 1 ? '<b class="tv-rank">' + MD.fmt(n._rank) + (n.type === 'endless' ? '' : '<i>/' + n.max + '</i>') + '</b>' : '') + '<!--plan--><button class="tv-x" data-do="close" aria-label="Close">' + SVG.close + '</button></header>';
     if (n.unlock) { const a = M && M.abilityDef ? M.abilityDef(n.unlock) : MD.DATA.abilities && MD.DATA.abilities[n.unlock]; h += '<div class="tv-abil">' + icon(a ? a.icon : 'burst', 20, a && a.color || COL.glow) + '<p><b>Teaches ' + MD.esc(abilityName(n.unlock) + (a && a.way ? ', ' + a.way.charAt(0).toLowerCase() + a.way.slice(1) : '')) + '</b>' + (a && a.desc ? '<br>' + MD.esc(a.desc) : '') + (a ? '<small>' + MD.esc(facts(a)) + '</small>' : '') + (!n._rank && M && M.slots && (M.save.loadout || []).slice(0, M.slots()).filter(Boolean).length >= M.slots() ? '<small class="tv-warn">Your ability slots are full. Swap on the Abilities page.</small>' : '') + '</p></div>'; }
     h = '<div class="tv-body">' + h + effectRows(n) + restNotes(n);
@@ -603,8 +603,8 @@
         const poor = bank() < n._cost, reach = n._state !== 'far';
         h += '<div class="tv-foot"><div class="tv-cost' + (poor ? ' poor' : '') + '">' + icon('marrow', 20, COL.marrow) + '<b>' + MD.fmt(n._cost) + '</b><span>you have ' + MD.fmt(bank()) + '</span></div>';
         if (reach) h += '<div class="tv-buy"><button class="tv-btn primary" data-do="buy"' + (can.ok ? '' : ' disabled') + '>' + (can.ok ? n._rank ? 'Buy rank ' + MD.fmt(n._rank + 1) : n.unlock ? 'Learn' : 'Buy' : poor ? 'Need ' + MD.fmt(Math.ceil(n._cost - bank())) + ' more' : MD.esc(can.why || 'Not yet')) + '</button>' +
-          (n.max > 1 && bulk.n > 1 && can.ok ? '<button class="tv-btn" data-do="max">Buy ' + MD.fmt(bulk.n) + ' for ' + MD.fmt(bulk.total) + '</button>' : '') + '</div>' + (can.ok && !low ? '<p class="tv-again">Or ' + (coarse ? 'tap' : 'click') + ' the node again.</p>' : '');
-        else if (plan) h += '<p class="tv-plan">' + (plan.steps - 1 === 1 ? 'One node' : plan.steps - 1 + ' nodes') + ' to buy first. ' + MD.fmt(plan.cost) + ' marrow in total.</p>';
+          (n.max > 1 && bulk.n > 1 && can.ok ? '<button class="tv-btn" data-do="max">Buy ' + MD.fmt(bulk.n) + ' for ' + MD.fmt(bulk.total) + '</button>' : '') + '</div>' + (can.ok && !low ? '<p class="tv-again">Or ' + (coarse ? 'tap' : 'click') + ' the skill again.</p>' : '');
+        else if (plan) h += '<p class="tv-plan">' + (plan.steps - 1 === 1 ? 'One skill' : plan.steps - 1 + ' skills') + ' to buy first. ' + MD.fmt(plan.cost) + ' marrow in total.</p>';
         h += '</div>' + rest;
       }
       if (!low) h += leave;
@@ -834,7 +834,7 @@ body.tree-full #toasts{bottom:var(--tv-under,66px)} body.tree-card #toasts{left:
       const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
       const box = document.createElement('div'); box.className = 'tv';
       const chip = (id, name, ic, col, extra) => '<button data-' + extra + '="' + id + '">' + icon(ic, 20, col) + name + '<small></small></button>';
-      box.innerHTML = '<canvas class="tv-scene" tabindex="0" role="application" aria-label="Skill tree. Arrow keys move, plus and minus zoom, Enter opens the nearest node, Enter again buys it."></canvas><canvas class="tv-fx" aria-hidden="true"></canvas>' +
+      box.innerHTML = '<canvas class="tv-scene" tabindex="0" role="application" aria-label="Skill tree. Arrow keys move, plus and minus zoom, Enter opens the nearest skill, Enter again buys it."></canvas><canvas class="tv-fx" aria-hidden="true"></canvas>' +
         '<div class="tv-top"><p class="tv-count"></p>' +
         '<button class="tv-btn tv-all" data-ui="all" title="Cheapest first. Key: F" hidden>Buy all I can</button>' +
         '<button class="tv-tool" data-ui="find" aria-label="Search the tree" title="Search the tree" aria-pressed="false">' + SVG.find + '</button>' +
@@ -842,12 +842,12 @@ body.tree-full #toasts{bottom:var(--tv-under,66px)} body.tree-card #toasts{left:
         '<button class="tv-tool" data-ui="respec" aria-label="Refund the whole tree" title="Refund the whole tree">' + SVG.respec + '</button>' +
         '<button class="tv-tool" data-ui="full"></button></div>' +
         '<div class="tv-side"><p class="tv-hint" role="status"></p><ul class="tv-key">' + API.key() + '</ul></div>' +
-        '<div class="tv-search" hidden>' + SVG.find + '<input type="text" placeholder="Name or effect, like bleed" aria-label="Search nodes by name or effect" autocomplete="off" spellcheck="false"><output></output><button data-ui="next" aria-label="Next match">' + SVG.next + '</button><button data-ui="unfind" aria-label="Close search">' + SVG.close + '</button></div>' +
+        '<div class="tv-search" hidden>' + SVG.find + '<input type="text" placeholder="Name or effect, like bleed" aria-label="Search skills by name or effect" autocomplete="off" spellcheck="false"><output></output><button data-ui="next" aria-label="Next match">' + SVG.next + '</button><button data-ui="unfind" aria-label="Close search">' + SVG.close + '</button></div>' +
         '<p class="tv-none" hidden>Not enough marrow.</p>' +
         '<div class="tv-zoom"><button class="tv-tool" data-ui="in" aria-label="Zoom in">' + SVG.plus + '</button><button class="tv-tool" data-ui="out" aria-label="Zoom out">' + SVG.minus + '</button></div>' +
         '<div class="tv-bottom"><div class="tv-jump">' + chip('all', 'Whole tree', 'map', COL.bone, 'go') + chip('root', 'Grave', 'tombstone', COL.bone, 'go') + tree.regions.map(r => chip(r.id, r.name, r.icon, r.color, 'region').replace('<button', '<button title="' + MD.esc(r.desc) + '"')).join('') + '</div>' +
         '<div class="tv-confirm" hidden><p></p><button class="tv-btn danger" data-ui="dorespec">Refund all</button><button class="tv-btn" data-ui="keep">Cancel</button></div></div>' +
-        '<div class="tv-card" role="group" aria-label="Node" hidden></div>';
+        '<div class="tv-card" role="group" aria-label="Skill" hidden></div>';
       el.appendChild(box);
       const $ = s => box.querySelector(s), u = k => $('[data-ui=' + k + ']');
       scene = $('.tv-scene'); fx = $('.tv-fx'); card = $('.tv-card'); sx = scene.getContext('2d', { alpha: false }); fxx = fx.getContext('2d');
@@ -866,7 +866,7 @@ body.tree-full #toasts{bottom:var(--tv-under,66px)} body.tree-card #toasts{left:
         else if (k === 'all') buyAll();
         else if (k === 'afford') { onlyAfford = !onlyAfford; applyFilter(); if (onlyAfford && buyable.length) bringIntoView(buyable); }
         else if (k === 'full') setFull(!document.body.classList.contains('tree-full'));
-        else if (k === 'respec') { closeCard(); const M = meta(), spent = M && M.save && M.save.spent; $('.tv-confirm p').textContent = 'Refund every node' + (spent ? ' and get ' + MD.fmt(spent) + ' marrow back' : '') + '? This is free.'; ui.confirm.hidden = false; ui.jump.hidden = true; u('keep').focus({ preventScroll: true }); }
+        else if (k === 'respec') { closeCard(); const M = meta(), spent = M && M.save && M.save.spent; $('.tv-confirm p').textContent = 'Refund every skill' + (spent ? ' and get ' + MD.fmt(spent) + ' marrow back' : '') + '? This is free.'; ui.confirm.hidden = false; ui.jump.hidden = true; u('keep').focus({ preventScroll: true }); }
         else if (k === 'keep' || k === 'dorespec') { ui.confirm.hidden = true; ui.jump.hidden = false; if (k === 'dorespec' && meta() && meta().refundTree) { meta().refundTree(); motes = []; refresh(); jump('root'); } scene.focus({ preventScroll: true }); }
       });
       bind(); inited = true;

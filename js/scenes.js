@@ -177,7 +177,7 @@
     const line = (id, l) => { if (!api.live() || told[id] || !l.length || !l[0]) return ''; told[id] = 1; return l[MD.Heard && l.length > 1 ? MD.Heard.place(api.save, 'scene:' + id, l.length, api.wordRng) : api.wordRng.int(0, l.length - 1)]; };
     const say = (id, word, text, who) => api.emit('scene', { id, word, line: text, uids: who.map(e => e.uid) });
     function fight(pack) {
-      cur = null; for (const e of pack) if (guests.has(e)) { const from = guests.get(e); e.word = ''; guests.delete(e); say('stray', D.strayWord, line('stray:' + from, [D.strays[from]]), [e]); return; }
+      cur = null; for (const e of pack) if (guests.has(e)) { e.word = ''; guests.delete(e); say('stray', D.strayWord, '', [e]); return; }
       let q = null; for (const c of crowds.values()) if (c.list.some(e => pack.includes(e))) q = c; if (!q) return;
       crowds.delete(q.list.find(e => pack.includes(e))._pack); if (sway && q.list.includes(sway.a)) sway = null;
       const rise = e => { e.pose = ''; if (e !== c.last) return; if (q.id === 'wake') look('scene_coffin', 'scene_coffin_empty'); if (q.id === 'notdead') for (const p of q.things) p.state = 'hidden'; };

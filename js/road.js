@@ -15,36 +15,36 @@
   /* ================= the landmarks, in the order most people get to them ================= */
   const rep = s => (isObj(s.exh) ? num(s.exh.level) : 0), bolts = s => (isObj(s.end) && Array.isArray(s.end.bolts) ? s.end.bolts : []), deepest = s => num(s.maxFloorEver);
   const deep = () => !!MD.Endgame && MD.Endgame.near(), shovel = () => !!MD.Exhume && MD.Exhume.near() > 0;      // has he heard of it? Until then the page does not mention it
-  /* sign: what is painted on the board, a number or an icon. hint: the next one, before it is reached. run: it can only happen at the end of a fight, so js/endgame.js may have saved it before the descent is over */
-  const floor = (n, hint, o) => Object.assign({ id: 'f' + n, sign: String(n), name: 'Floor ' + n, hint, got: s => deepest(s) >= n, floor: n, heard: () => n < 100 || deep() }, o);
-  const buried = (n, name, hint) => ({ id: 'bury' + n, sign: 'coffin', name, hint, got: s => num(s.burials) >= n, heard: () => n < 2 || M.save.burials > 0 });
-  const known = (n, hint) => ({ id: 'rep' + n, sign: 'exhume', name: 'Reputation ' + n, hint, got: s => rep(s) >= n, heard: () => rep(M.save) > 0 });
-  const bolt = (id, at, name, hint) => ({ id: 'bolt_' + id, sign: 'key', name, hint, got: s => bolts(s).includes(id), run: 1, heard: () => deep() && deepest(M.save) >= at - 20 });
+  /* sign: what is painted on the board, a number or an icon. It stands on the page as the next one before it is reached. run: it can only happen at the end of a fight, so js/endgame.js may have saved it before the descent is over */
+  const floor = (n, o) => Object.assign({ id: 'f' + n, sign: String(n), name: 'Floor ' + n, got: s => deepest(s) >= n, floor: n, heard: () => n < 100 || deep() }, o);
+  const buried = n => ({ id: 'bury' + n, sign: 'coffin', name: n < 2 ? 'First burial' : n + ' burials', got: s => num(s.burials) >= n, heard: () => n < 2 || M.save.burials > 0 });
+  const known = n => ({ id: 'rep' + n, sign: 'exhume', name: 'Reputation ' + n, got: s => rep(s) >= n, heard: () => rep(M.save) > 0 });
+  const bolt = (id, at, name) => ({ id: 'bolt_' + id, sign: 'key', name, got: s => bolts(s).includes(id), run: 1, heard: () => deep() && deepest(M.save) >= at - 20 });
   R.LIST = [
-    floor(10, 'Ten floors down. Nobody said it would be empty.'),
-    { id: 'boss', sign: 'skull', name: 'The first boss put down', hint: 'Somebody is in charge down there. For now.', got: s => Object.keys(s.beasts || {}).some(id => s.beasts[id] > 0 && own(MD.DATA.enemies, id) && MD.DATA.enemies[id].boss), heard: () => true },
-    floor(20, 'Twenty. The air is worse, but there is more of it.'),
-    buried(1, 'Buried for the first time', 'A proper lie-down.'),
-    floor(30, 'Thirty. It has been done, by somebody.'),
-    floor(50, 'Fifty. Bring a second candle.'),
-    buried(3, 'Buried three times', 'Another hole. You are getting good at them.'),
-    { id: 'dug', sign: 'spade', name: 'Dug up for the first time', hint: 'Somebody has been asking after you.', got: s => num(isObj(s.counters) && s.counters.exhumations) >= 1 || rep(s) > 0, heard: shovel },
-    floor(75, 'Seventy-five. The stairs have stopped apologising.'),
-    buried(10, 'Buried ten times', 'A tenth stone. The plot is filling up.'),
-    known(3, 'A name that is known a little further off.'),
-    floor(100, 'A hundred. There is a landing, and somebody on it.'),
-    bolt('doorman', 100, 'The first bolt drawn', 'A bolt, and somebody who keeps it shut.'),
-    bolt('tailor', 120, 'The second bolt drawn', 'The next bolt.'),
-    floor(125, 'Further than the hundred, and a quarter of it again.'),
-    bolt('choir', 140, 'The third bolt drawn', 'The next bolt. You can hear it from here.'),
-    floor(150, 'A hundred and fifty. Nobody has swept.'),
-    known(6, 'A name that people lower their voices for.'),
-    bolt('surveyor', 160, 'The fourth bolt drawn', 'The next bolt. It is on the plans.'),
-    floor(175, 'A hundred and seventy-five. It cannot go on much longer.'),
-    bolt('landlady', 180, 'The fifth bolt drawn', 'The last bolt but the door itself.'),
-    known(9, 'A name that opens doors. One, at least.'),
-    floor(200, 'The bottom. They say there is one.', { name: 'Floor 200, the bottom', sign: 'trap' }),
-    { id: 'end', sign: 'door', name: 'It has stopped knocking', hint: 'Something down there is still knocking.', got: s => isObj(s.end) && num(s.end.won) > 0, run: 1, heard: deep }
+    floor(10),
+    { id: 'boss', sign: 'skull', name: 'First boss killed', got: s => Object.keys(s.beasts || {}).some(id => s.beasts[id] > 0 && own(MD.DATA.enemies, id) && MD.DATA.enemies[id].boss), heard: () => true },
+    floor(20),
+    buried(1),
+    floor(30),
+    floor(50),
+    buried(3),
+    { id: 'dug', sign: 'spade', name: 'First exhumation', got: s => num(isObj(s.counters) && s.counters.exhumations) >= 1 || rep(s) > 0, heard: shovel },
+    floor(75),
+    buried(10),
+    known(3),
+    floor(100),
+    bolt('doorman', 100, 'First bolt drawn'),
+    bolt('tailor', 120, 'Second bolt drawn'),
+    floor(125),
+    bolt('choir', 140, 'Third bolt drawn'),
+    floor(150),
+    known(6),
+    bolt('surveyor', 160, 'Fourth bolt drawn'),
+    floor(175),
+    bolt('landlady', 180, 'Fifth bolt drawn'),
+    known(9),
+    floor(200, { sign: 'trap' }),
+    { id: 'end', sign: 'door', name: 'Last door answered', got: s => isObj(s.end) && num(s.end.won) > 0, run: 1, heard: deep }
   ];
   const BY = {}; R.LIST.forEach((l, i) => { l.n = i; BY[l.id] = l; });
 
@@ -100,14 +100,14 @@
     const s = mine(), w = s.walked, l = R.LIST.filter(x => own(s.road, x.id)).sort((a, b) => s.road[a.id] - s.road[b.id] || a.n - b.n); let last = null;
     const stops = l.map(x => { const t = s.road[x.id], r = num(w.at[x.id]), o = { id: x.id, sign: x.sign, name: x.name, t, real: w.all && r ? r : 0, took: 0, tookReal: 0 }; if (t && last) { o.took = t - last.t; if (r && last.r) o.tookReal = Math.max(0, r - last.r); o.on = true; } last = t ? { t, r } : null; return o; });
     const n = R.LIST.find(x => !own(s.road, x.id) && x.heard());
-    return { played: num(s.totals.time), real: w.all ? w.s : null, stops, next: R.LIST.every(x => own(s.road, x.id)) ? null : { sign: n && n.floor && n.floor < 200 ? n.sign : '', hint: n ? n.hint : 'Further down. Nobody has said what.' }, since: last ? num(s.totals.time) - last.t : 0 };
+    return { played: num(s.totals.time), real: w.all ? w.s : null, stops, next: R.LIST.every(x => own(s.road, x.id)) ? null : { sign: n && n.floor && n.floor < 200 ? n.sign : '', hint: n ? n.name : 'Unknown' }, since: last ? num(s.totals.time) - last.t : 0 };
   };
   /* plain text for whoever asks how long it takes. Both clocks, whatever the page leaves out */
   R.text = function () {
     const s = mine(), q = R.stops(), many = (n, w) => MD.fmt(n) + ' ' + w + (n === 1 ? '' : 's'), clock = (r, w) => (r ? ', ' + R.span(r) + ' by the clock' + (w || '') : ''), lost = q.stops.filter(x => !x.t);
-    return ['Marrowdeep, the way down so far', R.span(q.played) + ' played' + clock(q.real) + ', ' + many(s.runs || 0, 'descent') + ', ' + many(s.burials || 0, 'burial') + (rep(s) ? ', reputation ' + rep(s) : '') + ', deepest floor ' + Math.max(1, deepest(s)), '',
-      ...q.stops.filter(x => x.t).map(x => x.name + ': ' + R.span(x.t) + (x.real ? clock(x.real) : clock(x.tookReal, ' since the one before'))),
-      ...(lost.length ? ['Before this was written down: ' + lost.map(x => x.name + (x.real ? ' (' + R.span(x.real) + ' by the clock)' : '')).join(', ')] : []), '',
-      'Played is time in descents at normal speed. By the clock is how long the same descents really took.'].join('\n').replace(/\u00a0/g, ' ');
+    return ['Marrowdeep, milestones', R.span(q.played) + ' played' + clock(q.real) + ', ' + many(s.runs || 0, 'run') + ', ' + many(s.burials || 0, 'burial') + (rep(s) ? ', reputation ' + rep(s) : '') + ', deepest floor ' + Math.max(1, deepest(s)), '',
+      ...q.stops.filter(x => x.t).map(x => x.name + ': ' + R.span(x.t) + (x.real ? clock(x.real) : clock(x.tookReal, ' since the last one'))),
+      ...(lost.length ? ['Time unknown: ' + lost.map(x => x.name + (x.real ? ' (' + R.span(x.real) + ' by the clock)' : '')).join(', ')] : []), '',
+      ''].join('\n').replace(/\u00a0/g, ' ');
   };
 })(typeof window !== 'undefined' ? window : globalThis);

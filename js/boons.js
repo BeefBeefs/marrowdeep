@@ -6,12 +6,12 @@
 
    MD.Boons = { clean(raw) -> [ids], blank() -> an empty save.boons, record(raw save, save) -> save.boons, read and tidied,
                 meet(ids) -> the new ones among them (change{what:'boons'}), met() -> ids, fresh() -> ids, seen(ids), untold() -> ids, tell() -> untold(), and from now on they are told, count() -> { have, of },
-                list() -> ids, knows(id), remember(id, offered), on(ids), off(ids), forget(id), move(id, dir), top(id), sorted() -> is it in order of rarity?, sort(), canUndo(), undo(), clear(),   (whatever changes the list tells change{what:'recall'} and saves)
+                list() -> ids, knows(id), remember(id, offered), on(ids), off(ids), forget(id), move(id, dir), top(id), raise(ids) -> several to the top in the order they had, how many, sorted() -> is it in order of rarity?, sort(), canUndo(), undo(), clear(),   (whatever changes the list tells change{what:'recall'} and saves)
                 dearest(offered) -> id | null, best(offered, ctx) -> index, will(offered, ctx) -> { i, mine },
                 ctx(run) -> { S, kit, life }, score(id, ctx), against(id, ctx) -> '' | why not,
                 fits(boon, run, S, out) -> may it be dealt (js/sim.js asks before every card), can(what, run, S) -> has he anything for a rule to work on, leans(id, run) -> the two cards a companion card leans on,
                 full(boon, S) -> does nothing on it do anything for him any more, limit(mod, S) -> '' | the words for a line that is full, or nearly,
-                knack() -> is Force of habit in force?, habit() -> is it, and is it switched on? }
+                knack() -> is Force of habit in force?, habit() -> is it, and is it switched on?, swift() -> the same for the best fit when nothing of the list is offered, again() -> shall such a board be rerolled? Only the switch and a list, js/sim.js knows the rest }
    Loads in Node, after js/items.js and before js/sim.js. Without MD.Meta nothing is remembered. */
 (function (root) {
   'use strict';
@@ -63,7 +63,8 @@
   B.off = function (ids) { const l = live(), out = many(ids), rest = l.filter(id => !out.includes(id)), n = l.length - rest.length; if (!n) return 0; const was = n > 1 ? l.slice() : null, kept = !!rec().tidy; l.splice(0, l.length, ...rest); if (was) before = { of: saved(), was, now: l.join(), tidy: kept, off: true }; told(); return n; };
   B.forget = id => B.off(id) > 0;
   B.top = function (id) { const l = live(), i = l.indexOf(id); if (i < 1) return false; l.splice(i, 1); l.unshift(id); tidy(false); told(); return true; };
-  /* the whole list by rarity, the best first, equals as they were. That, and turning off several at once, can be taken back once, for as long as nothing else has touched the list */
+  B.raise = function (ids) { const l = live(), up = l.filter(id => many(ids).includes(id)), now = up.concat(l.filter(id => !up.includes(id))); if (!up.length || now.join() === l.join()) return 0; before = { of: saved(), was: l.slice(), now: now.join(), tidy: !!rec().tidy }; l.splice(0, l.length, ...now); tidy(false); told(); return up.length; };
+  /* the whole list by rarity, the best first, equals as they were. That, moving several to the top and turning off several at once can be taken back once, for as long as nothing else has touched the list */
   let before = null;
   B.sorted = () => ordered(live()) && (!!rec().tidy || live().length < 2);
   B.sort = function () { const l = live(); if (B.sorted()) return false; const was = l.slice(); l.sort((a, b) => rarity(b) - rarity(a)); before = was.join() === l.join() ? null : { of: saved(), was, now: l.join(), tidy: false }; tidy(true); told(); return true; };
@@ -75,6 +76,10 @@
 
   B.knack = () => { const M = MD.Meta; return !!(M && M.stats && M.stats().boonRecall > 0); };
   B.habit = () => !!(MD.Meta && MD.Meta.prefs && MD.Meta.prefs.autoDraft) && B.knack();
+  B.swift = () => !!(MD.Meta && MD.Meta.prefs && MD.Meta.prefs.autoBest) && B.knack();
+  /* rerolled by itself, as long as something on his list could still come: not once he has all of it */
+  const may1 = (id, run) => { const b = data()[id]; return !!b && (run.boons[id] || 0) < (b.max || 1) && (!b.needs || run.S[b.needs] > 0) && B.fits(b, run, run.S) && !B.full(b, run.lasting ? run.lasting() : run.S); };
+  B.again = run => !!(MD.Meta && MD.Meta.prefs && MD.Meta.prefs.autoReroll) && live().some(id => may1(id, run));
 
   /* ================= what suits him ================= */
   const BASE = () => MD.Stats.compute([]);
@@ -90,7 +95,7 @@
   const AIL = { bleed: 0.6, burn: 0.7, poison: 0.4 }, pct = v => Math.min(1, Math.max(0, v) / 100);
   function damage(S, kit) {
     const raised = MD.Stats.raised(S, kit);
-    const wd = S.weaponDamage + (S.ks_colossus ? S.maxHp * 0.015 : 0), phys = wd * S.physDamage, crit = S.ks_perfectEdge ? 1 + S.critChance * 0.015 : 1 + pct(S.critChance) * (S.critMulti / 100 - 1);
+    const wd = MD.Stats.blade(S), phys = wd * S.physDamage, crit = S.ks_perfectEdge ? 1 + S.critChance * 0.015 : 1 + pct(S.critChance) * (S.critMulti / 100 - 1);
     const all = phys + S.flatFire * S.fireDamage + S.flatFrost * S.frostDamage + S.flatStorm * S.stormDamage + S.flatShadow * S.shadowDamage, m = S.attackDamage * crit * (S.ks_legion ? 0.6 : 1), rate = S.attackSpeed * (1 + S.doubleStrike / 100);
     const ail = (id, hit, bodily) => (id === 'bleed' ? bodily * S.bleedPower : id === 'burn' ? hit * S.fireDamage * S.burnPower : id === 'poison' ? hit * S.venomDamage * S.poisonPower : 0) * (AIL[id] || 0);
     let dps = all * m * rate + rate * m * (pct(S.bleedChance) * ail('bleed', all, phys) + pct(S.poisonChance) * ail('poison', all, phys)) + m * Math.min(0.5, rate * pct(S.burnChance)) * ail('burn', all, phys);      // one burn at a time, the others pile up
@@ -99,13 +104,13 @@
       const hit = (spell ? S.spellPower * S.spellDamage : wd * Math.max(S.attackDamage, S.spellDamage)) * a.power * (a.hits || 1) * crit;
       dps += (hit * type + (a.ailment ? pct(a.ailment.chance) * (a.ailment.mult || 1) * ail(a.ailment.id, hit * type, hit * type) : 0)) * (a.targets > 1 ? 1.4 : 1) * (1 + pct(S.spellEcho)) * S.cooldownRate / Math.max(1, a.cd || 6);
     }
-    return dps * S.allDamage * (S.ks_loneWolf ? 1 + 0.12 * MD.Stats.dead(S, raised) : 1) + MD.Stats.deadDps(S, raised);
+    return dps * S.allDamage * (S.ks_loneWolf ? 1 + MD.Stats.wolf(S) * MD.Stats.dead(S, raised) : 1) + MD.Stats.deadDps(S, raised);
   }
   const COUNTED = new Set(('weaponDamage physDamage attackDamage attackSpeed doubleStrike allDamage critChance critMulti spellPower spellDamage spellEcho cooldownRate fireDamage frostDamage stormDamage venomDamage shadowDamage ' +
     'flatFire flatFrost flatStorm flatShadow minionCount minionDamage minionSpeed bleedChance bleedPower burnChance burnPower poisonChance poisonPower ks_perfectEdge ks_colossus ks_loneWolf ks_legion ks_spellblade').split(' '));
   function after(S, mods) {                                // the finished stats with one more card. Good enough to compare, js/sim.js does it properly
     const o = Object.assign({}, S);
-    for (const [k, kind, v] of mods) { const d = MD.STATS[k]; if (!d) continue; o[k] = MD.clamp(kind === 'add' ? S[k] + v : kind === 'inc' ? o[k] + v / 100 * (d.unit === 'mult' ? 1 : S[k]) : o[k] * (1 + v / 100), d.min, d.max); if (k === 'spellDamage' && kind === 'inc') o._incSpell = (o._incSpell || 0) + v; }
+    for (const [k, kind, v] of mods) { const d = MD.STATS[k]; if (!d) continue; const x = kind === 'add' ? S[k] + v : kind === 'inc' ? o[k] + v / 100 * (d.unit === 'mult' ? 1 : S[k]) : o[k] * (1 + v / 100); o[k] = MD.clamp(x, d.min, d.max); if (k === 'critChance' && S.hd_ringofnine && x > d.max) o.critMulti += 2 * (x - d.max); if (k === 'spellDamage' && kind === 'inc') o._incSpell = (o._incSpell || 0) + v; }
     if (o.ks_spellblade && !S.ks_spellblade) o.attackDamage *= 1 + (o._incSpell || 0) / 200;
     return o;
   }
@@ -141,6 +146,8 @@
   const RES = ['resFire', 'resFrost', 'resStorm', 'resVenom', 'resShadow'], HIGH = 'Already as high as it goes.';
   B.limit = function (m, S) {
     const k = m[0], v = m[2], d = MD.STATS[k]; if (!d || d.unit === 'flag' || !MD.Stats.isGood(m)) return '';
+    if (k === 'critChance' && S.hd_ringofnine && !S.ks_perfectEdge) return '';      // it goes on as critical damage
+    if (k === 'executeAt' && S.hd_lastword) return HIGH;      // half their life is more than this can ever come to
     if (v < 0) return S[k] <= d.min + 1e-9 ? 'Already as low as it goes.' : '';
     if (k === 'resAll' && RES.every(r => S[r] + S.resAll >= MD.cfg.resCap) || S.ks_unmoving && (k === 'block' || k === 'dodge') && S.block + S.dodge >= MD.cfg.blockCap) return HIGH;
     const room = d.max - S[k], gives = m[1] === 'add' ? v : v / 100 * (m[1] === 'inc' && d.unit === 'mult' ? 1 : S[k]); return !isFinite(room) ? '' : room <= gives * 0.02 ? HIGH : room < gives / 2 ? 'It stops at ' + MD.Stats.show(k, d.max) + '.' : '';
@@ -166,10 +173,10 @@
   /* what a bargain costs him, when it is the very thing he lives by */
   function dear(b, c) {
     const S = c.S, price = b.mods.slice(b.pays), now = damage(S, c.kit), blows = price.filter(m => COUNTED.has(m[0]));
-    if (blows.length && damage(after(S, blows), c.kit) < now * 0.899 && damage(after(S, b.mods), c.kit) < now * 1.1) return 'He lives by his ' + MD.STATS[blows[0][0]].name.toLowerCase() + '.';      // unless the gift falls on the same thing and makes up for it
+    if (blows.length && damage(after(S, blows), c.kit) < now * 0.899 && damage(after(S, b.mods), c.kit) < now * 1.1) return 'You rely on ' + MD.STATS[blows[0][0]].name.toLowerCase() + '.';      // unless the gift falls on the same thing and makes up for it
     for (const m of price) if (!COUNTED.has(m[0])) {
       const k = m[0], n = MD.STATS[k].name.toLowerCase();
-      if (k === 'maxHp' ? c.life < 0.5 || S.ks_colossus : k === 'goldGain' ? S.ks_miser : k === 'dodge' ? S.dodge >= 40 || S.ks_ghostStep : k === 'block' ? S.block >= 40 || S.ks_unmoving : k === 'flaskCharges' ? S.flaskCharges < 2 || c.life < 0.5 : k === 'manaRegen' ? c.kit.reduce((s, a) => s + (a.mana || 0) * S.manaCost * S.cooldownRate / Math.max(1, a.cd || 6), 0) > S.manaRegen * 0.7 : false) return 'He lives by his ' + n + '.';
+      if (k === 'maxHp' ? c.life < 0.5 || S.ks_colossus : k === 'goldGain' ? S.ks_miser : k === 'dodge' ? S.dodge >= 40 || S.ks_ghostStep : k === 'block' ? S.block >= 40 || S.ks_unmoving : k === 'flaskCharges' ? S.flaskCharges < 2 || c.life < 0.5 : k === 'manaRegen' ? c.kit.reduce((s, a) => s + (a.mana || 0) * S.manaCost * S.cooldownRate / Math.max(1, a.cd || 6), 0) > S.manaRegen * 0.7 : false) return 'You rely on ' + n + '.';
     }
     return '';
   }
@@ -186,8 +193,8 @@
     for (const m of b.mods || []) {
       const k = m[0]; if (k.slice(0, 3) !== 'ks_') continue;
       const p = pairs.find(q => q.includes(k) && c.S[q[q[0] === k ? 1 : 0]] > 0); if (p) return MD.STATS[k].name + ' works against ' + MD.STATS[p[p[0] === k ? 1 : 0]].name.toLowerCase() + '.';
-      if (k === 'ks_loneWolf' && deadBy(c)) return 'He has dead at his side.';
-      if (k === 'ks_legion' && !deadBy(c)) return 'He has no dead at his side.';
+      if (k === 'ks_loneWolf' && deadBy(c)) return 'You have minions.';
+      if (k === 'ks_legion' && !deadBy(c)) return 'You have no minions.';
     }
     return b.bargain ? dear(b, c) : '';
   };

@@ -29,7 +29,7 @@
     { pts: [[2.4, -0.55], [5.75, -0.5]] }, { pts: [[2.4, 0.55], [5.75, 0.5]] }, { pts: [[7.4, 0], [13.6, 0]] }
   ], `
 start s 1.7 0 5 spade x0.9 | Sharpened spade | weaponDamage +1 | root
-swing s 2.75 -0.5 5 slash | Practised swing | attackDamage 10% | start
+swing s 2.75 -0.5 5 slash | Practiced swing | attackDamage 10% | start
 might s 2.8 0.6 5 fist | Digging shoulders | might +2 | start
 grip s 3.9 0.05 5 hand | Two-handed grip | physDamage 10% | swing might
 edge s 3.95 -1.1 5 sword | Whetted edge | weaponDamage +1; bleedChance +1 | swing
@@ -79,7 +79,7 @@ bridge s 5.1 1.72 4 shield | Shield shoulder | attackDamage 6%; armour 8% | heav
 bridge2 n 10.7 3.5 1 anvil | Hammer and lid | armour x12; physDamage x12 | sr2 bulwark.ol4
 `);
 
-  region('bulwark', 'Bulwark', '#9fb0bd', 'shield', -55, 'Armour, block, thorns and life.', 17.4, [
+  region('bulwark', 'Bulwark', '#9fb0bd', 'shield', -55, 'Armor, block, thorns, and life.', 17.4, [
     { closed: 1, smooth: 1, pts: [[4.9, 0], [6.6, -1.75], [9, -2.8], [11.6, -3.1], [13.6, -3.05], [13.3, -1.4], [12.9, 0], [13.3, 1.4], [13.6, 3.05], [11.6, 3.1], [9, 2.8], [6.6, 1.75]] },
     { closed: 1, smooth: 1, pts: [[8.3, 0], [8.6, -0.7], [9.25, -0.95], [9.9, -0.7], [10.2, 0], [9.9, 0.7], [9.25, 0.95], [8.6, 0.7]] },
     { pts: [[5.6, 0], [8.3, 0]] }, { pts: [[10.2, 0], [12.5, 0]] }
@@ -232,7 +232,7 @@ bridge s 5.2 1.72 4 flame | Thermal shock | fireDamage 8%; frostDamage 8% | z2 p
 bridge2 n 9.35 3.05 1 embers | Fire weather | fireDamage x12; stormDamage x12 | z9 pyre.ol4
 `);
 
-  region('pyre', 'Pyre', '#f0914a', 'flame', 54, 'Fire, burning and ability damage.', 17.3, [
+  region('pyre', 'Pyre', '#f0914a', 'flame', 54, 'Fire, burning, and ability damage.', 17.3, [
     { closed: 1, smooth: 1, pts: [[4.7, 0], [6.1, -1.7], [8.5, -2.85], [10.6, -2.55], [12.1, -2.35], [14.1, -2.95], [12.7, -1.4], [12.3, -0.8], [14, -0.55], [16.6, -0.4], [14.6, 1], [12.9, 1.4], [13, 2.3], [14.6, 3.4], [11.9, 3.35], [9.2, 2.95], [6.4, 1.7]] },
     { closed: 1, smooth: 1, pts: [[6.1, 0], [7.6, -1.15], [9.1, -1.35], [11, -0.1], [9.2, 1.35], [7.6, 1.15]] }
   ], `
@@ -255,14 +255,14 @@ or3 n 8.75 2.3 1 book x0.9 | Third thought | abilitySlots +1; spellDamage 15% | 
 or4 s 10.1 2.45 5 hourglass | Speak faster | cooldownRate 6% | or3
 or5 s 11.4 2.65 8 star | Loud and wrong | spellDamage 12%; spellEcho +1 | or4
 or6 n 12.65 2.85 1 scroll | Repeat after me | spellEcho +12; spellDamage x10 | or5
-in0 s 6.75 0 5 flame | Draught | fireDamage 10% | base
+in0 s 6.75 0 5 flame | Draft | fireDamage 10% | base
 in1 s 7.9 -0.75 5 burst | Spitting fat | critChance 8%; critMulti +4 | in0
 in2 s 7.9 0.7 5 star | Second reading | spellPower +4 | in0
 in3 a 9.15 -0.88 1 embers | Kick the fire | =emberwave; burnChance +6 | in1
 in4 s 9.15 0.95 5 embers | Coal eater | resFire +4; lifeOnHit +0.5 | in2
 heart n 10.4 0 1 flame | The hot part | spellDamage x18; fireDamage x12 | in3 in4
 m1 s 11.75 0.1 8 flame | White heat | fireDamage 14% | heart
-m2 s 13 0.35 8 burst | Backdraught | spellDamage 14% | m1
+m2 s 13 0.35 8 burst | Backdraft | spellDamage 14% | m1
 m3 n 14.3 0.15 1 sun | Midday at midnight | allDamage x12; burnPower x20 | m2
 m4 s 11.25 1.3 8 scroll | Longer words | buffDuration 8%; wit +3 | heart
 m5 n 12.35 1.55 1 star | Doctor of divinity | wit x20; spellPower +20 | m4
@@ -303,7 +303,7 @@ rl2 n 7.85 -2.05 1 stairs | Coal chute | startFloor +3; moveSpeed 25% | rl1
 rr1 s 6.95 1.05 5 book | Night school | masteryGain 8% | cap
 rr2 n 7.85 2.05 1 book | Good student | disciplineGain x25; masteryGain 20% | rr1
 gl1 s 9.1 -2.3 5 trap | Mind the step | trapDodge +8 | rl2
-gl2 s 10.3 -2.35 5 key | Cold draught | secretChance +3 | gl1
+gl2 s 10.3 -2.35 5 key | Cold draft | secretChance +3 | gl1
 gl3 n 11.5 -2.3 1 key | Loose brick | secretChance +15; chestChance +12 | gl2
 gr1 s 9.1 2.3 5 shrine | Leave an offering | shrinePower 10% | rr2
 gr2 s 10.3 2.35 5 quill | Take notes | disciplineGain 9% | gr1
@@ -393,7 +393,7 @@ bridge s 5.1 1.75 4 marrow | Rendering | marrowGain 4%; shadowDamage 5% | skin c
 bridge2 n 10.9 3.6 1 marrow | Rich soil | marrowGain x12; minionDamage x10 | hr2 coffer.pl3
 `);
 
-  region('coffer', 'Coffer', '#dcb765', 'scales', 163, 'Marrow, gold, item find and luck.', 17.6, [
+  region('coffer', 'Coffer', '#dcb765', 'scales', 163, 'Marrow, gold, item find, and luck.', 17.6, [
     { closed: 1, smooth: 0, pts: [[12.05, -3.5], [12.5, -3.3], [12.75, 0], [12.5, 3.3], [12.05, 3.5], [12.2, 0]] },
     { pts: [[12.1, -2.55], [9.1, -3.4]] }, { pts: [[12.1, -2.55], [9.1, -1.15]] }, { pts: [[12.1, 2.55], [9.1, 3.4]] }, { pts: [[12.1, 2.55], [9.1, 1.15]] },
     { closed: 1, smooth: 1, pts: [[9.1, -3.5], [8.2, -3.1], [7.75, -2.2], [8.2, -1.3], [9.1, -1.05], [9.05, -2.2]] },
@@ -450,7 +450,7 @@ bridge s 5.1 1.72 4 hand | Light fingers | goldGain 8%; critChance 6% | reroll k
 bridge2 n 10.45 4.05 1 ring | Cut purse, cut throat | critMulti +25; goldGain x20 | cr2 knife.oe4
 `);
 
-  region('knife', 'Knife', '#9cc765', 'dagger', 199, 'Critical hits, dodge and poison.', 17.0, [
+  region('knife', 'Knife', '#9cc765', 'dagger', 199, 'Critical hits, dodge, and poison.', 17.0, [
     { closed: 1, smooth: 1, pts: [[5.3, 0.9], [6.2, -1], [7.6, -2.3], [9.6, -3.05], [11.6, -2.8], [13.4, -1.7], [14.7, 0.2], [15.4, 1.9], [13.6, 0.95], [12, 0], [10.4, -0.5], [8.7, -0.35], [7.1, 0.3]] },
     { closed: 1, smooth: 0, pts: [[4.75, -1.25], [5.25, -1.1], [5.4, 1.2], [4.9, 1.3]] },
     { pts: [[2.3, -0.4], [4.8, -0.45]] }, { pts: [[2.3, 0.4], [4.85, 0.45]] },
@@ -503,7 +503,7 @@ bridge s 5.2 1.8 4 blood | Dirty cuts | bleedChance +3; critMulti +4 | ham vein.
 bridge2 n 10 3.6 1 blood | Bad blood | bleedPower x15; poisonPower x15 | d3 vein.hl4
 `);
 
-  region('vein', 'Vein', '#dc5c68', 'heart', 234, 'Life, life steal and bleeding.', 17.3, [
+  region('vein', 'Vein', '#dc5c68', 'heart', 234, 'Life, life steal, and bleeding.', 17.3, [
     { closed: 1, smooth: 1, pts: [[4.7, 0], [6.2, -1.25], [8.1, -2.05], [9.6, -1.8], [10, -0.85], [9.35, 0], [10, 0.85], [9.6, 1.8], [8.1, 2.05], [6.2, 1.25]] },
     { smooth: 1, pts: [[9.4, 0], [11, 0.1], [12.6, -0.1], [14.3, 0.2], [16.4, 0]] }, { smooth: 1, pts: [[9.6, -1.5], [11.2, -2], [12.8, -2.6], [15, -2.9]] },
     { smooth: 1, pts: [[9.6, 1.5], [11.2, 1.8], [12.8, 2.3], [15, 2.8]] }, { smooth: 1, pts: [[12.5, 0], [13.6, -1.2], [15.5, -1.5]] }, { smooth: 1, pts: [[12.5, 0], [13.6, 1.2], [15.5, 1.4]] }
@@ -541,7 +541,7 @@ fk1 s 13.65 -1.3 8 flame | Grit and gristle | lastStand +2; desperateDamage 8% |
 bers k 14.95 -1.35 1 fist | Berserk | ks_berserk +1; attackSpeed 15% | fk1
 fk2 s 13.65 1.3 8 vial | Blood in the ink | spellPower +5; maxHp 4% | fork
 price k 14.95 1.35 1 vial | Blood price | ks_bloodPrice +1; spellDamage x15 | fk2
-bs1 s 12.65 2.7 8 bat | Colour in the cheeks | lifesteal +0.5; healPower 5% | br2
+bs1 s 12.65 2.7 8 bat | Color in the cheeks | lifesteal +0.5; healPower 5% | br2
 bs2 n 13.95 2.8 1 fang | Feast day | killHealPct +4; lifeOnKill +40 | bs1
 vamp k 15.3 2.7 1 bat | Vampire | ks_vampire +1; lifesteal +2 | bs2
 core n 15.5 0 1 heart | Will not lie down | maxHp x25; regenPct +0.8 | v3
@@ -638,26 +638,27 @@ bridge2 n 10.35 3.5 1 axe | Blood and iron | attackDamage x10; maxHp x10 | hr4 b
     const uses = t => kit.some(a => a.power > 0 && a.dtype === t), leaves = id => kit.some(a => a.ailment && a.ailment.id === id), casts = kit.some(a => a.base === 'spell' && a.power > 0);
     const dead = S.minionCount >= 1 && !S.ks_loneWolf || kit.some(a => a.kind === 'summon');
     const NEEDS = {
-      bleedPower: [S.bleedChance > 0 || leaves('bleed'), 'you can make things bleed'], burnPower: [S.burnChance > 0 || leaves('burn'), 'you can set things alight'],
+      bleedPower: [S.bleedChance > 0 || leaves('bleed'), 'you can make things bleed'], burnPower: [S.burnChance > 0 || leaves('burn'), 'you can set things on fire'],
       poisonPower: [S.poisonChance > 0 || leaves('poison'), 'you can poison things'], chillPower: [S.chillChance > 0 || leaves('chill'), 'you can chill things'], shockPower: [S.shockChance > 0 || leaves('shock'), 'you can shock things'],
       statusDuration: [S.bleedChance + S.burnChance + S.poisonChance + S.chillChance + S.shockChance + S.stunChance > 0 || kit.some(a => a.ailment), 'you can cause ailments'],
       fireDamage: [S.flatFire > 0 || S.burnChance > 0 || uses('fire') || leaves('burn'), 'you deal some fire damage'], frostDamage: [S.flatFrost > 0 || uses('frost'), 'you deal some frost damage'],
       stormDamage: [S.flatStorm > 0 || S.ks_thunderhead > 0 || uses('storm'), 'you deal some storm damage'], venomDamage: [S.poisonChance > 0 || uses('venom') || leaves('poison'), 'you can poison things'],
       shadowDamage: [S.flatShadow > 0 || dead || uses('shadow'), 'you deal some shadow damage'],
-      spellPower: [casts || dead, 'you bring a spell or some bound dead'], spellDamage: [casts || S.ks_spellblade > 0 || kit.some(a => a.base === 'weapon' && a.power > 0) && S.spellDamage > S.attackDamage, 'you bring a spell'],
-      spellEcho: [kit.length > 0, 'you bring an ability'], cooldownRate: [kit.length > 0, 'you bring an ability'], buffDuration: [kit.some(a => a.buff || a.kind === 'summon'), 'you bring a boost'],
+      spellPower: [casts || dead, 'you have a spell or a minion'], spellDamage: [casts || S.ks_spellblade > 0 || kit.some(a => a.base === 'weapon' && a.power > 0) && S.spellDamage > S.attackDamage, 'you equip a spell'],
+      spellEcho: [kit.length > 0, 'you equip an ability'], cooldownRate: [kit.length > 0, 'you equip an ability'], buffDuration: [kit.some(a => a.buff || a.kind === 'summon' && !(MD.Callings && MD.Meta && MD.Meta.save && MD.Callings.stay(MD.Meta.save.voc)) /* his stay anyway */), 'you equip a boost'],
       blockPower: [S.block > 0 || S.ks_unmoving > 0, 'you can block'], flaskHeal: [S.flaskCharges > 0, 'you carry a flask'], reviveHp: [S.revives > 0, 'you have a revive'],
-      minionDamage: [dead, 'you have some bound dead'], minionSpeed: [dead, 'you have some bound dead'], minionGuard: [dead, 'you have some bound dead'],
-      wardRegen: [S.ward > 0 || S.ks_vampire > 0, 'you have some ward'], critMulti: [!S.ks_perfectEdge, 'you give up Perfect edge']
+      minionDamage: [dead, 'you have a minion'], minionSpeed: [dead, 'you have a minion'], minionGuard: [dead, 'you have a minion'],
+      wardRegen: [S.ward > 0 || S.ks_vampire > 0, 'you have some ward'], critMulti: [!S.ks_perfectEdge, 'you give up ' + tree.nodes.blade_perfect.name]
     };
     return n.mods.map(m => {
       const k = m[0], d = MD.STATS[k]; if (d.unit === 'flag') return null;
       if (NEEDS[k] && !NEEDS[k][0]) return 'Does nothing until ' + NEEDS[k][1] + '.';
       if (k === 'startFloor' && deepest != null) {         // ask whoever decides, if the depth is the save's own
         const M = MD.Meta, live = M && M.startIf && M.save.maxFloorThisLife === deepest;
-        if (live ? M.startIf(next[k]) <= M.startIf(was[k]) : 1 + Math.floor(was[k]) >= Math.floor(deepest / 2)) return 'Shortcuts stop at half the deepest floor of this life. Go deeper first.';
+        if (live ? M.startIf(next[k]) <= M.startIf(was[k]) : 1 + Math.floor(was[k]) >= Math.floor(deepest / 2)) return 'You already start half as deep as you’ve gone this life.';
       }
-      if (Math.abs(next[k] - was[k]) > 1e-9) return null;
+      if (k === 'executeAt' && m[2] > 0 && was.hd_lastword) return 'Already as high as it goes.';
+      if (Math.abs(next[k] - was[k]) > 1e-9 || k === 'critChance' && was.hd_ringofnine && !was.ks_perfectEdge && next.critMulti > was.critMulti) return null;
       return m[2] > 0 && was[k] >= d.max ? 'Already as high as it goes.' : m[2] < 0 && was[k] <= d.min ? 'Already as low as it goes.' : 'Does nothing until you have some ' + d.name.toLowerCase() + '.';
     });
   };

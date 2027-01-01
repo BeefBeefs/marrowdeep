@@ -70,6 +70,8 @@ h1,h2,h3{font-weight:400;line-height:1.05}
 @container panels (max-width:499px){.asks li{grid-template-columns:auto auto minmax(0,1fr)} .ask-b{grid-column:3;margin-left:-12px}}
 
 /* ---------- a find against what is worn, once it has been to the smith as often ---------- */
+/* damage and toughness, before and after (js/ui/panels.js, gain) */
+.gn{margin:0 0 6px;font:400 var(--s1)/1.3 var(--pix)} .gn>div{display:flex;flex-wrap:wrap;gap:0 12px} .gn dt{flex:1 0 auto;color:var(--dim)} .gn dd{margin:0;white-space:nowrap;text-align:right} .gn:not(.only) dd:last-child{min-width:3.4em} .gn.only dt{flex:none} .gn-t{color:var(--bone)} .gn-t u{text-decoration:none;color:var(--dim)} .vs .vs-e .gn{margin-bottom:2px}
 .vs-e{margin:7px 0 8px;padding:6px 9px 8px;border:var(--u) solid transparent;border-image:var(--px-well) 24 fill/calc(var(--u)*6) repeat;image-rendering:pixelated} .vs-e small{display:block;font-size:calc(14px*var(--ts));line-height:1.25;color:var(--dim)} .vs .vs-e p{margin-bottom:2px} .pnl .vs-e.up h5{color:var(--bone)}
 .loot-r .up{position:relative;display:grid} .sorry{display:flex;gap:9px;align-items:center;margin:8px 0 0!important} .sorry .ico{flex:none} .vs .held{margin:0 0 8px!important;font-size:calc(15px*var(--ts));line-height:1.3;color:#e3c27a} .salv .tog{margin:8px 0 0}
 

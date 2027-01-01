@@ -1035,16 +1035,34 @@
 
   /* the ground gave way under him (js/abilities-more.js, 'pit'): a hole for as long as he is stunned, and he is in it to the waist */
   function grave(v) { const q = ease(v.pit), r = max(0.34, v.w * 0.78) * q; decals.ground(v.x, 0.016, v.z, r * 1.25, 0.1, 0.065, 0.045, 0.95, SH.blob, 0, 0, r * 1.25); decals.ground(v.x, 0.02, v.z, r, 0, 0, 0, 1, SH.blob, 0, 0, r); }
+  /* how far it is from x, z along dx, dz to the first wall, never more than far */
+  function wayTo(x, z, dx, dz, far) {
+    if (!level) return far; let i = floor(x), j = floor(z), t = 0; if (!level.open(i, j)) return 0; const sx = dx < 0 ? -1 : 1, sz = dz < 0 ? -1 : 1, tx = 1 / max(1e-6, abs(dx)), tz = 1 / max(1e-6, abs(dz)); let ax = (dx < 0 ? x - i : i + 1 - x) * tx, az = (dz < 0 ? z - j : j + 1 - z) * tz;
+    while (t < far) { if (ax < az) { t = ax; ax += tx; i += sx; } else { t = az; az += tz; j += sz; } if (!level.open(i, j)) return min(t, far); } return far;
+  }
+  /* a place beside the hero that is not in the wall: d ahead and a to the side as far as there is room, with r of it kept free around him */
+  const spotAt = [0, 0];
+  function beside(d, a, side, r) {
+    d = min(d, max(0.3, wayTo(cam.x, cam.z, FLATF[0], FLATF[2], d + r) - r)); const x = cam.x + FLATF[0] * d, z = cam.z + FLATF[2] * d, rx = FLATR[0] * side, rz = FLATR[2] * side; a = min(a, max(0, wayTo(x, z, rx, rz, a + r) - r)); spotAt[0] = x + rx * a; spotAt[1] = z + rz * a; return spotAt;
+  }
+  /* whoever follows with a delay cuts corners: out of the wall again, r clear of it on either hand */
+  function outOfWall(x, z, r) {
+    spotAt[0] = x; spotAt[1] = z; if (!level) return spotAt;
+    if (!level.open(floor(x), floor(z))) { const dx = x - cam.x, dz = z - cam.z, d = hypot(dx, dz) || 1, t = max(0, wayTo(cam.x, cam.z, dx / d, dz / d, d) - 0.01); spotAt[0] = x = cam.x + dx / d * t; spotAt[1] = z = cam.z + dz / d * t; }
+    const rx = FLATR[0], rz = FLATR[2], p = wayTo(x, z, rx, rz, r), q = wayTo(x, z, -rx, -rz, r), k = p < r && q < r ? (p - q) / 2 : p < r ? -min(r - p, wayTo(x, z, -rx, -rz, r * 2) - r) : q < r ? min(r - q, wayTo(x, z, rx, rz, r * 2) - r) : 0; spotAt[0] += rx * k; spotAt[1] += rz * k; return spotAt;
+  }
+  /* right before his face in a tight turn: thin, so it never fills the picture */
+  const thin = s => clamp((hypot(s.dx - cam.x, s.dz - cam.z) - 0.35) / 0.4, 0, 1);
   /* bound dead: small skulls that keep pace at the edge of sight and dart at whoever is being hit */
   const spirits = []; for (let i = 0; i < 12; i++) spirits.push({ x: 0, y: 0, z: 0, dart: 0, last: 0, on: false });
   function drawSpirits(run, dt, add) {
     const ms = run.hero.minions || [], n = min(ms.length, 12);
     for (let i = 0; i < 12; i++) {
       const s = spirits[i], who = i === n - 1 && run.raised || null; if (s.who !== who) { s.who = who; s.on = false; } if (i >= n) { if (s.on) { s.on = false; burst(s.x, s.y, s.z, '#63d3b4', 6, 0.8, 0.02, 0.5); } continue; }
-      const side = i & 1 ? 1 : -1, row = i >> 1, a = 0.55 + row * 0.17, d = 1.15 + row * 0.16, bob = reduced ? 0 : sin(time * 2.1 + i * 1.7) * 0.05, tx = cam.x + FLATF[0] * d + FLATR[0] * side * a, tz = cam.z + FLATF[2] * d + FLATR[2] * side * a, ty = 0.62 + (row % 3) * 0.13 + bob; if (who) { walkBeside(s, who, side, dt); if (add && !s.gone) queue(3, s, s.dx, s.dz); continue; }
+      const side = i & 1 ? 1 : -1, row = i >> 1, a = 0.55 + row * 0.17, d = 1.15 + row * 0.16, bob = reduced ? 0 : sin(time * 2.1 + i * 1.7) * 0.05, to = beside(d, a, side, 0.19), tx = to[0], tz = to[1], ty = 0.62 + (row % 3) * 0.13 + bob; if (who) { walkBeside(s, who, side, dt); if (add && !s.gone) queue(3, s, s.dx, s.dz); continue; }
       if (!s.on) { s.on = true; s.x = tx; s.y = 0.1; s.z = tz; ring(tx, 0.03, tz, 0.05, 0.4, 0.5, '#63d3b4', 0.2); burst(tx, 0.2, tz, '#8ff0d4', 10, 1, 0.022, 0.6); }
-      const atk = ms[i].atk || 0; if (atk < s.last - 0.35) s.dart = 1; s.last = atk; const q = 1 - exp(-dt * 7); s.x += (tx - s.x) * q; s.y += (ty - s.y) * q; s.z += (tz - s.z) * q;
-      let x = s.x, y = s.y, z = s.z; if (s.dart > 0) { s.dart = max(0, s.dart - dt * 3.4); const v = vis.get(run.hero.target), k = sin(s.dart * PI) * 0.75; if (v) { x = lerp(x, v.x, k); y = lerp(y, v.h * 0.5, k); z = lerp(z, v.z, k); } }
+      const atk = ms[i].atk || 0; if (atk < s.last - 0.35) s.dart = 1; s.last = atk; const q = 1 - exp(-dt * 7); s.x += (tx - s.x) * q; s.y += (ty - s.y) * q; s.z += (tz - s.z) * q; let w = outOfWall(s.x, s.z, 0.17); s.x = w[0]; s.z = w[1];
+      let x = s.x, y = s.y, z = s.z; if (s.dart > 0) { s.dart = max(0, s.dart - dt * 3.4); const v = vis.get(run.hero.target), k = sin(s.dart * PI) * 0.75; if (v) { x = lerp(x, v.x, k); y = lerp(y, v.h * 0.5, k); z = lerp(z, v.z, k); w = outOfWall(x, z, 0.17); x = w[0]; z = w[1]; } }
       s.dx = x; s.dy = y; s.dz = z; if (add) queue(3, s, x, z);
       if (random() < dt * 5) { const p = part(x, y, z, '#63d3b4', 0.5, 0.018); p.vy = -0.1; p.s1 = 0; }
     }
@@ -1053,15 +1071,15 @@
   function walkBeside(s, who, side, dt) {
     const own = vis.get(who.uid); s.gone = !!own && own.dead >= 0 || cur.state === 'stairs'; if (s.gone) { s.on = false; return; }      // he has to be down before he can get up, and stairs are too narrow for two
     if (!s.on) { s.on = true; const d = hypot(who.x - cam.x, who.y - cam.z), near = who.met !== cur.floor && d < 5; who.met = cur.floor; s.x = near ? who.x : cam.x + FLATF[0]; s.z = near ? who.y : cam.z + FLATF[2]; s.dart = s.last = s.pace = 0; ring(s.x, 0.03, s.z, 0.1, 0.7, 0.6, '#63d3b4', 0.16); burst(s.x, 0.3, s.z, '#8ff0d4', 12, 1, 0.022, 0.7); }
-    let a = 0.2 + (cur.state === 'combat' ? 0.8 : 0.55) * min(1, W / H), d = 2; while (d > 0.5 && level && !level.open(floor(cam.x + FLATF[0] * d + FLATR[0] * side * (a + 0.2)), floor(cam.z + FLATF[2] * d + FLATR[2] * side * (a + 0.2)))) { d -= 0.15; a *= 0.88; }
-    const q = 1 - exp(-dt * 4), ox = s.x, oz = s.z; s.x += (cam.x + FLATF[0] * d + FLATR[0] * side * a - s.x) * q; s.z += (cam.z + FLATF[2] * d + FLATR[2] * side * a - s.z) * q; s.pace += hypot(s.x - ox, s.z - oz);
-    const l = cur.hero.minions, atk = l[l.length - 1].atk || 0; if (atk < s.last - 0.35) s.dart = 1; s.last = atk; let k = 0; if (s.dart > 0) { s.dart = max(0, s.dart - dt * 3.4); k = sin(s.dart * PI) * 0.45; } const v = k && vis.get(cur.hero.target); s.dx = v ? lerp(s.x, v.x, k) : s.x; s.dz = v ? lerp(s.z, v.z, k) : s.z; s.dy = 0;
+    let a = 0.2 + (cur.state === 'combat' ? 0.8 : 0.55) * min(1, W / H), d = 2; const r = min(0.34, (s.wide || 0.5) * 0.4); while (d > 1.4 && wayTo(cam.x + FLATF[0] * d, cam.z + FLATF[2] * d, FLATR[0] * side, FLATR[2] * side, a + r) < a + r) { d -= 0.15; a *= 0.88; } const to = beside(d, a, side, r), tx = to[0], tz = to[1];
+    const q = 1 - exp(-dt * 4), ox = s.x, oz = s.z; s.x += (tx - s.x) * q; s.z += (tz - s.z) * q; let w = outOfWall(s.x, s.z, r); s.x = w[0]; s.z = w[1]; s.pace += hypot(s.x - ox, s.z - oz);
+    const l = cur.hero.minions, atk = l[l.length - 1].atk || 0; if (atk < s.last - 0.35) s.dart = 1; s.last = atk; let k = 0; if (s.dart > 0) { s.dart = max(0, s.dart - dt * 3.4); k = sin(s.dart * PI) * 0.45; } const v = k && vis.get(cur.hero.target); s.dx = v ? lerp(s.x, v.x, k) : s.x; s.dz = v ? lerp(s.z, v.z, k) : s.z; if (v) { w = outOfWall(s.dx, s.dz, r); s.dx = w[0]; s.dz = w[1]; } s.dy = 0;
   }
   function drawRaised(s) {
-    const i = MD.Sprites.info(s.who.id), t = enemySprite(s.who.id, (s.pace * 1.6 + time * 0.4) % 1 > 0.5 ? 'idle1' : 'idle0', s.who.family) || enemySprite(s.who.id, 'idle0', s.who.family); if (!t) return; const h = min(0.78, (i && i.scale || 0.8) * 0.82), w = h * t.w / t.h, st = reduced ? 0 : sin(s.pace * 9); shadowBlob(s.dx, s.dz, w * 0.4, 0.5);
-    spReset(); SP.base = 1.1; SP.fogK = 0.5; SP.glow = 2; SP.tint = 0.34; SP.tr = 0.16; SP.tg = 0.72; SP.tb = 0.56; SP.aura = 0.9; SP.ar = 0.12; SP.ag = 0.62; SP.ab = 0.45; SP.roll = st * 0.06; drawSprite(t, s.dx, abs(st) * 0.03, s.dz, w, h);
+    const i = MD.Sprites.info(s.who.id), t = enemySprite(s.who.id, (s.pace * 1.6 + time * 0.4) % 1 > 0.5 ? 'idle1' : 'idle0', s.who.family) || enemySprite(s.who.id, 'idle0', s.who.family); if (!t) return; const h = min(0.78, (i && i.scale || 0.8) * 0.82), w = h * t.w / t.h, st = reduced ? 0 : sin(s.pace * 9); s.wide = w; shadowBlob(s.dx, s.dz, w * 0.4, 0.5);
+    spReset(); SP.base = 1.1; SP.fogK = 0.5; SP.glow = 2; SP.tint = 0.34; SP.tr = 0.16; SP.tg = 0.72; SP.tb = 0.56; SP.aura = 0.9; SP.ar = 0.12; SP.ag = 0.62; SP.ab = 0.45; SP.roll = st * 0.06; SP.alpha = clamp((hypot(s.dx - cam.x, s.dz - cam.z) - 0.3) / 0.3, 0, 1); drawSprite(t, s.dx, abs(st) * 0.03, s.dz, w, h);
   }
-  function drawSpirit(s) { if (s.who) { drawRaised(s); return; } const t = MD.Props ? propSprite('minion', s.dart > 0 ? 2 : floor(time * 3 + s.y * 9) % 2) : ownSprite('spirit'); if (!t) return; spReset(); SP.base = 1.4; SP.fogK = 0.3; SP.glow = 2.4; SP.alpha = 0.9; drawSprite(t, s.dx, s.dy - 0.17, s.dz, 0.36 * t.w / t.h, 0.36); fx.bill(s.dx, s.dy, s.dz, 0.24, 0.24, 0, 0.12, 0.62, 0.45, 0.3, SH.soft, 0, 1); }
+  function drawSpirit(s) { if (s.who) { drawRaised(s); return; } const t = MD.Props ? propSprite('minion', s.dart > 0 ? 2 : floor(time * 3 + s.y * 9) % 2) : ownSprite('spirit'); if (!t) return; spReset(); SP.base = 1.4; SP.fogK = 0.3; const k = thin(s); SP.glow = 2.4; SP.alpha = 0.9 * k; drawSprite(t, s.dx, s.dy - 0.17, s.dz, 0.36 * t.w / t.h, 0.36); fx.bill(s.dx, s.dy, s.dz, 0.24, 0.24, 0, 0.12, 0.62, 0.45, 0.3 * k, SH.soft, 0, 1); }
 
   /* ---------- the air: each biome has something floating in it ---------- */
   const AIR = [

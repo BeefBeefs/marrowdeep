@@ -10,7 +10,7 @@
   const most = () => MD.clamp(Math.floor(MD.Meta.stats().speedTier || 1), 1, 5);
   /* a speed is only shown once the place it comes from is known */
   const heard = (n, max) => (n <= max ? max > 1 || MD.Guide.open('burial') : n <= 3 ? MD.Guide.open('burial') : !!MD.Exhume && MD.Exhume.near() > 0);
-  const from = n => (n <= 3 ? 'Comes from the burial rite “The bent clock”.' : 'Comes from an epitaph after an exhumation.');
+  const from = n => (n <= 3 ? 'Comes from the burial rite “' + MD.DATA.sigils.bentclock.name + '”.' : 'Comes from an epitaph after an exhumation.');
   const fast = v => (v > 1 ? v + 'x' : '1x');
   const many = n => (n === 1 ? 'once' : n === 2 ? 'twice' : MD.fmt(n) + ' times');
   /* what there is to say about the floor he is on */

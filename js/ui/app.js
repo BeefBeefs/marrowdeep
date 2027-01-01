@@ -24,7 +24,7 @@
     },
     setAuto(on) { stuck = false; MD.Meta.save.prefs.autoDescend = !!on; App.autoIn = on && (App.summary || App.risen) ? restFor() : null; MD.Meta.persist(); MD.bus.emit('change', { what: 'prefs' }); },
     setSpeed(n) { const m = MD.Meta.stats().speedTier; MD.Meta.save.prefs.speed = MD.clamp(n | 0, 1, Math.floor(m)); setPaused(false); MD.bus.emit('change', { what: 'prefs' }); },
-    togglePause() { setPaused(!App.paused); },
+    togglePause() { setPaused(!App.paused); if (App.paused && run && run.stay) run.stay(); /* these cards are not rerolled by themselves */ },
     beat: () => beat(), get rate() { return draws.want; }, redraw: () => draws.now(),
     get entering() { return entering > 0; }, skipWalk() { entering = hold = 0; },
     /* stand still for a moment, long enough to read a name. Real seconds, a little fewer in a hurry; nobody waits in a hidden tab. Says how long it will be */
@@ -49,7 +49,7 @@
       if (tip && !tip.again) MD.Meta.save.seenTips[tip.id] = 1;
       $('tree').hidden = !tree; $('panels').hidden = tree;
       for (const b of $('tabs').children) { const on = b.dataset.tab === id; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on) { const n = $('tabs'), v = n.scrollWidth > n.clientWidth; if (v) { n.scrollLeft = b.offsetLeft - n.offsetLeft - n.clientWidth / 2 + b.offsetWidth / 2; const q = [...n.children].find(q => q.offsetLeft - n.offsetLeft + q.offsetWidth > n.scrollLeft + 34); n.scrollLeft = q === b ? n.scrollLeft : q.offsetLeft - n.offsetLeft - 34; n.scrollLeft = Math.max(n.scrollLeft, b.offsetLeft - n.offsetLeft + b.offsetWidth - n.clientWidth + (b.nextElementSibling ? 34 : 4)); } } } paintTabs();
-      if (tree) { MD.Panels.hide(); MD.TreeView.resize(); MD.TreeView.refresh(); const s = full && $('tree').querySelector('.tv-scene'); if (s) s.focus({ preventScroll: true }); } else { document.body.classList.remove('tree-full'); try { MD.Panels.show(id); } catch (e) { console.error(e); App.toast({ icon: 'quill', color: '#ef8168', full: true, title: 'This page failed to open', text: 'Your save is safe.' }); } }
+      if (tree) { MD.Panels.hide(); MD.TreeView.resize(); MD.TreeView.refresh(); const s = full && $('tree').querySelector('.tv-scene'); if (s) s.focus({ preventScroll: true }); } else { document.body.classList.remove('tree-full'); try { MD.Panels.show(id); } catch (e) { console.error(e); App.toast({ icon: 'quill', color: '#ef8168', full: true, title: 'This page failed to open.', text: 'Your save is safe.' }); } }
       badgeT = 0;
     },
     /* {icon, title, text, color, time, minor, keep, full, finds}. full: the text is shown whole on small screens too. finds: things to show in a row under it, and a click sends the toast away. Minor ones (deeds, disciplines) are gathered up so a busy moment gives one toast, not ten */
@@ -100,7 +100,7 @@
      tab stays lit. A page he opens himself with the cards on the table (own) stays until they are gone. What the game answers by itself folds nothing ---------- */
   const SURE = 500, BACK = 0.25;       // milliseconds before a press counts again, and seconds without a question before the page is back: a meeting may hand over cards
   let fold = null, own = false, idle = 0, sure = 0, stood = 0, asking = false, down = 0;
-  const waits = () => { const e = run.encounter, d = run.draft, X = MD.DraftUI; return e ? !(run.autoMeet || run.autoDraft || e.away > 1) : !!d && !d.quick && !run.autoDraft && !(X.wait > 0 && App.holding > 0); };
+  const waits = () => { const e = run.encounter, d = run.draft, X = MD.DraftUI; return e ? !(run.autoMeet || run.autoDraft || e.away > 1) : !!d && !d.quick && !d.wait && !run.autoDraft && !(X.wait > 0 && App.holding > 0); };
   function folding(dt) {
     const over = laid(), on = !!run && !!(run.encounter || MD.DraftUI.up); if (on && !asking) stood = performance.now(); asking = on;
     if (over) { idle = 0; if (!fold && App.tab && !own && waits()) foldAway(); } else { own = false; if (fold && (idle += dt) > BACK) unfold(); }
@@ -138,7 +138,7 @@
   /* what he last used, for the words on the pause sign, and when he last did anything at all */
   let touch = false, touchAt = 0; const fingers = () => touch || matchMedia('(hover:none)').matches;
   const input = e => { touchAt = performance.now(); if (e.type === 'pointerdown') touch = e.pointerType === 'touch'; else if (e.type === 'keydown') touch = false; if (/down$/.test(e.type)) document.body.classList.toggle('keyed', e.type === 'keydown'); };
-  function setPaused(on) { if (!on && dark) { dark.was = false; return relight(); } App.paused = on; if (on) $('paused').querySelector('small').textContent = fingers() ? 'Tap to carry on' : 'Press P or click to carry on'; $('paused').hidden = !on || !!dark; document.body.classList.toggle('paused', on); draws.now(); }
+  function setPaused(on) { if (!on && dark) { dark.was = false; return relight(); } App.paused = on; if (on) $('paused').querySelector('small').textContent = fingers() ? 'Tap to continue.' : 'Press P or click to continue.'; $('paused').hidden = !on || !!dark; document.body.classList.toggle('paused', on); draws.now(); }
 
   /* ---------- how often the picture is drawn: SMOOTH a second at most, whatever the monitor does, CALM when the window is not the one in use, and STILL while nothing moves or
      nothing can be seen. Only pictures are left out, never time. A beat adds up what has passed and says at which picture of the monitor it is time again, so the distance
@@ -224,7 +224,7 @@
   }
   function enough() {
     const l = faults.slice(-ROW); if (l.length < ROW || Date.now() - l[0] > SPELL) return; stuck = true; App.autoIn = null;
-    if (MD.Rescue) MD.Rescue.box(fault, 'Repeated error', 'The last 3 descents stopped with an error. Their loot is saved. Automatic descents are off. Try reloading the page or changing your gear.');
+    if (MD.Rescue) MD.Rescue.box(fault, 'Repeated error', 'The last 3 runs stopped with an error. Their loot is saved. Automatic runs are off. Try reloading the page or changing your gear.');
   }
   /* the pictures. The time has gone on already when one of them fails */
   function flatten() {
@@ -232,7 +232,7 @@
     $('view').classList.add('nogl'); const n = $('flatnote'); n.textContent = '3D graphics failed. The game uses simple graphics now. Reload to try again.'; n.hidden = false; n.onclick = () => { n.hidden = true; }; setTimeout(n.onclick, 15e3);
   }
   const paint = fn => { if (guard('picture', fn) >= BAD) { bad.picture = 0; if (gl) flatten(); else flat = false; } };
-  const boards = fn => { if (guard('boards', fn) >= BAD * 2 && !boxed) { boxed = true; if (MD.Rescue) MD.Rescue.box(fault, 'Display error', 'The display over the dungeon has stopped. The descent goes on. Try reloading the page.'); } };
+  const boards = fn => { if (guard('boards', fn) >= BAD * 2 && !boxed) { boxed = true; if (MD.Rescue) MD.Rescue.box(fault, 'Display error', 'The display over the dungeon has stopped. The run goes on. Try reloading the page.'); } };
   /* the graphics card lets go of everything it was given, after sleep for example, and mostly hands it back at once. DARK seconds of a black room, then he stands still and is asked. With nobody there it
      is tried after ALONE seconds, or a night would be lost to it. More than three times in SPELL and the flat view stays */
   const DARK = 2, ALONE = 20; let dark = null, darkT = 0, tries = [];
@@ -257,7 +257,7 @@
   }
   function whileGone() {
     const g = gone; if (document.hidden) return; gone = null; if (!g || g.n < MISSED) return;
-    App.toast({ icon: 'stairs', color: '#63d3b4', keep: true, full: true, time: 10000, finds: g.items, title: 'While you were away', text: g.n + ' descents, deepest floor ' + (g.floor || g.place) + ', +' + MD.fmt(g.marrow) + ' marrow' });
+    App.toast({ icon: 'stairs', color: '#63d3b4', keep: true, full: true, time: 10000, finds: g.items, title: 'While you were away', text: g.n + ' runs, deepest floor ' + (g.floor || g.place) + ', +' + MD.fmt(g.marrow) + ' marrow' });
   }
   /* he is back. gap: seconds that nobody has paid for yet. What is short is played out where he stands; what is long is paid as an absence, and then he is asked what now: by the stone he stays there for PAUSE
      seconds at least, and a descent that was under way goes on where it was. left: how things stood when he looked away */
@@ -305,12 +305,13 @@
   const TIPS = [
     { id: 'store', when: () => MD.Meta.saved === false, icon: 'quill', text: 'This page cannot store your save. Copy it before you leave.', go: 'settings', label: 'Settings' },
     { id: 'death', when: s => s.runs >= 3 && s.history.some(h => h.by) && !owned(), done: () => owned() > 0, again: true, icon: 'marrow', text: 'Buy skills with your marrow.' },
-    { id: 'idle', when: s => s.runs >= 2 && owned(), icon: 'hourglass', text: 'Automatic descents also run in a hidden tab. Turn them on at the tombstone.' },
+    { id: 'idle', when: s => s.runs >= 2 && owned(), icon: 'hourglass', text: 'Automatic runs will also work while the tab is hidden.' },
     { id: 'gold', when: s => s.runs >= 3 && MD.Guide.open('gear') && !s.counters.itemsEnhanced && MD.Meta.equipped('weapon') && s.gold >= MD.Meta.enhanceCost(MD.Meta.equipped('weapon')), icon: 'anvil', text: 'You have enough gold to upgrade your weapon.', go: 'gear', label: 'Gear' },
-    { id: 'speed', when: s => s.runs >= 6 && s.prefs.speed === 1 && MD.Meta.stats().speedTier >= 2, icon: 'speed', text: '2x speed is unlocked. Press the speed above the dungeon.' }
+    { id: 'reforge', when: s => s.maxFloorEver >= 50 && MD.Guide.open('gear') && !s.items.some(i => i.rf > 0) && MD.SLOTS.some(k => { const it = MD.Meta.equipped(k); return it && it.rarity > 0 && s.dust >= MD.Meta.reforgeCost(it); }), icon: 'anvil', text: 'Reforging rerolls every affix. Then choose the old or the new version.', go: 'gear', label: 'Gear' },
+    { id: 'speed', when: s => s.runs >= 6 && s.prefs.speed === 1 && MD.Meta.stats().speedTier >= 2, icon: 'speed', text: '2x speed is unlocked.' }
   ];
   /* the first time the shortcut lets him begin further down. A toast, because the coach is out of sight during a descent. In a hidden tab it waits for the next one */
-  function shortcut() { const s = MD.Meta.save; if (s.seenTips.floors || s.burials > 1 || run.place || run.guest || !(run.depthStart > 1) || document.hidden) return; s.seenTips.floors = 1; App.toast({ icon: 'stairs', color: '#63d3b4', full: true, time: 8000, title: 'You start on floor ' + run.depthStart }); }
+  function shortcut() { const s = MD.Meta.save; if (s.seenTips.floors || s.burials > 1 || run.place || run.guest || !(run.depthStart > 1) || document.hidden) return; s.seenTips.floors = 1; App.toast({ icon: 'stairs', color: '#63d3b4', full: true, time: 8000, title: 'Starting floor: ' + run.depthStart }); }
   function nextTip() { const s = MD.Meta.save; return TIPS.find(x => !s.seenTips[x.id] && x.when(s)) || null; }
   function coach(x) {
     const el = $('coach'); tip = x; el.hidden = !x; if (!x) return; if (!x.again && App.tab) MD.Meta.save.seenTips[x.id] = 1;
@@ -397,7 +398,7 @@
   }
   function stepAside() {
     if (aside) return; aside = true; if (MD.Audio) MD.Audio.stop();
-    App.modal({ title: 'Open in another tab', sticky: true, html: '<p>This tab has stopped. Your save is safe.</p>', actions: [{ label: 'Play in this tab', primary: true, keep: true, fn: () => location.reload() }] });
+    App.modal({ title: 'Opened in new tab', sticky: true, html: '<p>This tab has stopped. Your save is safe.</p>', actions: [{ label: 'Play in this tab', primary: true, keep: true, fn: () => location.reload() }] });
   }
 
   let shown = { m: 0, g: 0 };
@@ -406,8 +407,8 @@
     const key = [MD.fmt(s.marrow), MD.fmt(s.gold), MD.fmt(s.dust), s.sigils, s.burials > 0, el.clientWidth].join('|');
     if (el.dataset.k !== key) {
       el.dataset.k = key; const c = (cls, i, col, v, n, tip) => '<span class="' + cls + '" data-tip="' + MD.esc(tip) + '">' + MD.Icons.html(i, { size: 24, color: col }) + v + ' <small>' + n + '</small></span>';
-      el.innerHTML = c('m', 'marrow', '#f3d9b8', MD.fmt(s.marrow), 'marrow', '<p>Buys skills. Paid out when a descent ends.</p>') + c('', 'coin', '#d9b25f', MD.fmt(s.gold), 'gold', '<p>Upgrades gear.</p>') +
-        (s.dust > 0 || s.totals.dust > 0 ? c('', 'dust', '#b9aba0', MD.fmt(s.dust), 'dust', '<p>Rerolls affixes. Comes from salvaging.</p>') : '') + (s.sigils || s.burials ? c('', 'sigil', '#63d3b4', MD.fmt(s.sigils), 'sigils', '<p>Buys rites. Comes from burials.</p>') : '');
+      el.innerHTML = c('m', 'marrow', '#f3d9b8', MD.fmt(s.marrow), 'marrow', '<p>Buys skills.</p>') + c('', 'coin', '#d9b25f', MD.fmt(s.gold), 'gold', '<p>Upgrades gear.</p>') +
+        (s.dust > 0 || s.totals.dust > 0 ? c('', 'dust', '#b9aba0', MD.fmt(s.dust), 'dust', '<p>Re-rolls gear affixes.</p>') : '') + (s.sigils || s.burials ? c('', 'sigil', '#63d3b4', MD.fmt(s.sigils), 'sigils', '<p>Buys rites.</p>') : '');
       el.classList.remove('slim'); const a = el.firstChild, z = el.lastChild; el.classList.toggle('slim', z.offsetTop > a.offsetTop + a.offsetHeight - 4);
     }
     badge('tree', MD.Meta.treeShut() ? 0 : MD.Meta.buyable().length); badge('gear', s.items.filter(i => i.fresh).length); badge('boons', MD.Boons.fresh().length); badge('burial', (MD.Meta.buryHint ? MD.Meta.buryHint().good : MD.Meta.canBury().ok) || MD.Exhume && MD.Exhume.call() ? '!' : 0); badge('door', MD.Guest && MD.Guest.fresher() ? '!' : 0);
@@ -454,11 +455,11 @@
 
   function announce() {
     const B = MD.bus; B.on('finish', d => tally(d.summary));
-    B.on('discipline', d => { const x = MD.DATA.disciplines[d.id]; if (x && d.mark) App.toast({ minor: true, kind: 'disc', icon: x.icon, title: d.mark.name || x.name, text: x.name + ' reached level ' + d.level, color: '#63d3b4' }); });
+    B.on('discipline', d => { const x = MD.DATA.disciplines[d.id]; if (x && d.mark) App.toast({ minor: true, kind: 'disc', icon: x.icon, title: d.mark.name || x.name, text: (d.mark.name ? x.name + ' reached level ' : 'Level ') + d.level, color: '#63d3b4' }); });
     B.on('known', d => App.toast({ minor: true, kind: 'floor', icon: 'stairs', title: 'Floor ' + d.floor + ' now runs at ' + d.speed + 'x', text: 'Cleared ' + d.times + ' times', color: '#63d3b4' }));
     B.on('deed', d => { const x = MD.DATA.deeds[d.id]; if (x) App.toast({ minor: true, kind: 'deed', icon: x.icon, title: x.name, text: x.mods.map(MD.Stats.text).join(', '), color: '#d9b25f' }); });
     // a vocation usually opens at the moment of death: say so on the way back down, not on top of the tombstone
-    B.on('unlock', d => (d.kind === 'vocation' && (!run || run.ended) ? o => held.push(o) : App.toast)({ keep: true, told: true, icon: d.kind === 'ability' ? 'burst' : 'key', title: d.name || d.id, text: d.kind === 'vocation' ? 'New vocation' : d.kind === 'ability' ? 'New ability learned' : 'Unlocked', color: '#63d3b4', time: 5000 }));
+    B.on('unlock', d => (d.kind === 'vocation' && (!run || run.ended) ? o => held.push(o) : App.toast)({ keep: true, told: true, icon: d.kind === 'ability' ? 'burst' : 'key', title: d.name || d.id, text: d.kind === 'vocation' ? 'New vocation' : d.kind === 'ability' ? 'Ability learned' : 'Unlocked', color: '#63d3b4', time: 5000 }));
     // finds are announced by the HUD's own banner
     B.on('change', d => { badgeT = 0; stir(); if (d && /^(prefs|import|restore|wipe)$/.test(d.what || '')) legible(); if (d && /^(import|restore)$/.test(d.what || '')) MD.Guide.settle(); if (d && /import|restore|wipe|tabs/.test(d.what || '')) paintTabs(); if (App.tab === 'tree' && d && /tree|marrow|import|restore|bury|exhume|funeral|plan|wipe/.test(d.what || '')) MD.TreeView.refresh(); });
   }
@@ -514,12 +515,12 @@
       const s = MD.Meta.save; if (document.hidden) left = MD.BackUI.look();
       if (!s.runs) App.modal({
         title: 'Marrowdeep', sticky: true,
-        html: '<p>You walk and fight automatically. Each descent ends when you die.</p><p>Collect <strong>marrow</strong> and buy skills with it. Then descend again, deeper.</p>',
+        html: '<p>Collect <strong>marrow</strong> and buy skills with it.</p>',
         actions: [{ label: 'Go down', primary: true, fn: () => MD.NameUI.first(() => MD.Cutscene.once('intro', () => App.descend())) }]
       });
       else {
         const sec = MD.Meta.awaySeconds(), was = MD.BackUI.look(), long = sec > AWAY, r = long ? MD.Meta.offline(sec) : nap(sec), steps = long && r ? settle() : 0; let said = false; const c = MD.Meta.caught; if (c && c.some(x => x.length)) setTimeout(() => App.toast({ icon: 'quill', time: 12000, full: true, keep: true, title: 'Unlocked earlier', text: [c[0].length ? (c[0].length > 1 ? 'New vocations: ' : 'New vocation: ') + c[0].join(', ') + '.' : '', c[1].length ? (c[1].length > 1 ? 'New abilities: ' : 'New ability: ') + c[1].join(', ') + '.' : ''].filter(Boolean).join(' ') }), 4000); const l = MD.Meta.limboReport; const down = () => { if (unspent(s)) rise(); else if (long && r) graveside(l && !l.stale ? l : null, sec, r); else App.descend(); if (long && r) said = box({ was, sec, r, steps, closed: true, limbo: l && (l.marrow > 0 || l.sigils > 0) ? l : null }); }; if (due()) curtain(down); else down();
-        if (!said && !(long && r) && l && (l.marrow > 0 || l.sigils > 0)) App.toast({ icon: 'marrow', color: '#f3d9b8', title: 'Last descent ended early', full: l.sigils > 0, text: '+' + MD.fmt(l.marrow) + ' marrow' + (l.sigils > 0 ? ' and +' + MD.fmt(l.sigils) + (l.sigils === 1 ? ' sigil' : ' sigils') : '') + ' from floor ' + l.floor + (l.where || '') });
+        if (!said && !(long && r) && l && (l.marrow > 0 || l.sigils > 0)) App.toast({ icon: 'marrow', color: '#f3d9b8', title: 'Last run ended early', full: l.sigils > 0, text: '+' + MD.fmt(l.marrow) + ' marrow' + (l.sigils > 0 ? ' and +' + MD.fmt(l.sigils) + (l.sigils === 1 ? ' sigil' : ' sigils') : '') + ' from floor ' + l.floor + (l.where || '') });
       }
       if (MD.Meta.recovered) App.toast({ icon: 'quill', color: '#ef8168', keep: true, full: true, time: 12000, title: 'Your save could not be read', text: 'An older copy was loaded.' });
       coach(nextTip());

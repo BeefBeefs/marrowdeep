@@ -188,7 +188,7 @@
   const SHOTS = {
     /* --- the beginning --- */
     work: {
-      dur: 5.2, amb: [0.42, 0.45, 0.68], say: [[0.3, 'You dig graves for a living.']],
+      dur: 5.2, amb: [0.42, 0.45, 0.68], say: [[0.3, 'You’re a grave digger.']],
       init(S) { nightYard(S); S.p = []; S.last = -1; },
       draw(S, dt) {
         const { g, W, H, gy, t } = S, x = Math.round(W / 2 - 52), by = Math.round(gy + H * 0.2), k = t > (S.halt || 1e9) ? 4 : [0, 1, 1, 2, 3, 3, 4, 0][Math.floor(t * 4.6) % 8]; drawYard(S); put(g, pit(S, 112, 30), x + 6, by - 14);
@@ -251,7 +251,7 @@
 
     /* --- being buried --- */
     lower: {
-      dur: 6, amb: [0.38, 0.38, 0.54], say: [[0.3, 'This time they did it properly. There were flowers, and one of them was fresh.'], [3.2, 'Your coin went in with you, and your gear, and everything you had grown.']],
+      dur: 6, amb: [0.38, 0.38, 0.54], say: [[0.3, 'You are buried.']],
       init(S) { const { W, H } = S; S.gy = Math.max(Math.round(H * 0.44), Math.min(102, H - 56)); S.sky = sky(W, H, S.gy + 4, { mx: 0.5, chapel: 0.14 }); S.earth = earth(W, H - S.gy, 63, true); S.rain = Array.from({ length: 70 }, () => [S.r() * W, S.r() * H, S.r()]); },
       draw(S, dt) {
         const { g, W, H, gy, t } = S, cx = W >> 1, hw = 70, by = Math.min(H - 6, gy + 120), d = ease(at(t, 0.4, 5.4)), y = Math.round(gy - 34 + d * (by - gy - 12)), pull = Math.floor(t * 2.4) & 1; g.drawImage(S.sky, 0, 0); put(g, tree(4), W * 0.02 - 46, gy - 126); put(g, tree(9), W - 70, gy - 120, true); put(g, stone(0), cx - 20, gy - 44);
@@ -263,7 +263,7 @@
       lamps: S => [[(S.W >> 1) + 48, S.gy - 12, 130 + Math.sin(S.t * 9) * 3, AMBER, 1.2], [S.W >> 1, 0, S.W * 0.5, MOON, 0.45]]
     },
     above: {
-      dur: 5, amb: [0.4, 0.4, 0.6], say: [[0.3, 'You had a good view of it.']],
+      dur: 5, amb: [0.4, 0.4, 0.6], say: [],
       init(S) { S.p = []; const { W, H } = S, n = K.noise(17), cx = W / 2, cy = H * 0.46, w = S.w = Math.min(W * 0.27, 84), h = S.h = Math.min(H * 0.3, 62), sk = sky(W, H, H * 1.5, { mx: 0.5, chapel: 3 }).getContext('2d').getImageData(0, 0, W, H).data;
         S.room = fill(W, H, (x, y) => { const a = (x - cx) / w, b = (y - cy) / h, d = Math.max(Math.abs(a), Math.abs(b)); if (d < 1) { const i = (y * W + x) * 4; return [sk[i], sk[i + 1], sk[i + 2]]; } const v = n(x, y), z = Math.log(d) * 9, side = Math.abs(a) > Math.abs(b); let c = hex(['#7a5641', '#6d5049', '#5f4640', '#6a4a38'][Math.floor(z) & 3]); if (d < 1.06) c = hex('#8aa05a'); if (z % 1 < 0.1) c = K.mix(c, '#1d1218', 0.4); return K.mix(c, '#1d1218', clamp((side ? a > 0 ? 0.32 : 0.12 : b > 0 ? 0.05 : 0.42) + (v > 0.75 ? -0.2 : v < -0.75 ? 0.25 : 0), 0, 0.8)); });
         const r = MD.rng(6); S.clods = []; for (let i = 0; i < 150; i++) { const u = Math.pow(i / 150, 0.8), a = r() * 7, q = (1 - u) * 1.15 + r.range(-0.12, 0.12); S.clods.push([cx + Math.cos(a) * W * 0.6 * q, H * 0.5 + Math.sin(a) * H * 0.62 * q, r.int(12, 30), 1.1 + u * 3.1, r.int(0, 5)]); } S.lumps = SOIL.concat(SOIL).map((c, i) => K.flat(K.draw(64, 48, p => { const q = MD.rng(90 + i); p.blob(Array.from({ length: 8 }, (_, k) => { const a = k / 8 * PI * 2; return [32 + Math.cos(a) * q.range(20, 29), 24 + Math.sin(a) * q.range(14, 21)]; }), c, { bevel: 11, tex }); }))); },
@@ -276,7 +276,7 @@
       lamps: S => [[S.W / 2, S.H * 0.4, Math.min(S.W, S.H) * 0.62, MOON, 0.9 * (1 - at(S.t, 2.4, 4.3))], [S.W / 2 + S.w * 0.7, S.H * 0.4 + S.h, 70, AMBER, 0.9 * (1 - at(S.t, 2, 3.6))]]
     },
     rise: {
-      dur: 7, amb: [0.32, 0.32, 0.48], get say() { const w = MD.Funeral && MD.Funeral.now && MD.Funeral.now(); return [[0.3, 'You slept very well, and learned a few things.'], [4.1, w && w.said || 'Then you got up.']]; },
+      dur: 7, amb: [0.32, 0.32, 0.48], say: [[4.1, 'You rise again.']],
       init(S) { const { W, H } = S; S.gy = Math.round(H * 0.5); S.cy = Math.min(H - 44, S.gy + Math.round(H * 0.26)); S.sky = sky(W, H, S.gy + 4, { chapel: 0.1 }); S.earth = earth(W, H - S.gy, 83, true); S.p = []; },
       draw(S, dt) {
         const { g, e, W, H, gy, cy, t } = S, cx = W >> 1, up = out(at(t, 4, 4.7)); g.save(); if (t > 3.9 && t < 4.4 && !S.calm) g.translate(S.r.int(-1, 1), S.r.int(-1, 1)); g.drawImage(S.sky, 0, 0); put(g, tree(4), W * 0.02 - 44, gy - 126); put(g, tree(9), W - 72, gy - 120, true); put(g, stone(0), cx - 62, gy - 42);
@@ -290,7 +290,7 @@
 
     /* --- being dug up --- */
     seek: {
-      dur: 6, amb: [0.34, 0.33, 0.55], say: [[0.3, 'You have been buried so often that people have begun to talk.'], [3.2, 'One of them has brought a lamp, and men with spades.']],
+      dur: 6, amb: [0.34, 0.33, 0.55], say: [[3.2, 'Someone digs you up.']],
       init(S) { nightYard(S, { mx: 0.24, chapel: 0.74, cols: ['#120c22', '#1e1638', '#30244f', '#4a386c', '#6a5280'] }); S.p = []; S.last = -1; const n = wave(51, 30), m = wave(52, 17); S.fog = fill(S.W * 2, 40, (x, y) => { const d = (n(x) + m(x)) * 0.25 + 0.6 - Math.abs(y - 20) / 20; return d * 0.55 > B4[(y & 3) * 4 + (x & 3)] ? [168, 156, 200] : null; }); },
       draw(S, dt) {
         const { g, W, H, gy, t } = S, by = Math.round(gy + H * 0.2), wx = ease(at(t, 0, 2.4)), cx = W >> 1, k = [0, 1, 1, 2, 3, 3, 4, 0][Math.floor(t * 4.2) % 8]; drawYard(S); const fog = (y, v) => { const x = -Math.round((t * v + 40) % W); g.drawImage(S.fog, x, y); }; fog(gy - 26, 7);
@@ -300,7 +300,7 @@
       lamps: S => [[S.lx || 0, S.gy + S.H * 0.2 - 36, 135 + Math.sin(S.t * 7) * 3, LAV, 1.35], [S.W * 0.24, 0, S.W * 0.5, MOON, 0.4]]
     },
     lid: {
-      dur: 5.4, amb: [0.2, 0.19, 0.28], say: [[0.5, 'A lid is a door, if you are patient.'], [2.8, 'Somebody wanted to see whether it was true.']],
+      dur: 5.4, amb: [0.2, 0.19, 0.28], say: [],
       init(S) { const { W, H } = S, n = K.noise(29); S.lid = fill(W, H, (x, y) => { const b = Math.floor(x / 34), v = n(x >> 1, y >> 3), s = x % 34; return s < 2 ? hex('#1d1218') : K.mix(s < 4 ? '#b58454' : '#8a5a38', '#1d1218', (v > 0.6 ? 0.28 : v < -0.5 ? 0.12 : 0) + (b & 1) * 0.08); }); S.sky = sky(W, H, H * 1.5, { mx: 0.2, chapel: 3, cols: ['#120c22', '#1e1638', '#30244f', '#4a386c', '#6a5280'] }); S.p = []; },
       draw(S, dt) {
         const { g, e, W, H, t } = S, open = (0.05 * ease(at(t, 0.6, 1.1)) + 0.95 * ease(at(t, 1.6, 2.6))) * W * 1.1, f = face(), k = H > 230 ? 1.5 : 1, y = H - f.height * k + 8 + (1 - out(at(t, 2.2, 3))) * 130; g.drawImage(S.sky, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(f, Math.round((W - f.width * k) / 2), Math.round(y + Math.sin(t * 1.7) * (S.calm ? 0 : 1.4)), f.width * k, f.height * k);
@@ -310,8 +310,8 @@
       lamps: S => [[S.W * 0.5, S.H * 0.75, Math.max(S.W, S.H) * 0.62, LAV, 1.35 * at(S.t, 1.5, 2.7)], [S.W * 0.1, S.H * 0.2, S.H * 0.6, MOON, 0.7 * at(S.t, 1.5, 2.4)]]
     },
     carve: {
-      dur: 6.4, amb: [0.36, 0.35, 0.55], say: [[0.3, 'It was. They have decided that your stone needs another line.'], [4.2, 'You are getting a reputation.']],
-      init(S) { nightYard(S, { mx: 0.84, chapel: 0.1, cols: ['#120c22', '#1e1638', '#30244f', '#4a386c', '#6a5280'] }); S.p = []; S.text = ['Here lies', MD.Name && MD.Name.text() || 'a gravedigger']; S.more = 'most of the time'; S.n = 0; },
+      dur: 6.4, amb: [0.36, 0.35, 0.55], say: [],
+      init(S) { nightYard(S, { mx: 0.84, chapel: 0.1, cols: ['#120c22', '#1e1638', '#30244f', '#4a386c', '#6a5280'] }); S.p = []; S.more = 'Reputation ' + (MD.Meta.save.exh && MD.Meta.save.exh.level || 1); S.text = ['Here lies', MD.Name && MD.Name.text() || 'a gravedigger', S.more]; S.n = 0; },
       draw(S, dt) {
         const { g, e, W, H, gy, t } = S, F = MD.PixelFont, cx = W >> 1, st = stone(1), y0 = Math.max(2, Math.round(H * 0.9 - 146)); g.drawImage(S.sky, 0, 0); put(g, tree(9), W - 74, gy - 118, true); g.drawImage(S.lawn, 0, 0); put(g, st, cx - 66, y0);
         const word = (s, f, y, c, lim) => { const x = Math.round(cx - F.width(s, f) / 2); F.write(s, f, x + 1, y + 1, (i, j) => { if (i <= lim) px(g, '#c4c1d0', i, j); }); F.write(s, f, x, y, (i, j) => { if (i <= lim) px(g, '#3a3648', i, j); if (c && i <= lim) px(e, i > lim - 6 ? '#ffffff' : c, i, j); }); return x; }; word(S.text[0], 'small', y0 + 40, null, 1e9); word(S.text[1], F.width(S.text[1], 'tall') > 88 ? 'small' : 'tall', y0 + 54, null, 1e9);
@@ -324,7 +324,7 @@
 
     /* --- the end. It is also the beginning --- */
     hush: {
-      dur: 6.6, amb: [0.24, 0.23, 0.36], say: [[0.3, 'The last of them sat down, and it was quiet.'], [3.7, 'You stood among your own graves, with your own lantern.']],
+      dur: 6.6, amb: [0.24, 0.23, 0.36], say: [],
       init(S) {
         const { W, H } = S, gy = S.gy = Math.round(H * 0.56), cx = W >> 1; S.wall = crypt(W, gy + 4, 71); S.floor = ground(W, H - gy, 72); S.p = []; const r = MD.rng(44); S.graves = []; const rows = Math.max(2, Math.floor((H - gy) / 44));
         for (let j = 0; j < rows; j++) { const y = gy + 12 + j * 36, big = j > 0, gap = big ? 64 : 46; for (let x = cx - Math.ceil(cx / gap) * gap + (j & 1 ? gap / 2 : 0); x < W + 20; x += gap) if (!(j && Math.abs(x - cx) < 48)) S.graves.push([x + r.int(-4, 4), y + r.int(-3, 3), big]); }
@@ -341,7 +341,7 @@
       lamps: S => [[(S.W >> 1) - 22, S.H - 18, Math.max(150, S.H * 0.38) + Math.sin(S.t * 8) * 3, TEAL, 1.35], [S.W >> 1, S.gy - 30, 90, TEAL, 0.9 * (1 - at(S.t, 1.4, 3.2))], [S.W >> 1, S.gy, Math.max(S.W, S.H) * 0.5, LAV, 0.4]]
     },
     hoods: {
-      dur: 7.4, amb: [0.2, 0.2, 0.31], say: [[0.3, 'They took their hoods off, one after the other.'], [4, 'Every one of them was you. One or two had let themselves go.']],
+      dur: 7.4, amb: [0.2, 0.2, 0.31], say: [[4, 'They are all you.']],
       init(S) {
         const { W, H } = S, cx = W >> 1, n = Math.round(clamp((H - 40) / 52, 2, 9)); S.wall = crypt(W, H, 77); S.men = []; S.p = []; const r = MD.rng(15); let last = -1;
         for (let j = n - 1; j >= 0; j--) { const gap = 74, y = H + 16 - j * 52, half = Math.ceil(cx / gap) + 1; for (let i = -half; i <= half; i++) { const x = cx + (i + (j & 1 ? 0.5 : 0)) * gap; if (x < -40 || x > W + 40 || !j && !i) continue; let k; do k = r.int(0, 7); while (k === last); last = k; S.men.push({ x, y, j, k, t: 0.8 + Math.min(3, Math.abs(x - cx) / 150 + j * 0.42 + r() * 0.3), b: r() * 6 }); } }
@@ -354,7 +354,7 @@
       lamps: S => [[S.W >> 1, S.H + 6, 120 + Math.min(S.W, S.H * 1.6) * 0.32 + Math.sin(S.t * 8) * 3, TEAL, 0.95], [S.W >> 1, S.H * 0.6, Math.max(S.W, S.H) * 0.62, AMBER, 0.75 * at(S.t, 0.8, 4)]]
     },
     lie: {
-      dur: 7.8, amb: [0.24, 0.24, 0.36], say: [[0.3, 'There was one place left, and it was your size.'], [4.4, 'You knew the lid. You had only ever seen it from this side.']],
+      dur: 7.8, amb: [0.24, 0.24, 0.36], say: [[0.3, 'The last grave is yours.']],
       init(S) {
         const { W, H } = S, n = K.noise(17), cx = W / 2, cy = H * 0.47, w = S.w = Math.min(W * 0.34, 128), h = S.h = Math.min(H * 0.33, 118), mn = K.noise(29), sw = wave(37, 5), P = ['#7a5641', '#6d5049', '#5f4640', '#6a4a38']; S.p = [];
         // two hundred floors straight up, and at the top of them something the size of a coin
@@ -371,7 +371,7 @@
       lamps: S => [[S.W / 2, S.H * 0.47, Math.max(S.w, S.h) * 2, AMBER, 0.95 * (1 - at(S.t, 2.6, 3.6))], [S.W * 0.42, S.H * 1.02, Math.max(S.W * 0.62, S.H * 0.95), TEAL, 0.35 + 0.95 * at(S.t, 3.8, 4.9)]]
     },
     rap: {
-      dur: 7.4, amb: [0.24, 0.22, 0.34], say: [[0.3, 'You knocked. Three times, in case somebody was in.'], [3.7, 'It was a long way up.']],
+      dur: 7.4, amb: [0.24, 0.22, 0.34], say: [],
       init(S) {
         const { W, H } = S; S.len = 560; S.earth = earth(W, S.len, 91); S.by = Math.round(H * 0.74); S.far = S.calm ? 330 : 1050; S.p = []; const r = MD.rng(21), D = MD.DATA.biomes || [], side = Math.min(W * 0.3, 118); S.dens = [];
         // whoever lives on the way, from the bottom up
@@ -388,7 +388,7 @@
       lamps: S => { const l = [[(S.W >> 1) - 60, S.by + 10 + S.cam, 120 + Math.sin(S.t * 8) * 3, TEAL, 1.2], [(S.W >> 1) + 34, S.by + 2 + S.cam, 66, [190, 226, 196], 0.95], [S.W >> 1, S.H * 0.4, Math.max(120, S.H * 0.3), TEAL, 0.55 * at(S.t, 2.4, 4)]]; for (const d of S.dens) { const y = S.by + d.y + S.cam + 30; if (y > -90 && y < S.H + 90) l.push([d.x + d.w / 2, y, 82, d.lamp, 1.5]); } return l; }
     },
     reach: {
-      dur: 7, amb: [0.24, 0.23, 0.36], say: [[0.3, 'So you put a hand up.'], [3, 'Something at the top was digging too.']],
+      dur: 7, amb: [0.24, 0.23, 0.36], say: [],
       init(S) {
         const { W, H } = S, n = K.noise(19), cx = W / 2, cy = S.cy = H * 0.42, w = S.w = Math.min(W * 0.36, 130), h = S.h = Math.min(H * 0.36, 130), sk = sky(W, H, H * 1.5, { mx: 0.62, chapel: 3 }).getContext('2d').getImageData(0, 0, W, H).data, P = ['#7a5641', '#6d5049', '#5f4640', '#6a4a38'], e = wave(12, 14); S.p = []; S.k = H > 300 ? 2 : 1;
         S.room = fill(W, H, (x, y) => { const a = (x - cx) / w, b = (y - cy) / h, d = Math.max(Math.abs(a), Math.abs(b)) + e(x * 0.7 + y) * 0.018; if (d < 1) { const i = (Math.min(H - 1, Math.round(y + H * 0.16)) * W + x) * 4; return [sk[i], sk[i + 1], sk[i + 2]]; } const v = n(x, y), z = Math.log(d) * 9, side = Math.abs(a) > Math.abs(b); let c = hex(P[Math.floor(z) & 3]); if (d < 1.05) c = hex(v > 0 ? '#8aa05a' : '#5f7a45'); if (z % 1 < 0.1) c = K.mix(c, '#1d1218', 0.4); return K.mix(c, '#1d1218', clamp((side ? a > 0 ? 0.32 : 0.12 : b > 0 ? 0.05 : 0.42) + (v > 0.75 ? -0.2 : v < -0.75 ? 0.25 : 0), 0, 0.8)); });
@@ -401,7 +401,7 @@
       lamps: S => [[S.hx || S.W / 2, S.H + 10, 90 * S.k + 60, TEAL, 1.45 * at(S.t, 0.9, 1.7)], [S.lx || 0, S.ly || 0, 120 + Math.sin(S.t * 9) * 3, AMBER, 1.35 * at(S.t, 0.1, 0.8)], [S.W * 0.62, 0, S.W * 0.4, MOON, 0.5]]
     },
     dawn: {
-      dur: 10.8, amb: S => { const u = ease(at(S.t, 0, 7)); return [0.52 + 0.46 * u, 0.46 + 0.44 * u, 0.62 + 0.24 * u]; }, say: [[0.4, 'By morning the hole went a long way down.'], [3.2, 'He took the lantern, and the spade, and went to see about it.']],
+      dur: 10.8, amb: S => { const u = ease(at(S.t, 0, 7)); return [0.52 + 0.46 * u, 0.46 + 0.44 * u, 0.62 + 0.24 * u]; }, say: [[3.2, 'The gravedigger goes down to look.']],
       init(S) {
         const { W, H } = S, gy = S.gy = Math.round(H * 0.62), n = K.noise(9), h1 = wave(3, 46), h2 = wave(8, 30), c1 = wave(23, 34), c2 = wave(29, 60), hill = hex('#4a3a5c'), hill2 = hex('#352a48'); S.p = []; S.last = 9; S.far = fill(W, gy, (x, y) => { const v = y / gy + n(x >> 1, y) * 0.02, b = Math.sin(y * 0.21 + c1(x) * 1.6) * 0.5 + c2(x + y * 2) * 0.5; if (b > 0.42 && v < 0.82 && v > 0.1 && (b - 0.42) * 3 > B4[(y & 3) * 4 + (x & 3)]) return hex(v < 0.34 ? '#8a5a7c' : v < 0.6 ? '#d98a7c' : '#ffd9a0'); return step(['#3a3262', '#5b4478', '#8f587f', '#cf7a74', '#f2a56c', '#ffd58a'], v, x, y); });
         S.sun = once('sun', () => fill(52, 52, (x, y) => { const d = Math.hypot(x - 25.5, y - 25.5); return d > 25 ? null : d > 23 && (x + y & 1) ? null : hex(d > 20 ? '#ffd27a' : '#fff0bd'); })); S.near = fill(W, gy + 5, (x, y) => (y > gy - 8 - h2(x) * 6 ? hill2 : y > gy - 20 - h1(x) * 9 ? hill : null)); const g = S.near.getContext('2d'), cx = Math.round(W * 0.12), cy = gy - 14 - Math.round(h1(cx) * 7), C1 = '#4a3a5c'; px(g, C1, cx, cy - 12, 22, 20); px(g, C1, cx - 8, cy - 22, 9, 30); for (let i = 0; i < 9; i++) px(g, C1, cx - 8 + (i >> 1), cy - 22 - i, 9 - (i & ~1), 1); px(g, C1, cx - 4, cy - 36, 1, 6); px(g, C1, cx - 5, cy - 34, 3, 1); for (let i = 0; i < 7; i++) px(g, C1, cx + i, cy - 12 - (i > 3 ? 3 : i), 22 - i * 2, 1); px(g, '#2a2038', cx + 8, cy - 5, 3, 4);
@@ -455,38 +455,31 @@
   };
   /* the first two pictures of the game again, to the pixel. Only it is somebody else now, and the knock is you */
   SHOTS.again = Object.assign({}, SHOTS.work, {
-    dur: 6.2, say: [[0.3, 'Far above, a man dug graves for a living. It was quiet work, and nobody complained.']], init(S) { SHOTS.work.init(S); S.halt = 4.9; },
+    dur: 6.2, say: [[0.3, 'Far above, someone digs graves.']], init(S) { SHOTS.work.init(S); S.halt = 4.9; },
     draw(S, dt) { SHOTS.work.draw(S, dt); const { t, W, H, gy, e } = S, x = (W >> 1) + 8, y = Math.round(gy + H * 0.2); [4.3, 4.75, 5.2].forEach((h, i) => { cue(S, 'far' + i, h, () => { sfx('step'); spray(S, S.p, 7, x, y - 4, { w: 40, x0: -8, x1: 8, y0: -34, y1: -12, t: 0.7, floor: y - 2 }); }); if (t > h && t < h + 0.7) { e.save(); e.beginPath(); e.rect(0, 0, W, y + 1); e.clip(); ring(e, x, y, (t - h) * 60 + 8, TEAL, 3 - (t - h) * 4); e.restore(); } }); }
   });
-  SHOTS.back = Object.assign({}, SHOTS.knock, { say: [[0.3, 'Six feet down, his spade hit something.'], [3, 'You knocked back.']] });
+  SHOTS.back = Object.assign({}, SHOTS.knock, { say: [[3, 'You knock back.']] });
   C.SHOTS = SHOTS; C.kit = { yard, once, at, ease, px, put, actor, layer, cue, motes, dust, sfx, crypt, self, vacancy, TEAL, AMBER };      // for js/ui/note.js, which has a picture of its own in the ending
   C.SCENES = { intro: ['work', 'knock', 'hand', 'edge', 'down'], bury: ['lower', 'above', 'rise'], exhume: ['seek', 'lid', 'carve'], ending: ['hush', 'hoods', 'lie', 'rap', 'again', 'back', 'reach', 'dawn'], credits: ['roll'] };
   const SHORT = { bury: ['rise'], exhume: ['carve'], ending: ['reach', 'dawn'] };
 
   /* ================= what it all came to ================= */
-  const BY = {
-    undead: ['Older than you, and better at it.', 'You had buried this one yourself.', 'Nothing personal. It never is, with them.'], beast: ['It ate well that year.', 'Only wanted feeding. You obliged.', 'Good with children, apparently.'], construct: ['Did not notice.', 'Has been wiped down since.', 'Would do it again. It is all it does.'],
-    heretic: ['Said it was for your own good.', 'Sent flowers. They were on fire.', 'Still has your boots.'], aberration: ['Saw you coming. It could hardly not.', 'Parts of you are still in there.', 'Best not described in company.'], demon: ['Billed you for it.', 'Speaks of you often, and loudly.', 'Had it in writing.'],
-    boss: ['Did not get up for it.', 'Never learned your name.', 'Remembers the noise, not the face.'], trap: ['It was a floor. It won.'], sunrise: ['Came up every single time.'], other: ['Nobody got a good look at it.']
-  };
-  const JOBS = { gravedigger: 'Steady work. Some of it was your own.', hedgeknight: 'Excellent posture, right to the end.', cutpurse: 'Stole from the dead, who noticed.', ashwitch: 'Set fire to things. Some of them on purpose.', bonecaller: 'Good with people, once they were quiet.', flagellant: 'Nobody had asked you to.', lamplighter: 'Saw exactly what was about to happen.', tollkeeper: 'Everybody paid. You paid most often.', pallbearer: 'Never dropped anybody by accident.', embalmer: 'You look very well, considering.', resurrectionist: 'Sold people. Good ones, in one piece.', understudy: 'Went on every night. You were always ill.' };
-  const PAST = { doorman: 'You were on the list after all.', tailor: 'The sleeves never did fit.', choir: 'Resting their voice.', surveyor: 'Correctly marked on his own plans.', landlady: 'Moved out. No notice given.', bottom: 'It was for you.' };
   /* the blocks of the credits: { rows: [[text, 'dim' | 'big' | 'name' | '']], color, who: creature to show, gap, last } */
   C.career = function () {
-    const s = MD.Meta.save, D = MD.DATA, c = s.counters || {}, t = s.totals || {}, x = s.exh || {}, end = s.end || {}, f = n => ((n = Math.floor(n || 0)) < 1e6 ? n.toLocaleString('en-US') : MD.fmt(n)), out = [], times = n => (n === 1 ? 'Once' : n === 2 ? 'Twice' : f(n) + ' times'), one = (label, big, line, o) => out.push(Object.assign({ rows: [[label, 'dim'], [big, 'big'], [line, '']] }, o)), head = (a, b) => out.push({ rows: [[a, 'name'], [b, 'dim']], color: '#63d3b4', gap: 18 });
-    const runs = Math.max(s.runs || 0, c.runs || 0), deaths = c.deaths || 0, home = runs - deaths, hours = (t.time || 0) / 3600, deep = s.maxFloorEver || 0; out.push({ rows: [['Marrowdeep', 'big'], [(MD.Name && MD.Name.text() || 'One gravedigger') + ', in order of disappearance', 'dim']], color: '#efe3cf', gap: 34 });
-    one('Time underground', hours >= 1 ? f(Math.floor(hours)) + (hours < 2 ? ' hour' : ' hours') : MD.fmtTime(t.time || 0), 'None of it was paid.'); if (runs) one('You went down', times(runs), home > 0 ? 'You came back up on your own feet ' + (home === 1 ? 'once.' : home === 2 ? 'twice.' : f(home) + ' times.') : 'You never once came back up on your own feet.');
-    if (deaths) one('You died', times(deaths), 'You got no better at it, only quicker.');
-    let by = Object.keys(c).filter(k => /^by_/.test(k) && c[k] > 0).map(k => [k.slice(3), c[k]]); if (!by.length) { const m = {}; for (const h of s.history || []) if (typeof h.by === 'string') m[h.by] = (m[h.by] || 0) + 1; by = Object.entries(m); } by.sort((a, b) => b[1] - a[1]); by = by.slice(0, 5); const used = {};
-    if (by.length) { head('Mostly of', 'In order of enthusiasm'); for (const [id, n] of by) { const e = D.enemies[id], q = e ? (e.boss ? 'boss' : e.family) : BY[id] ? id : 'other', l = BY[q] || BY.other, i = used[q] = (used[q] || 0) + 1; out.push({ rows: [[e ? e.name : id === 'trap' ? 'A trap' : id === 'sunrise' ? 'The sunrise' : 'Something in the dark', 'name'], [times(n), 'dim'], [l[(i - 1) % l.length], '']], who: e ? id : null }); } }
-    if (t.kills) one('You put down', f(t.kills), 'Most of them had been put down before.'); if (s.burials) one('You were buried', times(s.burials), 'In the same coat.'); if (x.level || c.exhumations) one('And dug up again', times(c.exhumations || x.level), 'By people who should have known better.');
-    const E = MD.Exhume && MD.Exhume.epitaph || {}, cut = (x.carved || []).filter(i => E[i]); if (cut.length) { head('Carved on your stone', cut.length > 6 ? 'They had to use the back' : 'There was room for more'); out.push({ rows: cut.map(i => ['“' + E[i].name + '”', '']) }); }
-    if (deep) one('Deepest floor', f(deep), deep >= 200 ? 'There was a bottom. You went and checked.' : 'It went on without you.'); if (t.marrow) one('Marrow raised', f(t.marrow), 'It is best not to ask whose.', { color: '#f3d9b8' }); if (t.gold) one('Gold', f(t.gold), 'You could not take it with you. You did try.', { color: '#d9b25f' });
-    const best = (s.items || []).slice().sort((a, b) => b.rarity - a.rarity || b.ilvl - a.ilvl)[0]; if (best && best.rarity > 0) out.push({ rows: [['Best find', 'dim'], [MD.Items.name(best), 'name'], ['Its last owner had no further use for it.', '']], color: (MD.RARITIES[best.rarity] || MD.RARITIES[0]).color });
-    const past = (end.bolts || []).slice(), L = MD.DATA.endgame && MD.DATA.endgame.landings || []; if (past.length) { head('Doors you were let through', 'Eventually'); for (const l of L) if (past.includes(l.id) && D.enemies[l.who]) out.push({ rows: [[D.enemies[l.who].name, 'name'], [l.last ? 'floor ' + l.floor + ', from the inside' : 'floor ' + l.floor, 'dim'], [PAST[l.id] || '', '']], who: l.who }); }
-    const jobs = Object.keys(s.vocs || {}).filter(i => D.vocations[i] && (s.vocs[i].l > 0 || i === s.voc)).sort((a, b) => s.vocs[b].l - s.vocs[a].l); if (jobs.length) { head('Employed as', 'References on request'); for (const i of jobs) out.push({ rows: [[D.vocations[i].name, 'name'], ['level ' + f(s.vocs[i].l), 'dim'], [JOBS[i] || '', '']], gap: 14 }); out[out.length - 1].gap = 34; }
+    const s = MD.Meta.save, D = MD.DATA, c = s.counters || {}, t = s.totals || {}, x = s.exh || {}, end = s.end || {}, f = n => ((n = Math.floor(n || 0)) < 1e6 ? n.toLocaleString('en-US') : MD.fmt(n)), out = [], times = n => (n === 1 ? 'Once' : f(n) + ' times'), one = (label, big, o) => out.push(Object.assign({ rows: [[label, 'dim'], [big, 'big']] }, o)), head = a => out.push({ rows: [[a, 'name']], color: '#63d3b4', gap: 18 });
+    const runs = Math.max(s.runs || 0, c.runs || 0), deaths = c.deaths || 0, hours = (t.time || 0) / 3600, deep = s.maxFloorEver || 0; out.push({ rows: [['Marrowdeep', 'big'], [MD.Name && MD.Name.text() || 'Gravedigger', 'dim']], color: '#efe3cf', gap: 34 });
+    one('Time underground', hours >= 1 ? f(Math.floor(hours)) + (hours < 2 ? ' hour' : ' hours') : MD.fmtTime(t.time || 0)); if (runs) one('Runs', f(runs));
+    if (deaths) one('You died', times(deaths));
+    let by = Object.keys(c).filter(k => /^by_/.test(k) && c[k] > 0).map(k => [k.slice(3), c[k]]); if (!by.length) { const m = {}; for (const h of s.history || []) if (typeof h.by === 'string') m[h.by] = (m[h.by] || 0) + 1; by = Object.entries(m); } by.sort((a, b) => b[1] - a[1]); by = by.slice(0, 5);
+    if (by.length) { head('Killed most by'); for (const [id, n] of by) { const e = D.enemies[id]; out.push({ rows: [[e ? e.name : id === 'trap' ? 'A trap' : id === 'sunrise' ? 'The sunrise' : 'Unknown', 'name'], [times(n), 'dim']], who: e ? id : null }); } }
+    if (t.kills) one('Kills', f(t.kills)); if (s.burials) one('Burials', f(s.burials)); if (x.level || c.exhumations) one('Exhumations', f(c.exhumations || x.level));
+    const E = MD.Exhume && MD.Exhume.epitaph || {}, cut = (x.carved || []).filter(i => E[i]); if (cut.length) { head('Carved on your stone'); out.push({ rows: cut.map(i => ['“' + E[i].name + '”', '']) }); }
+    if (deep) one('Deepest floor', f(deep)); if (t.marrow) one('Marrow raised', f(t.marrow), { color: '#f3d9b8' }); if (t.gold) one('Gold', f(t.gold), { color: '#d9b25f' });
+    const best = (s.items || []).slice().sort((a, b) => b.rarity - a.rarity || b.ilvl - a.ilvl)[0]; if (best && best.rarity > 0) out.push({ rows: [['Best find', 'dim'], [MD.Items.name(best), 'name']], color: (MD.RARITIES[best.rarity] || MD.RARITIES[0]).color });
+    const past = (end.bolts || []).slice(), L = MD.DATA.endgame && MD.DATA.endgame.landings || []; if (past.length) { head('Keepers beaten'); for (const l of L) if (past.includes(l.id) && D.enemies[l.who]) out.push({ rows: [[D.enemies[l.who].name, 'name'], ['floor ' + l.floor, 'dim']], who: l.who }); }
+    const jobs = Object.keys(s.vocs || {}).filter(i => D.vocations[i] && (s.vocs[i].l > 0 || i === s.voc)).sort((a, b) => s.vocs[b].l - s.vocs[a].l); if (jobs.length) { head('Vocations'); for (const i of jobs) out.push({ rows: [[D.vocations[i].name, 'name'], ['level ' + f(s.vocs[i].l), 'dim']], gap: 14 }); out[out.length - 1].gap = 34; }
     const slow = MD.Snail && MD.Snail.credit(); if (slow) out.push({ rows: slow });
-    out.push({ rows: [['Any resemblance to persons living or dead is because you buried them.', 'dim']], gap: 60 }, { rows: [['The end.', 'big'], ['', ''], ['The hole is still there, if you want it.', '']], color: '#efe3cf', last: true }); return out;
+    out.push({ rows: [['The end.', 'big'], ['', ''], ['', '']], color: '#efe3cf', last: true }); return out;
   };
 
   /* ================= the stage ================= */
@@ -496,7 +489,7 @@
     P.key = key; P.css = n / d; P.W = Math.ceil(w / n); P.H = Math.ceil(h / n); P.c.width = P.W; P.c.height = P.H; P.c.style.width = P.W * n / d + 'px'; P.c.style.height = P.H * n / d + 'px'; P.gc = K.cv(P.W, P.H); P.ec = K.cv(P.W, P.H); return true;
   }
   function begin(P) {
-    const id = P.list[P.i], q = SHOTS[id], S = P.S = { W: P.W, H: P.H, css: P.css, t: 0, did: {}, r: MD.rng(P.i * 91 + 7), calm: P.calm, g: P.gc.getContext('2d', { willReadFrequently: true }), e: P.ec.getContext('2d', { willReadFrequently: true }) }; for (const x of [S.g, S.e]) x.imageSmoothingEnabled = false; P.q = q; q.init(S); P.dur = S.dur || q.dur; P.said = -1; say(P); if (S.text && !q.say.length) { P.words.className = 'vh'; P.words.textContent = S.text; }
+    const id = P.list[P.i], q = SHOTS[id], S = P.S = { W: P.W, H: P.H, css: P.css, t: 0, did: {}, r: MD.rng(P.i * 91 + 7), calm: P.calm, g: P.gc.getContext('2d', { willReadFrequently: true }), e: P.ec.getContext('2d', { willReadFrequently: true }) }; for (const x of [S.g, S.e]) x.imageSmoothingEnabled = false; P.q = q; q.init(S); P.dur = S.dur || q.dur; P.said = -1; say(P); if (S.text && !q.say.length) { P.words.className = 'vh'; P.words.textContent = [].concat(S.text).join('. '); }
   }
   function say(P) { let i = -1; P.q.say.forEach((s, k) => { if (P.S.t >= s[0]) i = k; }); if (i !== P.said) { P.said = i; P.words.textContent = i < 0 ? '' : P.q.say[i][1]; P.words.classList.remove('in', 'vh'); if (i >= 0) { void P.words.offsetWidth; P.words.classList.add('in'); } } }
   /* light what was painted, in seven steps, then lay what shines over it */

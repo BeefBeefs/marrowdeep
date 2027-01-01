@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
   const MD = root.MD, X = MD.BoonsUI = {}, B = MD.Boons, esc = s => MD.esc(String(s)), UI = () => MD.UI, data = () => MD.DATA.boons, FEW = 5;      // FEW: so many of a long priority list, until he asks for the rest
-  const TYPE = X.TYPE = { steel: 'Attack', blood: 'Blood', bone: 'Defence', ember: 'Fire', rime: 'Frost', storm: 'Storm', rot: 'Poison', dusk: 'Shadow', dead: 'Minions', mutter: 'Abilities', fortune: 'Loot', lantern: 'Exploration' }, ORDER = Object.keys(TYPE);
+  const TYPE = X.TYPE = { steel: 'Attack', blood: 'Blood', bone: 'Defense', ember: 'Fire', rime: 'Frost', storm: 'Storm', rot: 'Poison', dusk: 'Shadow', dead: 'Minions', mutter: 'Abilities', fortune: 'Loot', lantern: 'Exploration' }, ORDER = Object.keys(TYPE);
   const st = { sort: 'rarity', type: '', rare: '', find: '', all: false, said: '', grip: null, still: false }, looked = new Set();      // grip: what was just pressed. still: leave the page where it is, even if that moved away. looked: new ones that have been on the page
   const rarity = r => MD.RARITIES[r] || MD.RARITIES[0], plain = s => s.toLowerCase().replace(/[’‘]/g, "'").replace(/[“”]/g, '"');
 
@@ -29,8 +29,8 @@
   }
   const owned = (f, on, fresh) => '<li data-k="c-' + f.id + '" ' + f.color + (on ? ' class="on"' : '') + '><label class="tog bn-r">' + f.pic + words(f) + (fresh ? '<em class="new">New</em>' : '') + box(f.id, on, f.name) + '</label></li>';
   X.blocks = function (h) {
-    const list = B.list().filter(id => data()[id]), n = list.length, all = st.all || n <= FEW + 1, on = new Set(list), fresh = new Set(B.fresh()), here = met(h), l = shown(h), c = B.count(), lit = l.filter(f => on.has(f.id)).length, out = [], off = no => (no ? 'aria-disabled="true"' : '');
-    out.push(['head', h.head('Boons', 'When time runs out, the boon with the highest priority is taken. If none is on offer, the best fit is taken.')], ['g-p', h.group('Priority', n + ' on')]);
+    const list = B.list().filter(id => data()[id]), n = list.length, all = st.all || n <= FEW + 1, on = new Set(list), fresh = new Set(B.fresh()), here = met(h), l = shown(h), c = B.count(), lit = l.filter(f => on.has(f.id)).length, high = !list.slice(lit).some(id => l.some(f => f.id === id)), out = [], off = no => (no ? 'aria-disabled="true"' : '');
+    out.push(['head', h.head('Boons', 'When time runs out, the boon with the highest priority is taken. If none is on offer, the best fit is taken.')], ['auto', '<div class="set">' + h.reroll() + '</div>'], ['g-p', h.group('Priority', n + ' on')]);
     const undo = () => (B.canUndo() ? '<button type="button" class="btn small" data-act="boonUndo">Undo</button>' : '');
     if (!n) out.push(['none-p', '<p class="empty">No boons are on.</p>' + (B.canUndo() ? '<div class="tools">' + undo() + '</div>' : '')]);
     else out.push(['prio', '<div class="set asks bn-p"><ol>' + (all ? list : list.slice(0, FEW)).map((id, i) => wanted(facts(id, h), i, n)).join('') + '</ol><div class="tools">' + (n > FEW + 1 ? '<button type="button" class="btn small" data-act="boonAll" aria-expanded="' + all + '">' + (all ? 'Show fewer' : 'Show all ' + n) + '</button>' : '') + '<button type="button" class="btn small" data-act="boonSort" ' + off(B.sorted()) + '>Sort by rarity</button>' + undo() + '</div></div>']);
@@ -39,7 +39,7 @@
     else {
       const tags = ORDER.filter(t => here.some(f => data()[f.id].tag === t)), rares = MD.RARITIES.map((r, i) => [i, r.name]).filter(r => here.some(f => f.r === r[0])).reverse();
       out.push(['tools', '<div class="bn-f"><label class="pick bn-q"><span>Search</span><input type="search" data-find="boons" value="' + esc(st.find) + '" placeholder="Name, type or effect" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>' + h.select('boonSortBy', 'Sort by', [['rarity', 'Rarity'], ['type', 'Type'], ['name', 'Name'], ...(fresh.size || st.sort === 'new' ? [['new', 'New first']] : [])], st.sort) + h.select('boonType', 'Type', [['', 'All']].concat(tags.map(t => [t, TYPE[t]])), st.type) + h.select('boonRare', 'Rarity', [['', 'All'], ...rares], st.rare) + '</div>']);
-      out.push(['turn', '<div class="tools bn-a"><span role="status">' + l.length + ' shown</span>' + '<button type="button" class="btn small" data-act="boonsOn" ' + off(lit === l.length) + '>Turn all on</button>' + h.armBtn('boonsOff', 'boonsOff', 'Turn all off', 'Turn off ' + lit + '?', off(!lit), 'small') + (bare() ? '' : '<button type="button" class="btn small" data-act="boonClear">Clear filters</button>') + '</div>']);
+      out.push(['turn', '<div class="tools bn-a"><span role="status">' + l.length + ' shown</span>' + '<button type="button" class="btn small" data-act="boonsOn" ' + off(lit === l.length) + '>Turn all on</button>' + h.armBtn('boonsOff', 'boonsOff', 'Turn all off', 'Turn off ' + lit + '?', off(!lit), 'small') + (bare() ? '' : '<button type="button" class="btn small" data-act="boonsTop" ' + off(high) + '>Move to top</button><button type="button" class="btn small" data-act="boonClear">Clear filters</button>') + '</div>']);
       out.push(l.length ? ['list', '<ul class="bn-l">' + l.map(f => owned(f, on.has(f.id), fresh.has(f.id))).join('') + '</ul>'] : ['none-l', '<p class="empty">No boon matches.</p>']);
     }
     out.push(['say', '<p class="vh" role="status">' + esc(st.said) + '</p>']); return out;
@@ -55,6 +55,7 @@
     boonSort: (d, b) => { if (!dead(b) && B.sort()) st.said = 'Sorted by rarity'; }, boonUndo: () => { if (B.undo()) st.said = 'Undone'; },
     boonClear: (d, b) => { st.type = st.rare = st.find = ''; st.grip = b.closest('.tools'); },
     boonsOn: (d, b) => { if (dead(b)) return; st.grip = b; st.said = B.on(shown(h).map(f => f.id)) + ' turned on'; },
+    boonsTop: (d, b) => { if (dead(b)) return; st.grip = b; st.said = B.raise(shown(h).map(f => f.id)) + ' moved to top'; },
     boonsOff: (d, b) => { st.grip = b; if (!dead(b) && h.arm('boonsOff')) st.said = B.off(shown(h).map(f => f.id)) + ' turned off'; }
   });
   const pick = (h, k) => (v, el) => { st[k] = v; st.grip = el; h.disarm(); };

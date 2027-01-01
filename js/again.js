@@ -8,9 +8,9 @@
   'use strict';
   const MD = root.MD, A = MD.Again = {
     tuning: { helped: 2, floor: 15, chance: 40 },      // how often he was helped, the first floor he may have, and the odds on each floor that has a warden: he turns up on the second or third of them
-    office: { id: 'friend', title: 'Warden you bandaged', wears: 'warden_friend', hello: 'He looks at the scarf, then at you. “Oh no,” he says.', half: '', heavy: null },
-    name: 'The knight from the puddle', looks: 'scarfknight',
-    kneels: { title: 'He kneels', sub: '“That will do,” he says. “I tell everybody it was a draw.”' }
+    office: { id: 'friend', title: '', wears: 'warden_friend', hello: 'He looks at the scarf, then at you. “Oh no,” he says.', half: '', heavy: null },
+    name: 'The knight you helped', looks: 'scarfknight',
+    kneels: { title: 'The knight kneels', sub: 'You win the fight.' }
   };
   /* is he waiting for a floor? */
   A.due = met => !!met && !met['@warden'] && met['@knight'] >= A.tuning.helped && !met['#knight'];

@@ -4,7 +4,7 @@
 .err-s,.err-b{border:calc(var(--u)*3) solid transparent;border-image:var(--px-card) 24 fill/calc(var(--u)*6) repeat;image-rendering:pixelated;font-size:calc(15px*var(--ts,1));line-height:1.3;text-shadow:none}
 .err-s{margin:0 0 12px;padding:7px 10px 9px} .end-s+.err-s{margin-top:-4px} .hud .err-s h4{color:#ffd9a0;margin-bottom:7px} .hud .err-s.done h4{color:var(--glow)} .err-s.done{border-image-source:var(--px-has)}
 .err-s p,.err-b p{margin:0 0 4px} .err-r{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 11px;align-items:start} .err-r b{font:400 var(--s1)/1.15 var(--pix);color:#fff3dc} .err-r b+p{margin-top:3px}
-.err-i{display:block;line-height:0} .err-q{color:#d8c3a8;font-style:italic} .err-p{color:var(--glow)} .err-t{color:var(--glow)} .err-t b{font:inherit;font-weight:700;color:inherit}
+.err-i{display:block;line-height:0} .err-p{color:var(--glow)} .err-t{color:var(--glow)} .err-t b{font:inherit;font-weight:700;color:inherit}
 .err-s .btn,.err-b .btn{font:400 var(--s1)/1.1 var(--pix);color:#e6d5c1;margin-top:5px}
 .err-s.line{display:flex;align-items:center;gap:9px;padding:4px 9px} .err-s.line p{margin:0} .err-s.line b{font-weight:400;color:#cdb8a4}
 /* a phone: the picture stands beside the name only, the sentences get the whole width */

@@ -3,7 +3,7 @@
    the hero walks up, step(dt) while run.state is 'encounter', and lends a few helpers so that outcomes can touch the descent.
 
    run.encounter = { id, name, art, text, biome, prop, t, max, idle, choices: [{ label, ok, why, cost: [text], odds, help, good: [text], bad: [text] }],
-                     result: null | { choice, win, text, lines: [{ text, good }], fight, skip } }
+                     result: null | { choice, win, text, lines: [{ text, good }], fight, skip, blank } }      text may be ''. blank: nothing to say, nothing to show and nothing was at stake, so the result is not shown at all
    run.choose(i)  = pick a choice, or, once there is a result, walk on.
    run.decide     = optional function(encounter) -> index, used instead of the default choice when nobody is there to choose.
 
@@ -19,6 +19,7 @@
     think: 16, look: 4,            // real seconds to choose, and to read what came of it
     firstThink: 30, firsts: 3,     // the first few meetings of a save take longer: nobody has read any of it before
     autoThink: 1.2, autoLook: 1.8, // when strangers are answered for him (run.autoMeet, or run.autoDraft, which decides everything), at 1x. Shorter by the root of the speed
+    terse: 0.65,                   // the share of the time to look that a result without words of its own gets
     idleThink: 5, idleLook: 2.5,   // when nobody has touched anything for a while (E.away, set by the view)
     half: 20,                      // points of a stat above 5 that give half of the help it can give
     discHalf: 30                   // the same for the level of a discipline (help: { disc, up }, js/data/encounters-skill.js)
@@ -65,16 +66,9 @@
     return null;
   };
 
-  /* what they say the n-th time: again is one text, or a list of which the last one stays, or an object by what he last answered: { index: text or [it worked, it did not], any: text for whoever has no text of his own }.
-     did: what save.did has of him. met: open business, for whoever talks about how it began (story().told in js/data/encounters-again.js: [key or keys, the first time, afterwards]) */
   const byAnswer = a => !!a && typeof a === 'object' && !Array.isArray(a), story = () => MD.DATA.story || {};
-  E.textOf = (spec, n, did, met) => {
-    const told = met && ((story().told || {})[spec.id] || []).find(q => list(q[0]).every(k => met[k])), was = told && told[n > 1 ? 2 : 1]; if (was) return was;
-    if (n > 1 && byAnswer(spec.again)) { const t = did >= 0 ? list(spec.again[did >> 1]) : []; return t.length ? t[t.length > 1 && !(did & 1) ? 1 : 0] : spec.again.any || spec.text; }
-    const l = n > 1 ? list(spec.again) : []; return l.length ? l[Math.min(n - 2, l.length - 1)] : spec.text;
-  };
-  /* every text there is for the times after the first (tools) */
-  E.texts = spec => (byAnswer(spec.again) ? Object.values(spec.again).reduce((l, t) => l.concat(t), []) : list(spec.again)).concat(...((story().told || {})[spec.id] || []).map(q => q.slice(1).filter(Boolean)));
+  /* the same words every time. There are none for later meetings any more: texts() is only here for the tools that ask */
+  E.textOf = spec => spec.text || ''; E.texts = () => [];
   /* what an outcome leaves behind for good: Map(outcome -> keys), from story().marks = { id: { index: [keys if it worked, keys if not] } } */
   let marked = null; const marksOf = o => { if (!marked) { marked = new Map(); const M = story().marks || {}; for (const id in M) for (const i in M[id]) { const c = data()[id].choices[i]; if (M[id][i][0]) marked.set(c.win, M[id][i][0]); if (M[id][i][1] && c.lose) marked.set(c.lose, M[id][i][1]); } } return marked.get(o) || []; };
   /* js/meta.js: takes over what a stored save has of it. Answers that nobody could have given are dropped. What an old save plainly says about stories that go on is written down once */
@@ -147,10 +141,10 @@
     }
 
     /* ---------- saying what a choice does ---------- */
-    const span = n => n === 'run' ? 'this descent' : n === 1 ? 'this floor' : n + ' floors';
+    const span = n => n === 'run' ? 'this run' : n === 1 ? 'this floor' : n + ' floors';
     const modText = b => b[3].map(MD.Stats.text).join(', ').replace(/^./, c => c.toUpperCase()) + ' (' + span(b[2]) + ')';
     const lootOdds = kind => { const l = MD.Items && MD.Items.dropChances ? MD.Items.dropChances(f(), kind, S(), run.place === 'luggage' ? 2.4 : 1) : []; let p = 0; for (const x of l) p += x; return Math.max(1, Math.round(Math.min(1, p) * 100)); };
-    function fightText(q) { const n = q.n || 1, d = MD.DATA.enemies[list(q.who)[0]]; return (q.rank === 'elite' ? 'Elite fight: ' : 'A fight: ') + (n > 1 ? n + ' of ' : '') + (q.name ? q.name.toLowerCase().replace(/^the /, 'the ') : d ? d.name.toLowerCase() : 'enemy'); }
+    function fightText(q) { const n = q.n || 1, d = MD.DATA.enemies[list(q.who)[0]]; return (q.rank === 'elite' ? 'Elite fight: ' : 'A fight: ') + (q.name ? q.name.toLowerCase() : d ? d.name.toLowerCase() : 'enemy') + (n > 1 ? ' x' + n : ''); }
     const GRUDGE = ['#kicked', '#maudcross', '@skullagain', '@unioncross'], matters = k => Object.values(data()).some(e => [e.need].concat(e.choices.map(c => c.need)).some(n => n && n.flag === k));
     /* one line per effect, as [text, good] */
     function tell(o) {
@@ -160,7 +154,7 @@
       if (o.gold) up('+' + MD.fmt(gold(o.gold)) + ' gold');
       if (o.boon != null) up(o.boon ? 'A random boon, ' + MD.RARITIES[o.boon].name + ' or better' : 'A random boon');
       if (o.draft) up('Choose a boon');
-      if (o.revive) up('1 revive this descent');
+      if (o.revive) up('1 revive this run');
       if (o.heal) up('Heal ' + Math.min(100, Math.round(o.heal * S().healPower)) + '%');
       if (o.ward) up('Ward of ' + o.ward + '% of life');
       if (o.mana) up(o.mana >= 100 ? 'Full mana' : '+' + o.mana + '% mana');
@@ -171,7 +165,7 @@
       if (o.skip) up('Skip to floor ' + (f() + 1));
       for (const c in o.learn || {}) if (trainee(c)) up('Trains ' + trainee(c).toLowerCase());
       const own = o.flag && MD.Exhume && MD.Exhume.flagText(o.flag); if (own) up(own);
-      const kept = marksOf(o); if (o.next || o.flag && matters(o.flag) || kept.length) up('Affects later encounters', !kept.concat(o.flag).some(k => GRUDGE.includes(k)));
+      const kept = marksOf(o); if (o.next || o.flag && matters(o.flag) || kept.some(k => k === '@knight' /* js/again.js */ || matters(k))) up('Affects later encounters', !kept.concat(o.flag).some(k => GRUDGE.includes(k)));
       if (o.fight) up(fightText(o.fight), false);
       if (o.hurt) up('Lose ' + o.hurt + '% life', false);
       if (o.curse) up(modText(o.curse), false);
@@ -197,7 +191,7 @@
       spec = data()[prop.enc]; if (!spec) { h.resume(prop); return; }
       met[spec.id] = (met[spec.id] || 0) + 1;
       // extra choices that do not apply stay unmentioned; ones a stat or a purse away are shown locked
-      const all = spec.choices.map(show).filter(c => !c.secret), en = run.encounter = { id: spec.id, name: spec.name, art: spec.art, text: fill(E.textOf(spec, met[spec.id], last(spec.id), met)), biome: run.biome, prop, choices: all, idle: 0, t: 0, max: 0, result: null };
+      const all = spec.choices.map(show).filter(c => !c.secret), en = run.encounter = { id: spec.id, name: spec.name, art: spec.art, text: fill(E.textOf(spec)), biome: run.biome, prop, choices: all, idle: 0, t: 0, max: 0, result: null };
       let nth = 0; for (const k in met) if (k[0] !== '#' && k[0] !== '@') nth += +met[k] || 0;      // faces survive a burial, so this only ever grows
       en.read = nth <= T.firsts ? T.firstThink : T.think;                              // this one is counted already
       en.idle = sensible(en);
@@ -224,12 +218,12 @@
       const c = spec.choices[shown.i], p = oddsOf(c), win = p == null || rng.chance(p), o = (win ? c.win : c.lose) || {};
       if (!byAnswer(save.did)) save.did = {}; save.did[spec.id] = shown.i * 2 + (win ? 1 : 0);
       pay(c.cost);
-      const lines = tell(o);
+      const lines = tell(Object.assign({}, o, { loot: 0 }));      // the chance belongs to the choice, not to the result
       apply(o);
       if (run.ended) return true;
-      en.result = { choice: i, win, text: fill(o.t || ''), lines: lines.map(l => ({ text: l[0], good: l[1] })), fight: !!o.fight, skip: !!o.skip };
+      const r = en.result = { choice: i, win, text: fill(o.t || ''), lines: lines.map(l => ({ text: l[0], good: l[1] })), fight: !!o.fight, skip: !!o.skip }; r.blank = !r.text && !lines.length && p == null;
       after = o; run.state = 'encounter';
-      const gone = leftToUs() ? 2 : en.away && E.away(); time(gone > 1 ? T.autoLook / Math.sqrt(speed()) : gone ? T.idleLook : T.look);
+      const gone = leftToUs() ? 2 : en.away && E.away(); time((r.blank ? 0 : r.text ? 1 : T.terse) * (gone > 1 ? T.autoLook / Math.sqrt(speed()) : gone ? T.idleLook : T.look));
       if (h.live()) MD.bus.emit('meetingdone', { id: en.id, choice: shown.i, outcome: win ? 'win' : 'lose' });
       return true;
     };

@@ -36,6 +36,7 @@
     if (has(D.abilities, k)) return { name: D.abilities[k].name, icon: D.abilities[k].icon };
     if (has(D.boons, k)) return { name: D.boons[k].name, icon: D.boons[k].icon };
     if (has(MD.STATS, 'ks_' + k)) { const n = Object.values(D.tree && D.tree.nodes || {}).find(o => (o.mods || []).some(m => m[0] === 'ks_' + k)); return { name: MD.STATS['ks_' + k].name, icon: n ? n.icon : 'burst' }; }
+    if (has(MD.STATS, 'hd_' + k)) return { name: MD.STATS['hd_' + k].name, icon: MD.Items.uniques[k].icon };      // what a named thing deals by itself
     return null;
   };
   /* nothing to compare before two sources do a real part of the work */
@@ -48,7 +49,7 @@
     return rest ? top.concat({ key: 'rest', name: 'The rest', icon: '', pct: rest }) : top;
   };
   /* for an ability he brings. Silent about one that dealt nothing: most of those are not there to */
-  U.line = (save, id) => (!U.worth(save) || !has(save.dealt, id) ? '' : (save.dealt[id] < 1 ? 'Under 1%' : Math.round(save.dealt[id]) + '%') + ' of the damage last time');
+  U.line = (save, id) => (!U.worth(save) || !has(save.dealt, id) ? '' : (save.dealt[id] < 1 ? 'Under 1%' : Math.round(save.dealt[id]) + '%') + ' of damage last run');
 
   /* ---------- what an ability is worth to him as he is ----------
      M.estimate with the ability put in and taken out. estimate() itself guesses at abilities (it is there to compare gear), so what they deal is counted here
@@ -61,10 +62,10 @@
   /* damage a second of one ability against n enemies, before what lifts everything he does */
   function pull(s, a, level, n) {
     if (!a.power || a.kind === 'heal' || a.when === 'hurt' || a.when === 'pack' && n < 2) return 0;
-    const blade = a.base === 'weapon', wd = s.weaponDamage + (s.ks_colossus ? s.maxHp * 0.015 : 0), own = s[a.dtype + 'Damage'] || 1, every = period(s, a), last = s.statusDuration;
+    const blade = a.base === 'weapon', wd = MD.Stats.blade(s), own = s[a.dtype + 'Damage'] || 1, every = period(s, a), last = s.statusDuration;
     const raw = blade ? wd + s.flatFire + s.flatFrost + s.flatStorm + s.flatShadow : s.spellPower, phys = a.dtype === 'phys' ? (blade ? wd : raw) * own : 0;      // a blade in another element is all of that element: no blood
     const lands = blade ? wd * own + s.flatFire * s.fireDamage + s.flatFrost * s.frostDamage + s.flatStorm * s.stormDamage + s.flatShadow * s.shadowDamage : raw * own;
-    const crit = s.ks_perfectEdge ? 1 + s.critChance * 0.015 : 1 + s.critChance / 100 * (s.critMulti / 100 - 1), scale = a.power * (a.hits || 1) * (1 + level * MD.cfg.abilityPerLevel / 100) * (blade ? Math.max(s.attackDamage * (s.ks_spellblade ? 1 + s._incSpell / 200 : 1), s.spellDamage) : s.spellDamage) * crit * (s.ks_berserk ? 1.35 : 1);
+    const crit = s.ks_perfectEdge ? 1 + s.critChance * 0.015 : 1 + s.critChance / 100 * (s.critMulti / 100 - 1), scale = a.power * (a.hits || 1) * (1 + level * MD.cfg.abilityPerLevel / 100) * (blade ? Math.max(s.attackDamage * (s.ks_spellblade ? 1 + s._incSpell / 200 : 1), s.spellDamage) : s.spellDamage) * crit * (s.ks_berserk ? MD.Stats.rage(s) : 1);
     let v = lands; if (a.kind === 'dot' && a.dur) v *= last;
     else {
       const x = a.ailment || {}, odds = id => (x.id === id ? x.chance / 100 * (x.mult || 1) : 0) + s[id + 'Chance'] / 100;
@@ -104,8 +105,8 @@
     const key = [id, w == null ? M.form(id) : w, at, M.abilityLevel(id).level].join(); if (!said.has(key)) said.set(key, words(U.ability(id, w, at))); return said.get(key);
   };
   function words(r) {
-    if (!r) return ''; const v = Math.abs(r.pct), small = v < 1, n = v < 0.05 ? 'less than 0.1' : 'about ' + (v < 9.95 ? +v.toFixed(1) : Math.round(v)), less = r.pct <= -0.05;
-    return 'With you as you are: ' + (r.pct >= 1000 ? 'about ' + MD.fmt(Math.round(1 + r.pct / 100)) + ' times the damage' + (r.empty ? ' of an empty slot' : '') : n + '% ' + (less ? 'less' : 'more') + ' damage' + (r.empty ? ' than an empty slot' : '')) + { one: ', against one.', two: ', against two.', boss: ', against a boss.' }[r.of] +
-      (less ? ' There is not enough mana for all of them.' : small && r.blade ? ' Your weapon does the work.' : '');
+    if (!r) return ''; const v = Math.abs(r.pct), sign = r.pct <= -0.05 ? '-' : '+', n = v < 0.05 ? 'less than ' + sign + '0.1' : 'about ' + sign + (v < 9.95 ? +v.toFixed(1) : Math.round(v)), less = r.pct <= -0.05;
+    return 'Now: ' + (r.pct >= 1000 ? 'about ' + MD.fmt(Math.round(1 + r.pct / 100)) + ' times the damage' + (r.empty ? ' of an empty slot' : '') : n + '% damage' + (r.empty ? ' compared to an empty slot' : '')) + { one: '.', two: ', against 2 enemies.', boss: ', against a boss.' }[r.of] +
+      (less ? ' Not enough mana for all abilities.' : '');
   }
 })(typeof window !== 'undefined' ? window : globalThis);

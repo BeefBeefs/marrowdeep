@@ -25,7 +25,7 @@
   const byItself = () => !!(run.autoMeet || run.autoDraft);      // the setting, or a run that decides everything
   const alive = () => run && MD.run === run && run.encounter === en && !run.ended;
   const stopped = () => !!(MD.App && MD.App.paused), carry = () => { if (stopped()) MD.App.togglePause(); };      // whoever answers has done with reading
-  function choose(i) { if (!(MD.App && MD.App.settling) && alive() && !en.result && en.choices[i] && en.choices[i].ok) { carry(); run.choose(i); if (alive()) paint(); } }
+  function choose(i) { if (!(MD.App && MD.App.settling) && alive() && !en.result && en.choices[i] && en.choices[i].ok) { carry(); run.choose(i); if (!alive()) return; if (en.result && en.result.blank) onward(); else paint(); } }
   function onward() { if (!(MD.App && MD.App.settling) && alive() && en.result) { carry(); run.choose(0); if (!alive()) close(); } }
 
   /* before app.js sees them: there, digits set the speed */
@@ -54,14 +54,14 @@
     }
     const odds = c.ok && c.odds != null ? '<span class="m-odds" title="' + esc(c.help && c.helped ? c.help + ' adds ' + c.helped + '%' : 'Chance of success') + '"><b>' + c.odds + '%</b>' + (c.help && !c.disc ? '<small>' + esc(c.help) + (c.helped ? ' +' + c.helped : '') + '</small>' : '') + '</span>' : '';
     return '<button type="button" class="m-pick" data-i="' + i + '" style="--i:' + i + '"' + (c.ok ? '' : ' disabled') + '><kbd>' + (i + 1) + '</kbd><span class="m-what"><b>' + esc(c.label) + '</b>' +
-      (c.cost.length && c.ok ? '<em>Costs ' + esc(c.cost.join(' and ')) + '</em>' : '') + (i === en.idle ? '<u>Default</u>' : '') + (c.disc && c.ok ? craft(c.disc) : '') + (c.ok && c.both && c.both.length ? '<span class="m-both">' + (c.both.length < 2 && /^Trains /.test(c.both[0]) ? 'Trains anyway' : join(c.both) + ' either way') + '</span>' : '') + '</span>' + odds + '<span class="m-does">' + l.join('') + '</span></button>';
+      (c.cost.length && c.ok ? '<em>Costs ' + esc(c.cost.join(' and ')) + '</em>' : '') + (i === en.idle ? '<u>Default</u>' : '') + (c.disc && c.ok ? craft(c.disc) : '') + (c.ok && c.both && c.both.length ? '<span class="m-both">' + (c.both.length < 2 && /^Trains /.test(c.both[0]) ? 'Trains either way' : join(c.both) + ' either way') + '</span>' : '') + '</span>' + odds + '<span class="m-does">' + l.join('') + '</span></button>';
   }
   function paint() {
     phase = en.result ? 'done' : 'ask'; const r = en.result, auto = byItself();
     const src = picture(en); let h = '<div class="m-card ' + phase + '">' + (src ? '<div class="m-pic"><img alt="" src="' + src + '"></div>' : '') + '<header><div class="h-ring" aria-hidden="true"><b></b></div><div><h3 id="meet-name">' + esc(en.name) + '</h3>';
-    if (!r) h += '<p>' + esc(en.text) + '</p></div></header><div class="m-picks">' + en.choices.map(choice).join('') + '</div><i class="m-more" aria-hidden="true">' + (MD.Icons ? MD.Icons.html('arrowup', { size: 20, color: '#f3d9b8' }) : '') + '</i>';
-    else h += '<div class="m-told"><p class="m-said">' + esc(en.choices[r.choice].label) + '</p>' + (en.choices[r.choice].odds != null ? (r.win ? '<p class="m-out m-good">Success</p>' : '<p class="m-out m-bad">Failed</p>') : '') + '</div></div></header><div class="m-end" role="status"><p>' + esc(r.text) + '</p>' + (r.lines.length ? '<ul>' + r.lines.map((l, i) => '<li class="' + (l.good ? 'm-good' : 'm-bad') + '" style="--i:' + i + '">' + esc(l.text) + '</li>').join('') + '</ul>' : '') + '</div>';
-    h += '<footer><button type="button" class="hold" data-act="hold"></button>' + (r ? '<button type="button" class="pxbtn" data-act="on"><span class="vh">' + (r.fight ? 'Get ready' : r.skip ? 'Go down' : 'Walk on') + '</span></button>' : '') + '<button type="button" class="pxbtn auto" data-act="auto" role="checkbox" aria-checked="' + auto + '"><span class="vh">Answer for me</span></button></footer></div>';
+    if (!r) h += (en.text ? '<p>' + esc(en.text) + '</p>' : '') + '</div></header><div class="m-picks">' + en.choices.map(choice).join('') + '</div><i class="m-more" aria-hidden="true">' + (MD.Icons ? MD.Icons.html('arrowup', { size: 20, color: '#f3d9b8' }) : '') + '</i>';
+    else h += '<div class="m-told"><p class="m-said">' + esc(en.choices[r.choice].label) + '</p>' + (en.choices[r.choice].odds != null ? (r.win ? '<p class="m-out m-good">Success</p>' : '<p class="m-out m-bad">Failed</p>') : '') + '</div></div></header><div class="m-end" role="status">' + (r.text ? '<p>' + esc(r.text) + '</p>' : '') + (r.lines.length ? '<ul>' + r.lines.map((l, i) => '<li class="' + (l.good ? 'm-good' : 'm-bad') + '" style="--i:' + i + '">' + esc(l.text) + '</li>').join('') + '</ul>' : '') + '</div>';
+    h += '<footer><button type="button" class="hold" data-act="hold"></button>' + (r ? '<button type="button" class="pxbtn" data-act="on"><span class="vh">' + (r.fight ? 'Get ready' : r.skip ? 'Go down' : 'Walk on') + '</span></button>' : '') + '<button type="button" class="pxbtn auto" data-act="auto" role="checkbox" aria-checked="' + auto + '"><span class="vh">Answer encounters</span></button></footer></div>';
     const had = box.contains(doc.activeElement); box.innerHTML = h; box.scrollTop = 0; ring = box.querySelector('.h-ring'); cut = ''; if (list()) list().addEventListener('scroll', more, { passive: true }); if ((had || keyed) && r) box.querySelector('[data-act=on]').focus({ preventScroll: true });      // answered by key: Enter should walk on
     box.setAttribute('aria-live', 'polite'); clock();
   }
@@ -80,14 +80,15 @@
   function dress(tight) {
     const P = MD.PixelUI, k = slim() ? 1.5 : 2, all = s => box.querySelectorAll(s), set = (s, o) => P.words(all(s), o), face = tight || slim() ? 'small' : 'tall'; box.firstChild.classList.toggle('tight', tight);
     set('h3', { face: tight && box.clientHeight < 400 && box.firstChild.classList.contains('full') ? 'small' : 'tall', k }); set('header p, .m-end p, .m-end li', { k }); set('kbd, .m-odds b, .m-odds small', { k, snug: true }); set('.m-odds b', { k, face, snug: true }); set('.m-what b', { k, face, snug: aside() }); all('.m-disc i span').forEach(n => P.words(n, { k, snug: true, room: n.closest('.m-what').clientWidth - 22 })); set('.m-what em, .m-what u, .m-both, .m-does span', { k, snug: true });
-    all('.m-pick').forEach((n, i) => { const tone = n.disabled ? 'off' : 'plank'; P.frame(n, { tone, seed: i + 20, k: 2 }); calm(n, P.TONES[tone].wood); }); const on = box.querySelector('[data-act=on]'), auto = box.querySelector('[data-act=auto]'), yes = auto.getAttribute('aria-checked') === 'true', answer = 'Answer for me'; auto.querySelector('.vh').textContent = answer;
-    const hold = box.querySelector('.hold'), held = stopped(); hold.setAttribute('aria-label', held ? 'Carry on' : 'Pause'); P.board(hold, { mark: held ? 'play' : 'pause', tone: held ? 'bone' : 'wood', seed: 32, k: 2 });
+    all('.m-pick').forEach((n, i) => { const tone = n.disabled ? 'off' : 'plank'; P.frame(n, { tone, seed: i + 20, k: 2 }); calm(n, P.TONES[tone].wood); }); const on = box.querySelector('[data-act=on]'), auto = box.querySelector('[data-act=auto]'), yes = auto.getAttribute('aria-checked') === 'true', answer = 'Answer encounters'; auto.querySelector('.vh').textContent = answer;
+    const hold = box.querySelector('.hold'), held = stopped(); hold.setAttribute('aria-label', held ? 'Continue' : 'Pause'); P.board(hold, { mark: held ? 'play' : 'pause', tone: held ? 'bone' : 'wood', seed: 32, k: 2 });
     if (on) P.button(on, { label: on.textContent, face: 'tall', tone: 'glow', seed: 30, k: 2, pad: 24 }); P.button(auto, { label: answer, mark: yes ? 'tick' : 'box', tone: yes ? 'lit' : 'wood', seed: 31, k: 2 }); rim();
   }
   function close() { en = null; if (box) { box.hidden = true; box.innerHTML = ''; } const hud = doc.getElementById('hud'); if (hud) hud.classList.remove('met'); }
   function follow(t) {
     const dt = Math.min(0.1, Math.max(0, (t - last) / 1000)); last = t;
     if (!en) return; if (!alive()) return close();
+    if (en.result && en.result.blank) return root.requestAnimationFrame(follow);      // over with the next step
     if ((en.result ? 'done' : 'ask') !== phase) paint();
     // somebody is reading: the clock waits, up to a point
     const now = performance.now();

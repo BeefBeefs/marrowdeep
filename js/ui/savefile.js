@@ -48,15 +48,15 @@
   let waits = null;                                       // what the phone, or the person, has not answered yet
   const clock = () => { const d = new Date(); return two(d.getHours()) + ':' + two(d.getMinutes()); };
   F.kept = function (ok) {
-    const w = waits; if (!w) return; waits = null; if (ok !== true) return w.say('Not kept. Nothing was written, and nothing is lost.', true);
+    const w = waits; if (!w) return; waits = null; if (ok !== true) return w.say('Not kept. No file was written.', true);
     const s = MD.Meta.save; if (s === w.of) { s.seenTips.filed = Date.now(); s.seenTips.copy = Math.max(s.seenTips.copy || 0, s.totals.time / 3600 + 20); MD.Meta.persist(); }      // and nobody reminds him for a while. Unless he has started over since: that one lies in no file
-    w.say('Kept at ' + clock() + ': ' + w.what + '. It went out as ' + w.name + (w.how === 'browser' ? ', and lies where your downloads go.' : '.'));
+    w.say('Kept at ' + clock() + ': ' + w.what + '. File: ' + w.name + (w.how === 'browser' ? ', in your downloads.' : '.'));
   };
   F.keep = function (what, say) {
     const how = F.can(), name = F.name(), text = MD.Meta.export(), w = waits = { what, say, name, how, of: MD.Meta.save }, done = ok => { if (waits === w) F.kept(ok); }; if (!how) return done(false);
     try {
-      if (how === 'app') { say('Your phone asks where to put it.'); app().saveFile(name, text); }
-      else if (how === 'claude') { say('On its way. You may be asked first.'); Promise.resolve(shop.save({ filename: name, data: text })).then(() => done(true), () => done(false)); }
+      if (how === 'app') { say('Choose where to save it.'); app().saveFile(name, text); }
+      else if (how === 'claude') { say('Saving. You may be asked first.'); Promise.resolve(shop.save({ filename: name, data: text })).then(() => done(true), () => done(false)); }
       else { const a = doc.createElement('a'), url = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.href = url; a.download = name; a.style.display = 'none'; doc.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60e3); done(true); }
     } catch (e) { done(false); }
   };
@@ -66,7 +66,7 @@
   F.open = function (got) {
     if (field) field.remove(); const n = field = doc.createElement('input'); n.type = 'file'; n.accept = '.txt,.json,text/plain,application/json'; n.id = 'md-file'; n.hidden = true; doc.body.append(n);      // some browsers forget one that is not on the page
     n.addEventListener('change', () => {
-      const f = n.files && n.files[0]; n.remove(); if (field === n) field = null; if (!f) return; if (f.size > F.MOST) return got('', 'That file is over 5 MB, and no save is. Nothing was changed.');
+      const f = n.files && n.files[0]; n.remove(); if (field === n) field = null; if (!f) return; if (f.size > F.MOST) return got('', 'That file is over 5 MB, too large for a save. Nothing was changed.');
       const r = new FileReader(); r.onload = () => got(String(r.result).replace(/^\ufeff/, ''), ''); r.onerror = () => got('', 'That file could not be read. Nothing was changed.'); r.readAsText(f);
     });
     n.click();

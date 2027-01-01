@@ -32,7 +32,7 @@
   };
   /* what they weigh for the whole descent stands in the list of sources, so that the Hero page can account for it. A visitor does without */
   const sources = M.sources; let seen = null;
-  M.sources = function () { const l = sources.call(M); if (l === seen) return l; seen = l; for (const r of L.now()) if (r.mods.length) l.push({ label: r.name, group: 'The back page', mods: r.mods, id: r.id, late: true }); return l; };
+  M.sources = function () { const l = sources.call(M); if (l === seen) return l; seen = l; for (const r of L.now()) if (r.mods.length) l.push({ label: r.name, group: 'Extra rites', mods: r.mods, id: r.id, late: true }); return l; };
   if (MD.Guest) { const G = MD.Guest, own = l => l.filter(s => !s.late), begin = G.begin, shown = G.shown; G.begin = (l, kit) => begin.call(G, own(l), kit); G.shown = (run, l) => shown.call(G, run, own(l)); }
 
   /* ================= down there ================= */
@@ -47,7 +47,7 @@
         kill(e, info) { if (great(e) || e._again || e._half || e.leaves || !(e._reward >= 1) || info && info.src === 'known') return; fell.push({ d: e._d, name: e.name, hp: e.maxHp, dmg: e.dmg, pay: e._reward, speed: e._speed, ruled: e._ruled }); },
         over() {
           const l = fell.splice(0).slice(0, C.soil.most), up = []; if (!l.length || landing(run)) return;
-          api.ambush(l.map(o => o.d), '', (e, i) => { const o = l[i]; e._again = true; e.name = o.name; e.hp = e.maxHp = o.hp * C.soil.life / 100; e.dmg = o.dmg; e._speed = o.speed; if (o.ruled) e._ruled = true; e._reward = o.pay * C.soil.pay / 100; e._finds = 0; e.pose = 'lying'; e.idle = C.soil.down; up.push(e.uid); }); if (up.length) tell(api, 'not deep enough', up, 'latch');
+          api.ambush(l.map(o => o.d), '', (e, i) => { const o = l[i]; e._again = true; e.name = o.name; e.hp = e.maxHp = o.hp * C.soil.life / 100; e.dmg = o.dmg; e._speed = o.speed; if (o.ruled) e._ruled = true; e._reward = o.pay * C.soil.pay / 100; e._finds = 0; e.pose = 'lying'; e.idle = C.soil.down; up.push(e.uid); }); if (up.length) tell(api, 'rises again', up, 'latch');
         }
       };
     },
@@ -57,7 +57,7 @@
       run.leave = function () { if (!run.ended && !run.home) { run.home = true; const k = 1 + C.supper.more / 100; run.loot.marrow *= k; run.loot.gold *= k; } return leave.apply(run, arguments); };
       return { floor() { low = false; }, tick() {
         const h = run.hero; if (h.hp < h.maxHp * C.supper.at / 100) low = true; if (!low || run.state !== 'stairs' || run.turned || run.won) return; low = false;
-        tell(api, 'home for supper'); run.leave();
+        tell(api, 'going home'); run.leave();
       } };
     },
     /* a clock of its own: seconds spent fighting, begun anew for each fight. It never kills, and what stands on a landing keeps its own time */
@@ -68,7 +68,7 @@
         tick(dt) {
           if (run.state !== 'combat' || run.turned) return; const l = api.act(); if (!l.length || l.some(e => e._pace)) return; t += dt; const left = C.bell.every - t;
           if (left <= 0) {
-            t = 0; const k = C.bell.takes / 100; tell(api, 'it tolls', null, 'toll'); for (const e of l) if (!e.dead && !e.phased && e.hp > 0) api.damage(e, e.hp * k, { type: 'phys', of: 'other', src: 'dot' }); if (run.ended) return;
+            t = 0; const k = C.bell.takes / 100; tell(api, 'bell tolls', null, 'toll'); for (const e of l) if (!e.dead && !e.phased && e.hp > 0) api.damage(e, e.hp * k, { type: 'phys', of: 'other', src: 'dot' }); if (run.ended) return;
             const h = run.hero; api.hurt(h.hp * k, { id: 'bell', name: 'The passing bell' }); if (run.ended) return;
           }
           api.badge(ID, R.bell.name, R.bell.icon, C.bell.every); const b = run.hero.buffs.find(q => q.id === ID); if (b) b.t = Math.max(0.06, C.bell.every - t);
@@ -95,10 +95,10 @@
         floor() { him = null; },
         fight(pack) {
           him = null; if (run.turned || landing(run)) return; const l = pack.filter(e => !e.dead && !e.phased); if (l.some(e => e._again || e._pace)) return; const pays = (e, n) => { const g = MD.cfg.goldPerKill(e.floor) * api.S().goldGain * n; if (!(g > 0 && run.loot.gold >= g)) return false; run.loot.gold -= g; return true; };
-          const top = l.find(e => e.boss || e.champion); if (top) { if (!(top.idle > 0) && pays(top, C.word.boss)) { top.idle = C.word.blind; tell(api, 'looks the other way', [top.uid], 'rattle'); } return; } if (l.length < 2 || l.some(great)) return;
+          const top = l.find(e => e.boss || e.champion); if (top) { if (!(top.idle > 0) && pays(top, C.word.boss)) { top.idle = C.word.blind; tell(api, 'paid to wait', [top.uid], 'rattle'); } return; } if (l.length < 2 || l.some(great)) return;
           const e = l.reduce((a, b) => (b.maxHp > a.maxHp ? b : a)); if (!pays(e, C.word.kills * Math.max(1, e._reward))) return; him = e; t = C.word.away; const [x, y] = api.stand(), M = api.map(), open = (a, b) => { const c = Math.floor(b) * M.w + Math.floor(a); return M.cells[c] === 0; };
           let k = 1; while (k < 2 && open(x + (e.home.x - x) * (k + 0.2), y + (e.home.y - y) * (k + 0.2))) k += 0.2;
-          e.phased = true; e._phaseT = t + 1; e.idle = t + 1; e.pose = ''; e._paid = true; api.send(e, x + (e.home.x - x) * k, y + (e.home.y - y) * k, t); tell(api, 'paid', [e.uid], 'rattle');
+          e.phased = true; e._phaseT = t + 1; e.idle = t + 1; e.pose = ''; e._paid = true; api.send(e, x + (e.home.x - x) * k, y + (e.home.y - y) * k, t); tell(api, 'paid to leave', [e.uid], 'rattle');
         },
         tick(dt) { if (!him || (t -= dt) > 0) return; const e = him; him = null; if (e.dead) return; e.leaves = true; e.dead = true; e.active = false; e.phased = false; e.deadT = run.time; api.gainMarrow(MD.cfg.marrowPerKill(e.floor) * Math.max(1, e._reward), e.x, e.y); if (run.hero.target === e.uid) run.hero.target = null; }
       };

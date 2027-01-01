@@ -22,7 +22,7 @@
   function end(why) {
     clearInterval(timer); timer = 0; const d = s, it = d && M().item(d.uid); s = null; open = null; if (!d) return;
     const cost = fmt(d.spent) + ' dust', best = d.tries > 1 ? ' The best result is shown.' : '';
-    if (it && d.tries) said = { uid: d.uid, rf: it.rf, text: why === 'better' ? (d.tries > 1 ? 'Better result at try ' + fmt(d.tries) + '.' : 'Better result at the first try.') + ' Cost: ' + cost + '.' : why === 'stop' ? 'Stopped. ' + tries(d.tries) + ' for ' + cost + ', nothing better.' + best : why === 'left' ? 'Stopped when you left. ' + tries(d.tries) + ' for ' + cost + ', nothing better.' + best :
+    if (it && d.tries) said = { uid: d.uid, rf: it.rf, text: why === 'better' ? (d.tries > 1 ? 'Better result at try ' + fmt(d.tries) + '.' : 'Better result on the first try!') + ' Cost: ' + cost + '.' : why === 'stop' ? 'Stopped. ' + tries(d.tries) + ' for ' + cost + ', nothing better.' + best : why === 'left' ? 'Stopped when you left. ' + tries(d.tries) + ' for ' + cost + ', nothing better.' + best :
       why === 'tired' ? tries(d.tries) + ' for ' + cost + ', nothing better. Try limit reached.' + best : tries(d.tries) + ' for ' + cost + ', nothing better.' + best };
     if (why === 'left') M().persist(true); else K.landed(!!(it && d.tries));
   }

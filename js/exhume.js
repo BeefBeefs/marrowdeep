@@ -36,34 +36,34 @@
   /* ================= the places ================= */
   X.PLACES = {
     parish: { id: 'parish', biome: 14, at: 1, name: 'The Sleeping Parish', short: 'Parish', of: ' of the parish', icon: 'moon', color: '#9db8ff',
-      why: 'Four times the gold, and half of all finds are a grade better, short of mythic. Less marrow.',
-      rule: 'You have until sunrise. Every kill buys a little more night, and after that you burn.',
+      why: '+300% gold, -40% marrow. 50% chance for items to be one grade higher.',
+      rule: 'Sunrise comes after ' + cfg.night + ' seconds. Kills add time. After sunrise you lose life until you die.',
       hard: 0.3, mods: [['goldGain', 'more', 300], ['marrowGain', 'more', -40], ['moveSpeed', 'more', 95]] },
     museum: { id: 'museum', biome: 15, at: 3, name: 'The Museum', short: 'Museum', of: ' of the museum', icon: 'mask', color: '#e6c06a',
-      why: 'Disciplines and mastery grow two and a half times as fast, and its bosses keep sigils. Less marrow.',
-      rule: 'Nothing mends by itself, and other healing works less than half as well. The first of each kind you put down joins your collection, which heals a quarter of your life and makes you stronger. The full set pays.',
+      why: '+150% discipline and mastery xp. -70% marrow. Bosses drop sigils.',
+      rule: '-100% regeneration, -60% healing. First kill of each type of enemy heals ' + cfg.pieceHeal + '% and gives +' + cfg.pieceDmg + '% damage.',
       hard: 0.8, mods: [['disciplineGain', 'more', 150], ['masteryGain', 'more', 150], ['marrowGain', 'more', -70], ['restHeal', 'more', -100], ['hpRegen', 'more', -100], ['regenPct', 'more', -100], ['healPower', 'more', -60]] },
     luggage: { id: 'luggage', biome: 29, at: 4, name: 'The Left Luggage Office', short: 'Luggage', of: ' of the luggage office', icon: 'chestbox', color: '#d9b25f',
-      why: 'More than twice as many finds, and whoever is in charge of a floor hands over a relic or better, once a life. As good as the deepest you have been this life. Less marrow, half the gold.',
-      rule: 'Everything here belongs to somebody. Whenever you pick something up, its owner is in the next crowd, and wants it back.',
+      why: '+450% item find, -70% marrow, -50% gold. Bosses drop relic+ items.',
+      rule: 'Each item you pick up puts a stronger enemy into the next fight.',
       hard: 0.5, mods: [['itemFind', 'more', 450], ['marrowGain', 'more', -70], ['goldGain', 'more', -50]] }
   };
   const PLACE_IDS = Object.keys(X.PLACES);
 
-  /* ================= epitaphs: one a level, for good. What the stone says is what you do ================= */
+  /* ================= epitaphs: one a level, for good ================= */
   X.EPITAPHS = [
-    { id: 'known', icon: 'eye', name: 'Known around here', desc: 'On floors down to three quarters of the deepest you have been this life, or half of the deepest ever, everything but wardens and bosses falls over when it sees you, and the traps stay down. Other places keep their own count.' },
-    { id: 'greedy', icon: 'dice', name: 'Always took two', desc: 'Take two cards, not one, from the first draft of every descent and from every boss.' },
-    { id: 'late', icon: 'hourglass', name: 'Did not notice at first', desc: 'Once a floor a killing blow takes four seconds to sink in, and you hit three times as hard until it does. End the fight in time and you never died.' },
-    { id: 'company', icon: 'ghost', name: 'Never short of company', desc: 'Every eighth thing you kill gets up and fights beside you for half a minute. It is slow, and hits twice as hard as you.' },
-    { id: 'first', icon: 'doubleslash', name: 'Never said hello', desc: 'Every fight opens with two seconds in which nobody has seen you. Bosses need one.' },
-    { id: 'jobs', icon: 'gear', name: 'Had two jobs', desc: 'A second vocation counts as well, without its drawbacks or its ability. It learns at half the speed.' },
-    { id: 'boots', icon: 'boots', name: 'Buried in good boots', desc: 'Every burial, somebody puts you down in new boots: a relic pair, better the deeper you have ever been. Nothing you wore yourself comes back up.' },
-    { id: 'savings', icon: 'coins', name: 'Put a little aside', desc: 'After a burial, a fiftieth of the marrow you had put into the tree is waiting for you.' },
-    { id: 'short', icon: 'stairs', name: 'Knew a short cut', desc: 'Start descents ten floors further down, and as deep as two thirds of the deepest you have been this life. Straight after a burial it stops at floor ten.' },
-    { id: 'receipts', icon: 'scroll', name: 'Kept the receipts', desc: 'A quarter of the sigils you give up come back to be spent again. They no longer count towards your standing.' },
-    { id: 'hurry', icon: 'speed', name: 'Always in a hurry', desc: 'Opens 4x speed, and every speed below it, with or without a bent clock.' },
-    { id: 'early', icon: 'clock', name: 'Early for everything', needs: 'hurry', desc: 'Opens 5x on your own clock. It has no 6x. Somebody asked.' }
+    { id: 'known', icon: 'eye', name: 'Known around here', desc: 'Enemies except wardens and bosses die at once, and traps are off. Works down to 75% of this life’s deepest floor, or 50% of your record.' },
+    { id: 'greedy', icon: 'dice', name: 'Always took two', desc: 'Take two boons instead of 1 to start the run, and at each boss.' },
+    { id: 'late', icon: 'hourglass', name: 'Did not notice at first', desc: 'Once per floor, you die 4s after a deadly hit, with +' + cfg.lateDmg + '% damage until then. Win the fight in time and you live.' },
+    { id: 'company', icon: 'ghost', name: 'Never short of company', desc: 'Every 8th enemy defeated becomes a minion for 30s. Its hits do 200% of your hit damage.' },
+    { id: 'first', icon: 'doubleslash', name: 'Never said hello', desc: 'Enemies start every fight stunned for 2s (bosses for 1s).' },
+    { id: 'jobs', icon: 'gear', name: 'Had two jobs', desc: 'Choose a second vocation, without its drawbacks and ability. It gains experience at half speed.' },
+    { id: 'boots', icon: 'boots', name: 'Buried in good boots', desc: 'You start each life with relic boots. Their level depends on your deepest floor.' },
+    { id: 'savings', icon: 'coins', name: 'Put a little aside', desc: 'After a burial, you get back 2% of the marrow in your tree.' },
+    { id: 'short', icon: 'stairs', name: 'Knew a short cut', desc: 'Start runs 10 floors deeper, up to 66% of your deepest run this life, or floor 10 after a burial.' },
+    { id: 'receipts', icon: 'scroll', name: 'Kept the receipts', desc: 'After an exhumation, you keep 25% of your sigils to spend. They give no sigil bonus.' },
+    { id: 'hurry', icon: 'speed', name: 'Always in a hurry', desc: 'Unlocks 4x speed.' },
+    { id: 'early', icon: 'clock', name: 'Early for everything', needs: 'hurry', desc: 'Unlocks 5x speed.' }
   ];
   const EPI = X.epitaph = {}; for (const e of X.EPITAPHS) EPI[e.id] = e;
 
@@ -102,8 +102,8 @@
   };
   X.can = function () {
     const n = X.now(); if (n.gain > 0 && n.burials >= cfg.burials) return { ok: true, why: '' };
-    const w = []; if (n.gain < 1) w.push(MD.fmt(n.short) + ' more ' + (n.short === 1 ? 'sigil' : 'sigils')); if (n.burials < cfg.burials) { const b = cfg.burials - n.burials; w.push((b === 1 ? 'one more burial' : (['', '', 'two', 'three'][b] || b) + ' more burials')); }
-    return { ok: false, why: 'Nobody is asking after you yet. It would take ' + w.join(' and ') + '.' };
+    const w = []; if (n.gain < 1) w.push(MD.fmt(n.short) + ' more ' + (n.short === 1 ? 'sigil' : 'sigils')); if (n.burials < cfg.burials) { const b = cfg.burials - n.burials; w.push(b + (b === 1 ? ' more burial' : ' more burials')); }
+    return { ok: false, why: 'Needs ' + w.join(' and ') + '.' };
   };
   /* 0: say nothing. 1: a line. 2: the whole panel */
   X.near = function () { const n = X.now(), k = n.given / cfg.need(1); return n.level > 0 || X.can().ok || (n.burials >= 2 && k >= 0.75) ? 2 : n.burials >= 2 && k >= cfg.hintAt ? 1 : 0; };
@@ -139,7 +139,7 @@
   X.setJob = id => { id = id || null; if (id && !X.jobList().some(v => v.id === id)) return false; second(id); said('vocation', { id }); return true; };
   const second = id => M.afterSlots(() => { mine().voc2 = id; M.invalidate(); });
   /* what the second job adds: what it is good at, not what it costs those who live by it */
-  X.jobMods = v => (v.mods || []).filter(m => m[2] > 0).concat(S.scale(v.perLevel || [], (M.save.vocs[v.id] || { l: 0 }).l).filter(m => m[2]));
+  X.jobMods = v => (v.mods || []).filter(m => m[2] > 0).concat(S.levels(v.perLevel || [], (M.save.vocs[v.id] || { l: 0 }).l).filter(m => m[2]));
   /* taking up the second job as the first one makes the first one the second */
   const choose = M.chooseVocation;
   M.chooseVocation = function (id) { const was = M.save.voc, r = choose.call(M, id); if (r && was !== id && of(M.save).voc2 === id) { second(was); said('vocation', { id }); } return r; };
@@ -155,7 +155,7 @@
     if (i >= 0 && x.base) { const c = X.cycle(s); if (c > 0) l[i].mods = MD.cfg.standing(c); else l.splice(i, 1); }
     if (x.level > 0) l.push({ label: 'Reputation ' + x.level, group: 'Exhumation', mods: cfg.fame(x.level) });
     const fast = has(s, 'early') ? 5 : has(s, 'hurry') ? 4 : 0, up = fast - 1 - M.sigilRank('bentclock'); if (fast && up > 0) l.push({ label: EPI[fast > 4 ? 'early' : 'hurry'].name, group: 'Exhumation', mods: [['speedTier', 'add', up]] });     // up to it, not on top of the rites
-    const v = X.jobs(); if (v) l.push({ label: v.name + ', in the evenings', group: 'Exhumation', mods: X.jobMods(v) });
+    const v = X.jobs(); if (v) l.push({ label: v.name + ', second vocation', group: 'Exhumation', mods: X.jobMods(v) });
     return l;
   };
   const startIf = M.startIf;
@@ -245,12 +245,12 @@
         if (on.company && kills % 8 === 0) api.follow(30, cfg.friend);
         if (parish) more(e.boss ? cfg.nightBoss : e.champion || e.elite ? cfg.nightElite : e._reward < 1 ? 0 : cfg.nightKill);
         if (museum && local.includes(e.id)) piece(e.id);
-        if (luggage && e.boss && !st.beaten.includes(run.floor) && !been.paid.includes(run.floor)) { const it = MD.Items.generate(rng, Math.max(run.floor, s.maxFloorThisLife || 0), { rarity: rng() < 0.12 ? 4 : 3 }); if (it) api.give(it, e.x, e.y); }
+        if (luggage && e.boss && !st.beaten.includes(run.floor) && !been.paid.includes(run.floor)) { const it = MD.Items.generate(rng, Math.max(run.floor, s.maxFloorThisLife || 0), { rarity: rng() < 0.12 ? 4 : 3, sets: run.openSets }); if (it) api.give(it, e.x, e.y); }
         if (e.boss && place && !st.beaten.includes(run.floor)) st.beaten.push(run.floor);
       },
       fall(by) {
         if (!on.late || lateUsed || run.state !== 'combat') return false;
-        lateUsed = true; late = { by, t: 4 }; hero.hp = 1; api.safe(4); api.addBuff('late', 'Has not noticed', 'hourglass', 4, [['allDamage', 'more', cfg.lateDmg]]); if (api.live()) MD.bus.emit('undying', {}); return true;
+        lateUsed = true; late = { by, t: 4 }; hero.hp = 1; api.safe(4); api.addBuff('late', 'Deadly hit delayed', 'hourglass', 4, [['allDamage', 'more', cfg.lateDmg]]); if (api.live()) MD.bus.emit('undying', {}); return true;
       },
       tick(dt) {
         if (late) {
@@ -274,12 +274,12 @@
       loot(it) {
         if (luggage && it) { st.owed = Math.min(cfg.owed, st.owed + 1); if (api.live()) MD.bus.emit('claimed', { item: it, n: st.owed }); return it; }
         if (!parish || !it || it.rarity >= 3 || rng() >= cfg.better) return it;
-        const up = MD.Items.generate(rng, it.ilvl, { rarity: it.rarity + 1, slot: it.slot }); return up || it;
+        const up = MD.Items.generate(rng, it.ilvl, { rarity: it.rarity + 1, slot: it.slot, sets: run.openSets }); return up || it;
       }
     };
   };
   /* the two flags read above, as a line on a meeting's card */
-  X.flagText = flag => (flag === '#night' ? '+' + cfg.nightWound + ' seconds of night' : flag === '#exhibit' ? 'A piece for your collection: heals ' + cfg.pieceHeal + '%, +' + cfg.pieceDmg + '% damage' : '');
+  X.flagText = flag => (flag === '#night' ? '+' + cfg.nightWound + ' seconds of night' : flag === '#exhibit' ? 'Collection: heals ' + cfg.pieceHeal + '%, +' + cfg.pieceDmg + '% damage' : '');
   /* what of a descent has to be written down in case the page closes. meta.js puts it in save.limbo */
   X.note = run => (run && run.place && run.exh ? { place: run.place, beaten: run.exh.beaten.slice(-400) } : null);
   X.recall = o => (isObj(o) && X.PLACES[o.place] ? { place: o.place, exh: { place: o.place, beaten: Array.isArray(o.beaten) ? o.beaten.map(f => whole(f)).filter(f => f && f % 5 === 0) : [] } } : {});

@@ -9,7 +9,7 @@
 .grave{display:grid;justify-items:center;width:100%;padding:0;border:0;background:none;cursor:pointer} .grave img{display:block;width:calc(var(--u)*28);height:calc(var(--u)*34);image-rendering:pixelated}
 .grave:hover img{filter:brightness(1.2)} .grave.on{box-shadow:0 calc(var(--u)*2) 0 var(--glow)}
 .graves .grave-g .grave-d{grid-column:1/-1;margin:2px 0 6px;padding:8px 10px 10px;border:calc(var(--u)*3) solid transparent;border-image:var(--px-card) 24 fill/calc(var(--u)*6) repeat;image-rendering:pixelated}
-.graves .grave-d h5{margin:0 0 3px} .grave-d p{line-height:1.3} .grave-d .grave-w{margin-top:3px;color:var(--dim)}
+.graves .grave-d h5{margin:0 0 3px} .grave-d p{line-height:1.3}
 /* the churchyard in the Chronicle: one row on common ground, pushed sideways. The two arrows are there while it is longer than the page */
 .yard{margin:14px 0 0} .yard-h{display:flex;align-items:center;gap:4px;min-height:44px} .yard-h p{flex:1;color:var(--dim);font-size:calc(15px*var(--ts));line-height:1.25}
 .yard-b{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer} .yard-b[hidden]{display:none} .yard-b .ico{transform:rotate(90deg);image-rendering:pixelated} .yard-b[data-v="-1"] .ico{transform:rotate(-90deg)} .yard-b:hover{filter:brightness(1.3)} .yard-b.off{opacity:.3;filter:none;cursor:default}

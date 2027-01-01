@@ -4,9 +4,9 @@
    save.errand = { hand: null | { id, floors: [stops and, last, the landing], hit: [0/1], n: counted so far, tries: descents with it }, done: { id: times }, total: for good, for all of them together,
                    paid: errands done in this life, owed: sigils for the next burial or exhumation, life: which life paid and hand belong to, last: id of the last one done }
    MD.Errands = { clean, state(), hand() -> null | view, swap() -> bool, owed() -> n, settle() -> n, thanks() -> [{ n, name, text, have }], next(), attach, finish }
-   view = { id, name, icon, door: landing id, who: name of the keeper, ask, task, have, need (0: a condition, nothing to count), floor: where the next thing is to be done, the landing when only that is left, null while something is counted,
+   view = { id, name, icon, door: landing id, who: name of the keeper, task, have, need (0: a condition, nothing to count), floor: where the next thing is to be done, the landing when only that is left, null while something is counted,
             deliver: only the landing is left, last: floor of the landing, pay }
-   run.errand: the view while he is on his way with one, else null. run.errandDone = { id, name, icon, text, pay, door, who }, run.errandGiven = view of a new one
+   run.errand: the view while he is on his way with one, else null. run.errandDone = { id, name, icon, pay, door, who }, run.errandGiven = view of a new one
    Bus: 'errand' { what: 'stop' | 'done' | 'given', view, text }, and 'change' { what: 'errand' }.
    It is paid at the grave and never at once: early sigils are worth so much marrow that the whole game got twelve hours shorter. */
 (function (root) {
@@ -59,7 +59,7 @@
   const words = (j, floors) => { const f = floors.slice(0, -1); return j.task.replace(/floors? \{f\}/, (f.length === 1 ? 'floor ' : 'floors ') + list(f)).replace('{n}', j.n).replace('{last}', floors[floors.length - 1]); };
   function view(h, floors, hit, now) {
     const j = J[h.id], end = floors.length - 1, stops = hit.slice(0, end), have = j.n ? Math.min(h.n, j.n) : stops.filter(Boolean).length, need = j.n || end, deliver = have >= need, open = floors.filter((f, i) => i < end && !hit[i]);
-    return { id: j.id, name: j.name, icon: j.icon, door: j.door, who: D.enemies[E.get(j.door).who].name, ask: j.ask, task: words(j, floors), have, need, floor: deliver ? floors[end] : j.n ? null : open.find(f => f >= now) || open[0], deliver, last: floors[end], pay: pay(R.state()) };
+    return { id: j.id, name: j.name, icon: j.icon, door: j.door, who: D.enemies[E.get(j.door).who].name, task: words(j, floors), have, need, floor: deliver ? floors[end] : j.n ? null : open.find(f => f >= now) || open[0], deliver, last: floors[end], pay: pay(R.state()) };
   }
   const walking = () => { const r = M.live(); return r && !r.ended ? r : null; };
   R.hand = function () { const h = R.state().hand; if (!h) return null; const r = walking(), q = r ? h : fit(h, M.startFloor()); return view(h, q.floors, q.hit, r && !r.place && !r.guest ? r.floor : 0); };
@@ -88,9 +88,9 @@
     /* he stands in front of the keeper with everything done */
     function over() {
       const v = Object.assign(view(h, h.floors, h.hit, run.floor), { done: true }), p = v.pay; s.done[j.id] = (s.done[j.id] || 0) + 1; s.total++; s.paid++; s.owed += p; s.last = j.id; s.hand = null; run.errand = null;
-      run.errandDone = { id: j.id, name: j.name, icon: j.icon, text: j.done, pay: p, door: j.door, who: v.who };
+      run.errandDone = { id: j.id, name: j.name, icon: j.icon, pay: p, door: j.door, who: v.who };
       if (j.mods) { const part = hero.hp / hero.maxHp; const dry = hero.flask.max < 1; api.drop('errand'); hero.hp = hero.maxHp * part; if (dry) hero.flask.n = hero.flask.max; }
-      M.invalidate(); M.persist(); if (api.live()) { tell('done', v, j.done); changed(); }
+      M.invalidate(); M.persist(); if (api.live()) { tell('done', v); changed(); }
     }
     if (h) { h.tries++; Object.assign(h, fit(h, run.depthStart)); if (j.mods) { api.addBuff('errand', j.name, j.icon, 1e9, j.mods); hero.hp = hero.maxHp; } show(run.depthStart); }
     return Object.assign({}, law, {
@@ -119,10 +119,10 @@
   /* js/endgame.js calls this once for every descent that was real */
   R.finish = function (run, sum) {
     run.errand = null; if (run.errandDone) sum.errandDone = run.errandDone;
-    const v = run.turned && !run.place ? give(run.turned.id) : null; if (v) { run.errandGiven = sum.errandGiven = v; if (run.step && !run.headless) tell('given', v, v.ask); } return sum;
+    const v = run.turned && !run.place ? give(run.turned.id) : null; if (v) { run.errandGiven = sum.errandGiven = v; if (run.step && !run.headless) tell('given', v); } return sum;
   };
   /* a page closed between handing it over and the way out: the save has it, the stone should say so too */
   const note = X.note, recall = X.recall; X.note = run => { const n = note(run); return run && run.errandDone ? Object.assign(n || {}, { errand: { id: run.errandDone.id, pay: run.errandDone.pay } }) : n; };
-  X.recall = q => { const r = recall(q), e = isObj(q) && q.errand; if (isObj(e) && has(e.id)) { const j = J[e.id]; r.errandDone = { id: j.id, name: j.name, icon: j.icon, text: j.done, pay: whole(e.pay), door: j.door, who: D.enemies[E.get(j.door).who].name }; } return r; };
+  X.recall = q => { const r = recall(q), e = isObj(q) && q.errand; if (isObj(e) && has(e.id)) { const j = J[e.id]; r.errandDone = { id: j.id, name: j.name, icon: j.icon, pay: whole(e.pay), door: j.door, who: D.enemies[E.get(j.door).who].name }; } return r; };
   M.invalidate();
 })(typeof window !== 'undefined' ? window : globalThis);

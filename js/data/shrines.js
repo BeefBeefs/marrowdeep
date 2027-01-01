@@ -33,13 +33,13 @@
   lend('harvest', 'sickle', 'Shrine of the good harvest', 'skull', 'ks_reaper', { needs: 'kit' });
 
   sell('smallprint', 'twoheads', 'Shrine of the small print', 'scroll', [['allDamage', 'inc', 50]], [['damageTaken', 'inc', 12]]);
-  sell('borrowed', 'bells', 'Shrine of the borrowed hour', 'hourglass', [['attackSpeed', 'inc', 40]], [['attackSpeed', 'inc', -15]], { rule: 'later', dur: 45, says: 'The bonus lasts 45 seconds, then the penalty lasts 45.', after: 'Borrowed hour, penalty' });
+  sell('borrowed', 'bells', 'Shrine of the borrowed hour', 'hourglass', [['attackSpeed', 'inc', 40]], [['attackSpeed', 'inc', -15]], { rule: 'later', dur: 45, says: 'Bonus lasts 45s, then penalty lasts 45s.', after: 'Borrowed hour, penalty' });
   sell('openhand', 'openhand', 'Shrine of the open hand', 'hand', [['goldGain', 'inc', 150]], [['armour', 'inc', -30]]);
   sell('othercheek', 'twoheads', 'Shrine of the other cheek', 'mask', [['damageTaken', 'inc', -20]], [['allDamage', 'inc', -12]]);
   sell('wrongsaint', 'twoheads', 'Shrine of the wrong saint', 'angel', [], [], { rule: 'three', n: 3, part: 0.4, says: '3 blessings at 40% strength.' });
-  sell('goodcandle', 'veil', 'Shrine of the good candle', 'candle', [['allDamage', 'inc', 45]], [], { rule: 'candle', blow: 0.15, says: 'One hit above 15% of your life ends it.', out: 'Ended by a heavy hit.' });
-  sell('neighbours', 'feet', 'Shrine of the neighbours', 'door', [['allDamage', 'inc', 45]], [], { rule: 'crowds', n: 3, life: 0.1, says: 'The next 3 crowds have 10% more life.' });
-  sell('nothing', 'niche', 'Shrine of nothing in particular', 'pray', [], [], { rule: 'next', twice: 2, says: 'No effect. The next shrine is twice as strong.' });
+  sell('goodcandle', 'veil', 'Shrine of the good candle', 'candle', [['allDamage', 'inc', 45]], [], { rule: 'candle', blow: 0.15, says: 'It ends from any hit costing 15% or more life.', out: 'Ended by a heavy hit.' });
+  sell('neighbours', 'feet', 'Shrine of the neighbors', 'door', [['allDamage', 'inc', 45]], [], { rule: 'crowds', n: 3, life: 0.1, says: 'Next three groups have +10% life.' });
+  sell('nothing', 'niche', 'Shrine of nothing in particular', 'pray', [], [], { rule: 'next', twice: 2, says: 'The next shrine gives +100% bonus.' });
 
   MD.DATA.shrineCfg = {
     odds: { old: 50, lender: 25, priced: 25 },      // whose turn it is. Whoever has nobody to send lets the old ones do it

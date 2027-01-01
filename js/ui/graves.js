@@ -8,17 +8,17 @@
   const MD = root.MD, F = MD.Funeral, W = MD.DATA.funerals, esc = s => MD.esc(String(s)); if (!F || !W) return; const G = MD.GravesUI = {};
   const st = { open: false, at: null, life: null };
   const KINDS = [
-    ['trade', 'Another way to work', 'A blank stone. Whoever lies here works differently afterwards.'],
-    ['kind', 'Easier, and it pays less', 'A blank stone. Whoever lies here sleeps well, and is paid less for it.'],
-    ['hard', 'Worse, and it pays more', 'A blank stone. Whoever lies here regrets it, and is paid more for it.']
+    ['trade', 'Different rules'],
+    ['kind', 'Easier, fewer sigils'],
+    ['hard', 'Harder, more sigils']
   ];
 
   /* ---------- words ---------- */
   const times = n => (n === 1 ? 'once' : n === 2 ? 'twice' : MD.fmt(n) + ' times');
   /* no floor: it was before anybody wrote that down, or he has not been down yet */
-  const said = r => 'Lived ' + times(r.times) + (r.floor ? ', deepest floor ' + r.floor : '');
+  const said = r => 'Used ' + times(r.times) + (r.floor ? ', deepest floor ' + r.floor : '');
   /* on a card. While every way is new to him it would say so three times over, and mean nothing */
-  G.mark = id => { const r = F.record(id); return r.times ? '<i class="way-m">' + said(r) + '</i>' : F.lived() ? '<i class="way-m way-1st">New to you</i>' : ''; };
+  G.mark = id => { const r = F.record(id); return r.times ? '<i class="way-m">' + said(r) + '</i>' : F.lived() ? '<i class="way-m way-1st">New</i>' : ''; };
 
   /* ---------- the stones, 28 by 34 pixels ---------- */
   const SW = 28, SH0 = 34, FOOT0 = 30, PIT = 10, made = {};
@@ -62,35 +62,33 @@
   }
 
   /* ---------- the fold ---------- */
-  function stone(w, blank) {
-    const r = F.record(w.id), now = F.now() === w, open = st.at === w.id, name = r.times ? w.name + '. ' + said(r) + (now ? '. You lie in it now' : '') : 'Blank stone';
+  function stone(w) {
+    const r = F.record(w.id), now = F.now() === w, open = st.at === w.id, name = r.times ? w.name + '. ' + said(r) + (now ? '. Current' : '') : 'Not used yet';
     return '<li data-k="' + w.id + '"><button type="button" class="grave' + (r.times ? '' : ' blank') + (open ? ' on' : '') + '" data-act="grave" data-id="' + w.id + '" aria-expanded="' + open + '" aria-label="' + esc(name) + '"><img src="' + G.url(w.kind, r.times ? w.icon : '', now) + '" alt=""></button></li>' +
-      (!open ? '' : '<li class="grave-d" data-k="open">' + (r.times ? '<h5>' + esc(w.name) + '</h5><p>' + said(r) + '.' + (now ? ' You lie in it now.' : '') + '</p><p class="grave-w">' + esc(w.said) + '</p>' : '<p>' + blank + '</p>') + '</li>');
+      (!open ? '' : '<li class="grave-d" data-k="open">' + (r.times ? '<h5>' + esc(w.name) + '</h5><p>' + said(r) + '.' + (now ? ' Current.' : '') + '</p>' : '<p>Not used yet.</p>') + '</li>');
   }
   G.blocks = function () {
     if (!F.open()) return []; const all = Object.values(W), open = st.open;
-    return [['graves', '<div class="stat graves' + (open ? ' on' : '') + '"><button type="button" class="p-group" data-act="graves" aria-expanded="' + open + '"><b>Ways you have been buried<i class="vh">, </i></b><span>' + F.lived() + ' of ' + all.length + '</span><em>' + (open ? 'Close' : 'Show') + '</em></button>' +
-      (!open ? '' : '<div class="stat-more">' + KINDS.map(([k, title, blank]) => { const l = all.filter(w => w.kind === k); return '<h5>' + title + ' <span>' + l.filter(w => F.record(w.id).times).length + ' of ' + l.length + '</span></h5><ul class="grave-g" aria-label="' + title + '">' + l.map(w => stone(w, blank)).join('') + '</ul>'; }).join('') + '</div>') + '</div>']];
+    return [['graves', '<div class="stat graves' + (open ? ' on' : '') + '"><button type="button" class="p-group" data-act="graves" aria-expanded="' + open + '"><b>Burial types used<i class="vh">, </i></b><span>' + F.lived() + ' of ' + all.length + '</span><em>' + (open ? 'Close' : 'Show') + '</em></button>' +
+      (!open ? '' : '<div class="stat-more">' + KINDS.map(([k, title]) => { const l = all.filter(w => w.kind === k); return '<h5>' + title + ' <span>' + l.filter(w => F.record(w.id).times).length + ' of ' + l.length + '</span></h5><ul class="grave-g" aria-label="' + title + '">' + l.map(stone).join('') + '</ul>'; }).join('') + '</div>') + '</div>']];
   };
   G.acts = { graves: () => { st.open = !st.open; st.at = null; }, grave: (d, b) => { st.at = st.at === d.id ? null : d.id; if (st.at) requestAnimationFrame(() => { const n = b.closest('.graves').querySelector('.grave-d'); if (n) n.scrollIntoView({ block: 'nearest' }); }); } };      // painted by then, and in the last row it would lie below the edge
 
   /* ---------- the churchyard: a row of stones that is pushed sideways, the oldest first ---------- */
-  const NTH = ',first,second,third,fourth,fifth,sixth,seventh,eighth,ninth,tenth,eleventh,twelfth,thirteenth,fourteenth,fifteenth,sixteenth,seventeenth,eighteenth,nineteenth'.split(','), ONE = ',one,two,three,four,five,six,seven,eight,nine,ten,eleven,twelve,thirteen,fourteen,fifteen,sixteen,seventeen,eighteen,nineteen'.split(','), TEN = ',,twenty,thirty,forty,fifty,sixty,seventy,eighty,ninety'.split(',');
-  const long = (n, l) => (n < 20 ? l[n] : n > 99 ? '' : n % 10 ? TEN[Math.floor(n / 10)] + '-' + l[n % 10] : ''), count = n => long(n, ONE) || (n < 100 ? TEN[n / 10] : MD.fmt(n)), nth = n => long(n, NTH) || (n < 100 ? TEN[n / 10].replace(/y$/, 'ieth') : n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'));
   const spent = m => (m < 60 ? m + '\u00a0min' : Math.floor(m / 60) + '\u00a0h' + (m % 60 ? '\u00a0' + m % 60 + '\u00a0min' : ''));
   const lay = w => { const t = w.name.charAt(0).toLowerCase() + w.name.slice(1); return (/^(cremated|buried|put|bled|left) ?/.test(t) ? '' : 'buried ') + t; };
   /* before the first of them nobody had buried him */
   function story(l, nr, who) {
-    if (!l.min) return 'Nobody can read this one any more.';      // an entry that came back broken
-    const v = MD.DATA.vocations[l.voc], by = l.by ? who(l.by) : '', how = W[l.way] ? lay(W[l.way]) : nr > 1 ? 'buried the usual way' : '', a = [v ? v.name : '', how].filter(Boolean).join(', ');
-    return (a ? a.charAt(0).toUpperCase() + a.slice(1) + '. ' : '') + (l.floor ? 'Floor ' + l.floor : 'Not once down the hole') + ' in ' + spent(l.min) + (l.sigils ? ', ' + MD.fmt(l.sigils) + (l.sigils === 1 ? ' sigil' : ' sigils') : '') + '.' + (by ? ' Most often put down by ' + by + '.' : '') + (l.dug ? ' Somebody dug you up.' : '');
+    if (!l.min) return 'Not recorded.';      // an entry that came back broken
+    const v = MD.DATA.vocations[l.voc], by = l.by ? who(l.by) : '', how = W[l.way] ? lay(W[l.way]) : nr > 1 ? 'standard burial' : '', a = [v ? v.name : '', how].filter(Boolean).join(', ');
+    return (a ? a.charAt(0).toUpperCase() + a.slice(1) + '. ' : '') + (l.floor ? 'Floor ' + l.floor : 'No runs') + ' in ' + spent(l.min) + (l.sigils ? ', ' + MD.fmt(l.sigils) + (l.sigils === 1 ? ' sigil' : ' sigils') : '') + '.' + (by ? ' Most deaths: ' + by + '.' : '') + (l.dug ? ' Ended by exhumation.' : '');
   }
   const tall = floor => Math.round(MD.clamp((floor - 20) / 180, 0, 1) * 18);      // rows of stone, from the first burial to the bottom
   G.yard = function (who) {
     const y = MD.Meta.lives(), gone = y.first - 1; if (!y.list.length || y.over < 2) return []; let said = '';
-    const row = y.list.map((l, i) => { const nr = y.first + i, w = W[l.way], open = st.life === nr, t = story(l, nr, who); if (open) said = '<div class="chron-s yard-d"><h4>The ' + nth(nr) + '</h4><p>' + esc(t) + '</p></div>'; return '<li data-k="l' + nr + '"><button type="button" class="grave' + (open ? ' on' : '') + '" data-act="life" data-v="' + nr + '" aria-expanded="' + open + '" aria-label="' + esc('The ' + nth(nr) + '. ' + t) + '"><img src="' + G.url(w ? w.kind : 'plain', w ? w.icon : 'coffin', false, tall(l.floor), l.dug) + '" style="--h:' + (SH0 + tall(l.floor) + (l.dug ? PIT : 0)) + '" alt=""></button></li>'; }).join('');
+    const row = y.list.map((l, i) => { const nr = y.first + i, w = W[l.way], open = st.life === nr, t = story(l, nr, who); if (open) said = '<div class="chron-s yard-d"><h4>Life ' + nr + '</h4><p>' + esc(t) + '</p></div>'; return '<li data-k="l' + nr + '"><button type="button" class="grave' + (open ? ' on' : '') + '" data-act="life" data-v="' + nr + '" aria-expanded="' + open + '" aria-label="' + esc('Life ' + nr + '. ' + t) + '"><img src="' + G.url(w ? w.kind : 'plain', w ? w.icon : 'coffin', false, tall(l.floor), l.dug) + '" style="--h:' + (SH0 + tall(l.floor) + (l.dug ? PIT : 0)) + '" alt=""></button></li>'; }).join('');
     const go = (d, t) => '<button type="button" class="yard-b" data-act="yardGo" data-v="' + d + '" tabindex="-1" aria-label="' + t + '" hidden>' + MD.UI.icon('arrowup', 20, '#d9c6b2') + '</button>';
-    return [['yard', '<div class="yard"><div class="yard-h"><p>A stone for each life, the longer the deeper.' + (gone > 0 ? ' The first' + (gone > 1 ? ' ' + count(gone) : '') + (y.full ? ' can no longer be read.' : ' went unrecorded.') : '') + '</p>' + go(-1, 'Earlier lives') + go(1, 'Later lives') + '</div><ul aria-label="Your lives">' + row + '</ul>' + said + '</div>']];
+    return [['yard', '<div class="yard"><div class="yard-h"><p>Past lives' + (gone > 0 ? '. The first ' + (gone > 1 ? MD.fmt(gone) + ' are' : 'is') + ' not recorded.' : '') + '</p>' + go(-1, 'Earlier lives') + go(1, 'Later lives') + '</div><ul aria-label="Your lives">' + row + '</ul>' + said + '</div>']];
   };
   /* the arrows are there while there is more than fits, and lie still at the end of the row. It opens at the latest one */
   G.dress = function (panel) {

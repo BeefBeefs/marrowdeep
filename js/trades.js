@@ -2,7 +2,7 @@
    of another kind for each trade and worth no more than one ordinary enemy of that floor (what is paid in coin: half of one).
    Hangs on to a descent through the joint of js/sim.js (MD.Extras) and works the same with nobody watching. Pictures: js/gfx/trades-art.js (ids trade_...). Line on the Vocations page: MD.Trades.LIST[id].does.
    On props: type 'trade', look the picture, trade the calling, state 'hidden' until it is their turn, at the time of the descent when that is. They lie on the floor from the beginning so that they can be painted in time.
-   Bus: 'trade' { id, x, y, line, word, spent, paid }, only when somebody looks. run.raised = { uid, id, family, x, y } while one of them walks along. */
+   Bus: 'trade' { id, x, y, word, spent, paid }, only when somebody looks. run.raised = { uid, id, family, x, y } while one of them walks along. */
 (function (root) {
   'use strict';
   const MD = root.MD, cfg = MD.cfg, FOREVER = 1e6;
@@ -16,50 +16,36 @@
     rage: [3, 2], cost: 4, low: 10,      // blows, times as hard; percent of his life it costs, and below which it costs none
     sit: 6, study: 1.5, late: 1.5,      // percent of his life; ordinary kills’ worth of experience; seconds the next crowd stands about
     pay: 0.5,                 // marrow for the gravedigger, gold for the cutpurse, in ordinary kills of that floor
-    bill: 0.25, bills: 10,    // the same on one bill, of marrow and again of gold; how many may be out at once
-    word: 5                   // a line the first time, then every so many floors
+    bill: 0.25, bills: 10     // the same on one bill, of marrow and again of gold; how many may be out at once
   };
   /* look: his pictures, taken in turn. lay: how they lie. does: what the card says after 'Afterwards:' */
   const LIST = {
     gravedigger: { look: ['trade_grave', 'trade_grave_b', 'trade_grave_c'], lay: 'row',
-      does: 'buries them in a row, each under a little board, and keeps the marrow they still had on them. It comes to half a kill.',
-      lines: ['Buried in a row. Habit.', 'Six feet would take all day. They get two.', 'Dug, filled and patted flat. No charge.', 'The boards are blank. You did not catch the names.', 'Finally, some proper work.'] },
-    hedgeknight: { look: ['trade_laid', 'trade_laid_b'], lay: 'ranks', badge: ['Manners', 'shield'],
-      does: 'lays them out with their arms crossed and salutes. The next ordinary blow that would have landed does not.',
-      lines: ['Arms crossed, feet together. Somebody has to have manners.', 'You salute. Nobody salutes back, which is correct.', 'Laid out by rank. You guessed the ranks.', 'They fought badly. They lie very well.'] },
+      does: 'marrow worth half a kill.' },
+    hedgeknight: { look: ['trade_laid', 'trade_laid_b'], lay: 'ranks', badge: ['Next hit blocked', 'shield'],
+      does: 'the next ordinary hit on you deals no damage.' },
     cutpurse: { look: ['trade_pockets', 'trade_pockets_b', 'trade_pockets_c'], lay: 'each',
-      does: 'goes through their pockets. Half a kill’s worth of gold, and one more chance of a find.',
-      lines: ['Pockets inside out. They will not miss the lint.', 'They cannot take it with them. You can.', 'You leave them the buttons. You are not an animal.', 'One of them had a sandwich. Had.'] },
-    ashwitch: { look: ['trade_pyre'], lay: 'one', badge: ['Embers up the sleeve', 'embers'],
-      does: 'burns them on one low fire and keeps the embers. The next ability that does harm comes twice, for the price of one.',
-      lines: ['Warm at last, all of them.', 'One fire for everybody. Wood is dear.', 'It burns low and smells of regret.', 'You keep the embers up your sleeve. It is a special sleeve.'] },
-    bonecaller: { look: ['trade_circle'], lay: 'one', badge: ['Somebody walks along', 'skull'],
-      does: 'has the biggest of them get up again. It walks along and fights until the next fight is over. If you keep no company, it leaves you its marrow instead.',
-      lines: ['The big one gets up. Only resting, it says.', 'You whistle. One of them still knows the tune.', 'It walks badly. So do you.', 'Up you get. There is work.'] },
-    flagellant: { look: ['trade_kneeler'], lay: 'one', badge: ['The last blow', 'blood'],
-      does: 'kneels and lets them have the last blow. It costs a little life, never the last of it, and the next three blows land twice as hard.',
-      lines: ['They get the last blow. You asked nicely.', 'You kneel. It hurts about as much as hoped.', 'One between them. One each would have been greedy.', 'You feel much worse. Good.'] },
-    lamplighter: { look: ['trade_candle', 'trade_candle_b', 'trade_candle_c'], lay: 'each', badge: ['Pencilled in', 'map'],
-      does: 'puts a candle beside each of them and pencils in the next floor by their light. The map is there from the start, and no trap on it catches you.',
-      lines: ['A candle each. Nobody should be dead in the dark.', 'Good light to draw by. You pencil in the next floor.', 'The next floor is on the map. The stains are wax.', 'They burn for an hour. Nobody has complained yet.'] },
-    tollkeeper: { look: ['trade_bill'], lay: 'one', badge: ['Bills out', 'scales'],
-      does: 'leaves the bill on the top one. The next elite, warden or boss to fall pays it in marrow and gold, half a kill’s worth in all. Unpaid bills add up.',
-      lines: ['You leave the bill on the top one. Somebody important will read it.', 'Itemised. The floor was extra.', 'Payable on sight, by whoever is in charge.', 'Burial not included. It says so at the bottom.'],
-      paid: ['The bill is paid. The payer will not need a receipt.', 'Settled in full, from an inside pocket.', 'Somebody had read the bill, and had it ready.'] },
+      does: 'gold worth 50% of a kill, increased chance of an item.' },
+    ashwitch: { look: ['trade_pyre'], lay: 'one', badge: ['Next ability twice', 'embers'],
+      does: 'your next damaging ability is used twice for one cost.' },
+    bonecaller: { look: ['trade_circle'], lay: 'one', badge: ['Raised dead', 'skull'],
+      does: 'the strongest rises and fights again.' },
+    flagellant: { look: ['trade_kneeler'], lay: 'one', badge: ['Double damage', 'blood'],
+      does: 'lose 4% life, next three attacks +100% damage.' },
+    lamplighter: { look: ['trade_candle', 'trade_candle_b', 'trade_candle_c'], lay: 'each', badge: ['Next floor mapped', 'map'],
+      does: 'the next floor’s map is revealed, and its traps cannot hit you.' },
+    tollkeeper: { look: ['trade_bill'], lay: 'one', badge: ['Unpaid bills', 'scales'],
+      does: 'the next elite, warden, or boss pays marrow and gold worth +25% of a kill. Up to 10 stacks.' },
     pallbearer: { look: ['trade_bier'], lay: 'one',
-      does: 'puts them all in one coffin and has a sit on the lid. It gives back 6% of a life.',
-      lines: ['They share. They will not notice.', 'You sit down on the lid. Everybody waits.', 'It is a tight fit. It always was for somebody.', 'A short rest, on people who are having a long one.'] },
-    embalmer: { look: ['trade_jar', 'trade_jar_b', 'trade_jar_c'], lay: 'each', badge: ['Everything laid out', 'vial'],
-      does: 'draws off a jar from each, writes a label, and lays the tools out again. The next fight begins with every ability ready and all the mana.',
-      lines: ['A jar each. The labels say what, not who.', 'They will keep. Longer than you will.', 'You wipe the tools and lay them out in order.', 'Best kept somewhere cool. Everywhere here is.'] },
+      does: 'restores 6% of your life.' },
+    embalmer: { look: ['trade_jar', 'trade_jar_b', 'trade_jar_c'], lay: 'each', badge: ['Abilities and mana ready', 'vial'],
+      does: 'the next fight starts with full mana and all abilities ready.' },
     resurrectionist: { look: ['trade_barrel'], lay: 'one',
-      does: 'sends the best of them up in a barrel, to the medical school. They write back what they found. You learn as much from it as from one and a half kills.',
-      lines: ['Marked as pickled fish. The school knows.', 'This way up. It hardly matters by now.', 'Off to the medical school. Somebody in there got in after all.', 'They pay by the inch. You sent a tall one.'] },
-    understudy: { look: ['trade_curtain'], lay: 'one', badge: ['In somebody’s coat', 'mask'],
-      does: 'draws a small curtain over them, takes a bow, and leaves in the coat of the largest. The next crowd takes you for one of theirs, and starts a second and a half late.',
-      lines: ['You take a bow. Nobody gets up.', 'Curtain. The coat is warm. It is best not to think about it.', 'They died well. You make a note of how.', 'You know his part now. It was mostly shouting.'] }
+      does: 'experience worth 1.5 kills.' },
+    understudy: { look: ['trade_curtain'], lay: 'one', badge: ['Next enemies start late', 'mask'],
+      does: 'the next non-boss enemies start 1.5s later.' }
   };
-  const HARM = { strike: 1, bolt: 1, nova: 1, dot: 1 }, has = id => typeof id === 'string' && Object.prototype.hasOwnProperty.call(LIST, id), told = {};
+  const HARM = { strike: 1, bolt: 1, nova: 1, dot: 1 }, has = id => typeof id === 'string' && Object.prototype.hasOwnProperty.call(LIST, id);
   MD.Trades = { tuning: T, LIST, has };
 
   /* ================================================================ where the things go */
@@ -117,7 +103,6 @@
     if (!has(api.vocation)) return null; const hero = run.hero, owed = { guard: false, rage: 0, fire: false, up: null, map: false, bills: 0, tools: false, coat: false };
     let crowd = null, who = '', things = [], fell = [], mine = false, due = null;      // crowd: which one it is going to be. mine: that is the fight going on
     const badge = (id, n) => { const b = LIST[id].badge; api.badge('trade_' + id, b[0], b[1], FOREVER); if (n) { const q = hero.buffs.find(o => o.id === 'trade_' + id); if (q) q.stacks = n; } }, drop = id => api.drop('trade_' + id);
-    function line(key, l, odds) { if (!api.live() || told[key] && !(api.wordRng() * odds < 1)) return ''; told[key] = true; return MD.Things && MD.Things.say ? MD.Things.say('trade ' + key, l, api.wordRng, l.length - 1) : l[0]; }
 
     /* the largest that is still standing. A boss has an end of his own and is nobody's to bury; at a landing he is a guest */
     function largest() {
@@ -160,7 +145,7 @@
       floor(M) {
         due = null; things = []; fell = []; mine = false; crowd = largest(); who = turn(); drop('lamplighter');
         if (owed.map && !(run.deep && run.deep.landing)) {      // what he pencilled in on the floor above
-          owed.map = false; const b = LIST.lamplighter.badge; api.addBuff('trade_lamplighter', 'On the map', b[1], FOREVER, [['trapDodge', 'add', 100]]);
+          owed.map = false; const b = LIST.lamplighter.badge; api.addBuff('trade_lamplighter', 'Floor mapped', b[1], FOREVER, [['trapDodge', 'add', 100]]);
           if (M.seen) M.cells.forEach((c, i) => { if (!c) for (let k = 0; k < 9; k++) { const j = i + (k / 3 | 0) * M.w - M.w + k % 3 - 1; if (j >= 0 && j < M.seen.length) M.seen[j] = 1; } });
         } else if (owed.map) badge('lamplighter');
         if (!crowd) return; const d = LIST[who], n = d.lay === 'one' ? 1 : T.most /* somebody may bring others */, id = M.props.reduce((a, p) => Math.max(a, +p.id || 0), 0);
@@ -170,13 +155,13 @@
         mine = !!crowd && pack.some(e => e._pack === crowd.pack);
         if (owed.tools) { owed.tools = false; drop('embalmer'); for (const a of hero.abilities) a.cd = 0; hero.mana = Math.max(hero.mana, hero.manaMax); }
         const l = owed.coat ? pack.filter(e => !e.dead && !e.boss && !e.champion) : [];      // whoever is in charge knows his people: then he keeps the coat for the next ones
-        if (l.length) { owed.coat = false; drop('understudy'); for (const e of l) e.idle = Math.max(e.idle || 0, T.late); api.emit('trade', { id: 'understudy', x: l[0]._x, y: l[0]._y, spent: true, word: 'one of theirs' }); }
+        if (l.length) { owed.coat = false; drop('understudy'); for (const e of l) e.idle = Math.max(e.idle || 0, T.late); api.emit('trade', { id: 'understudy', x: l[0]._x, y: l[0]._y, spent: true, word: 'starting late' }); }
       },
       kill(e) {
         if ((mine || crowd && e._pack === crowd.pack /* some give up before it begins: Known around here, js/exhume.js */) && !e.leaves) fell.push(e);      // whoever kneels is not dead (js/again.js)
         if (owed.bills && (e.boss || e.champion || e.elite)) {
           const n = owed.bills, f = run.floor; owed.bills = 0; drop('tollkeeper'); api.gainMarrow(cfg.marrowPerKill(f) * T.bill * n, e._x, e._y); api.gainGold(cfg.goldPerKill(f) * T.bill * n);
-          api.emit('trade', { id: 'tollkeeper', x: e._x, y: e._y, paid: n, word: 'bill paid', line: line('paid', LIST.tollkeeper.paid, 2) });
+          api.emit('trade', { id: 'tollkeeper', x: e._x, y: e._y, paid: n, word: 'bill paid' });
         }
       },
       over() {
@@ -185,14 +170,14 @@
         if (l.length) see(l); else crowd = largest();      // they were talked round, or let go: then it is the next largest
       },
       tick() {
-        if (!due) return; let left = false; for (const p of due.l) if (p.state === 'hidden') { if (run.time < p.at - 1e-9) { left = true; continue; } p.state = ''; if (!due.told) { due.told = true; api.emit('trade', { id: due.id, x: due.x, y: due.y, line: line(due.id, LIST[due.id].lines, T.word) }); } }
+        if (!due) return; let left = false; for (const p of due.l) if (p.state === 'hidden') { if (run.time < p.at - 1e-9) { left = true; continue; } p.state = ''; if (!due.told) { due.told = true; api.emit('trade', { id: due.id, x: due.x, y: due.y }); } }
         if (!left) due = null;
       },
       cast(a, echo) { if (echo || !owed.fire || run.state !== 'combat' || !HARM[a._d && a._d.kind] || !api.act().length) return; owed.fire = false; drop('ashwitch'); api.invoke(a, true); },
       blow(e, raw, info) { if (!owed.rage || info.src !== 'hero') return raw; owed.rage--; if (owed.rage) badge('flagellant', owed.rage); else drop('flagellant'); return raw * T.rage[1]; },
       bear(e, dmg, info) {
-        if (!owed.guard || info.heavy || info.again || info.blocked || !(dmg > 0)) return dmg; owed.guard = false; drop('hedgeknight');
-        api.emit('trade', { id: 'hedgeknight', x: e._x, y: e._y, spent: true, word: 'after you' }); return 0;
+        if (!owed.guard || info.heavy || info.again || info.blocked || !(dmg > 0)) return dmg; owed.guard = false; drop('hedgeknight'); info.caught = true;      // it says 'blocked', and counts as a block for his own rule (js/callings.js)
+        api.emit('trade', { id: 'hedgeknight', x: e._x, y: e._y, spent: true, word: 'blocked' }); return 0;
       }
     };
   }

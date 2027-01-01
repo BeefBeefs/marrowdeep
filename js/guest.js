@@ -60,7 +60,7 @@
 
   /* what the Hero page lists during a visit: his own sources without what does not count, and what the rule has added */
   G.shown = function (run, list) {
-    const p = BY[run.guest.id], out = list.filter(s => !(p && has(p, 'naked') && WORN.test(s.group))), add = (label, mods) => { if (mods.length) out.push({ label, group: 'This descent', mods }); };
+    const p = BY[run.guest.id], out = list.filter(s => !(p && has(p, 'naked') && WORN.test(s.group))), add = (label, mods) => { if (mods.length) out.push({ label, group: 'This run', mods }); };
     for (const slot in run.guest.worn || {}) add(MD.Items.fullName(run.guest.worn[slot]), MD.Items.mods(run.guest.worn[slot])); if (p && (has(p, 'dry') || has(p, 'blows'))) add(p.name, DRY); if (p && has(p, 'alone')) add(p.name, ALONE); for (const q of run.guest.paid || []) add('The price of a boon', q); return out;
   };
   const DRY = [['healPower', 'more', -100]], ALONE = [['ks_loneWolf', 'add', 1]];
@@ -90,9 +90,10 @@
 
     /* what he finds he puts on, if it is better than what he found before */
     if (on.naked) { st.worn = {}; st.looked = 0; }
+    const without = it => { const S = Object.assign({}, run.S); if (it) for (const m of MD.Items.mods(it)) if (MD.STATS[m[0]].unit === 'flag') S[m[0]] = 0; return S; };      // what he wears keeps the worth of its own rules
     function dress() {
       const l = run.loot.items; if (st.looked >= l.length) return; let any = false;
-      for (; st.looked < l.length; st.looked++) { const it = l[st.looked]; if (!it || !it.slot) continue; let slot = null, gain = 0; for (const q of MD.Items.equipSlots(it)) { const g = MD.Items.score(it, run.S) - MD.Items.score(st.worn[q], run.S); if (g > gain) { gain = g; slot = q; } } if (!slot) continue; st.worn[slot] = it; any = true; api.badge('worn', 'You put it on', it.icon || 'chest', 3); }
+      for (; st.looked < l.length; st.looked++) { const it = l[st.looked]; if (!it || !it.slot) continue; let slot = null, gain = 0; for (const q of MD.Items.equipSlots(it)) { const g = MD.Items.score(it, run.S) - MD.Items.score(st.worn[q], without(st.worn[q])); if (g > gain) { gain = g; slot = q; } } if (!slot) continue; st.worn[slot] = it; any = true; api.badge('worn', 'Equipped', it.icon || 'chest', 3); }
       if (!any) return; const up = Math.floor(run.S.revives), full = hero.flask.max; run.setSources(api.sources.concat(Object.values(st.worn).map(MD.Items.mods), MD.Items.setMods(Object.values(st.worn)).map(s => s.mods)));
       hero.revives += Math.max(0, Math.floor(run.S.revives) - up); hero.flask.n += Math.max(0, hero.flask.max - full);      // as with a boon: what comes in whole pieces is there at once
     }

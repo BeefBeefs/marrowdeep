@@ -17,7 +17,7 @@
 .m-odds{grid-row:1;grid-column:3;display:flex;flex-direction:column;align-items:flex-end;gap:2px;width:max-content;min-width:48px;max-width:150px} .m-odds b{color:#fff3dc} .m-odds small{color:#c3ab9a}
 .m-good{color:var(--glow)} .m-bad{color:#ef8168} .m-lock{color:var(--dim);font-style:italic}
 .m-card .m-said{color:#c3ab9a} .m-card .m-out{margin-top:3px} .m-card .m-out.m-good{color:var(--glow)} .m-card .m-out.m-bad{color:#ef8168} .m-end{align-self:center} .m-end p{color:var(--bone)}
-.m-end ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:3px} .m-end li{animation:m-in .25s both;animation-delay:calc(var(--i)*70ms + 80ms)}
+.m-end ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:3px} .m-end ul:first-child{margin-top:0} .m-end:empty{display:none} .m-end:not(:has(p)){align-self:start} .m-card.done footer{align-self:end} .m-end li{animation:m-in .25s both;animation-delay:calc(var(--i)*70ms + 80ms)}
 .m-card footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center} .m-card footer .auto{margin-left:auto}
 .m-card.tight .m-picks{gap:5px} .m-card.tight .m-pick{padding-block:7px 6px;gap:1px 12px}
 .meet.fast *{animation:none}

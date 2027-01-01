@@ -14,7 +14,7 @@
     const top = el('d-head', box, 'header'), dial = el('d-dial', top), words = el('d-words', top), foot = el('d-cards', box) && el('d-foot', box, 'footer'); dial.setAttribute('aria-hidden', 'true');
     const press = (name, role, tip) => { const b = el('pxbtn', foot, 'button'); b.type = 'button'; b.dataset.h = name; if (role) b.setAttribute('role', role); if (tip) b.dataset.tip = tip; b._say = el('vh', b, 'span'); return b; };
     N = { box, top, dial, feet: foot, title: el('d-title', words, 'h3'), line: el('d-line', words, 'p'), count: el('d-count', top, 'span'), cards: box.querySelector('.d-cards'),
-      pause: press('pause'), reroll: press('reroll'), keep: press('keepboon', 'checkbox', '<p>The boon you take is turned on in your priority list.</p>'), auto: press('autodraft', 'switch', '<p>A boon on your priority list is taken after 1 second.</p>') };
+      pause: press('pause'), reroll: press('reroll'), keep: press('keepboon', 'checkbox', '<p>The boon you take is turned on in your priority list.</p>'), auto: press('autodraft', 'switch', '<p>A boon on your priority list is taken after 1s.</p>') };
     N.count._say = el('vh', N.count, 'span'); N.cards.addEventListener('scroll', more, { passive: true }); N.line.setAttribute('role', 'status'); const sum = host.querySelector('.h-sum'); host.insertBefore(box, sum); shown = null;
     new ResizeObserver(() => { size.w = host.clientWidth; size.h = host.clientHeight; }).observe(host); size.w = host.clientWidth; size.h = host.clientHeight; return true;
   }
@@ -23,13 +23,15 @@
   const slim = () => size.w < 480 || size.h < 400, boon = id => (MD.DATA.boons && MD.DATA.boons[id]) || { name: id, icon: 'star', rarity: 0, mods: [] }, rare = b => MD.RARITIES[b.rarity] || MD.RARITIES[0];
   const taken = run => { let n = 0; for (const k in run.boons) n += run.boons[k]; const c = MD.Meta && MD.Meta.save && MD.Meta.save.counters; return Math.max(n, (c && c.boonsTaken) || 0); };      // the counter runs up to a second late
   const stopped = () => !!(MD.App && MD.App.paused);
-  const yours = d => (d.mine && d.choices[d.will] ? d.will : -1);
+  const next = d => (!offer(d) && !d.wait && d.choices[d.will] ? d.will : -1);      // the card the clock will take. None while the board waits for a reroll (js/sim.js, draft.wait)
+  /* js/sim.js sets the clock. Only here it gets longer, once, for somebody who sees the cards: and not before a board that rerolls itself has come to rest */
+  function calm(run, d) { if (d._seen === true) return; d._seen = d.wait ? 1 : true; if (d.wait || d.quick || run.autoDraft) return; if (taken(run) < FIRST_BOONS) d.t = d.max = FIRST_READ; else if (d.t < 2) d.t = d.max = MD.cfg.draftTimeout; }
 
   /* S: the numbers of whoever is choosing. A line that is full for him is dimmed and says so in the words of the tree (js/boons.js, limit), once for two that stand together */
   const why = (m, S) => (m && S && MD.Boons && MD.Boons.limit ? MD.Boons.limit(m, S) : '');
   X.mods = (b, n, S) => (b.mods || []).length || b.says ? '<ul class="mods">' + (b.says ? '<li class="good">' + esc(b.says) + '</li>' : '') + MD.Stats.scale(b.mods, n || 1).map((m, i) => { const q = MD.STATS[m[0]] && MD.STATS[m[0]].unit === 'flag' ? b.mods[i] : m, w = why(q, S), h = MD.Stats.html([q]); return !w ? h : (/^Already/.test(w) ? h.replace(/class="\w+"/, 'class="full"') : h) + (/^Already/.test(w) && w === why(b.mods[i + 1], S) ? '' : '<li class="full why">' + w + '</li>'); }).join('') + '</ul>' : '';
   /* a card that wants company shows the two it has found: small pictures on a line of their own */
-  const leans = (id, run) => { const l = MD.Boons && MD.Boons.leans ? MD.Boons.leans(id, run) : []; return l.length ? '<span class="d-lean"><span class="d-two" aria-hidden="true">' + l.map(o => MD.UI.icon(boon(o).icon, 20, rare(boon(o)).color)).join('') + '</span><span class="d-why">You have 2 of this kind</span></span>' : ''; };
+  const leans = (id, run) => { const l = MD.Boons && MD.Boons.leans ? MD.Boons.leans(id, run) : []; return l.length ? '<span class="d-lean"><span class="d-two" aria-hidden="true">' + l.map(o => MD.UI.icon(boon(o).icon, 20, rare(boon(o)).color)).join('') + '</span><span class="d-why">You have more than one of this kind</span></span>' : ''; };
   /* what somebody else offers: what it does stands where a boon has its numbers */
   function offered(b, i) {
     return '<button type="button" class="d-card other" data-h="boon" data-i="' + i + '" style="--c:' + esc(b.color || PLAIN) + ';--i:' + i + '"><span class="d-icon">' + MD.UI.icon(b.icon || 'star', 40, b.color || PLAIN) + '</span><span class="d-name">' + esc(b.name) + '</span>' + X.mods(b, 1) + (b.desc ? '<span class="d-does">' + esc(b.desc) + '</span>' : '') + (b.line ? '<span class="d-desc">' + esc(b.line) + '</span>' : '') + '<kbd>' + (i + 1) + '</kbd></button>';
@@ -41,7 +43,7 @@
   }
   function deal(run, d) {
     const again = !!shown && X.up, held = again && N.cards.contains(doc.activeElement);
-    if (!d._seen) { d._seen = true; if (!d.quick && !run.autoDraft) { if (taken(run) < FIRST_BOONS) d.t = d.max = FIRST_READ; else if (d.t < 2) d.t = d.max = MD.cfg.draftTimeout; } }
+    if (d.wait) d.t = d.max;      // the card taken before it was still up
     shown = { d, key: d.choices.join(), max: Math.max(0.1, d.max || 0, d.t) }; wet = again ? 0.15 : 0; N.box.classList.remove('closing'); N.box.classList.toggle('hand', d.of > 1); N.box.setAttribute('aria-label', offer(d) ? d.reason || 'Choose one' : 'Choose a boon');
     N.cards.className = 'd-cards n' + d.choices.length; N.cards.innerHTML = d.choices.map((id, i) => card(id, i, run, d)).join(''); show(true); N.cards.scrollTop = 0;
     N.cut = N.head = N.foot = N.fit = ''; if (held && N.cards.firstChild) N.cards.firstChild.focus({ preventScroll: true });
@@ -50,19 +52,19 @@
   /* ---------- what changes while the cards lie there ---------- */
   const say = (n, t) => { n.textContent = t; n._words = ''; n.style.width = n.style.height = ''; };
   function head(d) {
-    const held = stopped(), w = held ? -1 : yours(d), mine = offer(d), left = mine && d.choices.length > 1 && cardOf(d, d.choices[d.will]).name, title = mine ? d.reason || 'Choose one' : d.reason === 'start' ? 'Starting boons' : d.reason === 'second' ? 'Second boon' : d.of > 1 ? 'Choose a boon' : { boss: 'Boss reward', level: 'Choose a boon' }[d.reason] || 'Choose a boon';
-    const line = held ? 'Paused.' : mine ? left ? (d.quick ? 'Automatic: ' : 'When time runs out: ') + left + '.' : '' : w < 0 ? ((MD.Meta.save.counters.boonsTaken || 0) < 5 ? 'Boons last until the descent ends.' : '') : (d.quick ? 'Automatic: ' : 'When time runs out: ') + boon(d.choices[w]).name + '.', count = d.of > 1 ? d.n + ' of ' + d.of : '', key = [title, line, count, N.cut].join('|'); if (N.head === key) return; N.head = key;
+    const held = stopped(), w = held ? -1 : next(d), label = w < 0 ? '' : d.mine ? 'Your choice' : 'Best fit', mine = offer(d), left = mine && d.choices.length > 1 && cardOf(d, d.choices[d.will]).name, title = mine ? d.reason || 'Choose one' : d.reason === 'start' ? 'Starting boons' : d.reason === 'lamp' ? 'Extra boon' : d.reason === 'second' ? 'Second boon' : d.of > 1 ? 'Choose a boon' : { boss: 'Boss reward', level: 'Choose a boon' }[d.reason] || 'Choose a boon';
+    const line = held ? 'Paused.' : mine ? left ? (d.quick ? 'Automatic: ' : 'When time runs out: ') + left + '.' : '' : d.wait ? 'No preferred boon. Rerolling.' : w < 0 ? '' : (!d.mine && (MD.Meta.save.counters.boonsTaken || 0) < 5 ? 'Boons last an entire run. ' : '') + (d.quick ? 'Automatic: ' : 'When time runs out: ') + boon(d.choices[w]).name + '.', count = d.of > 1 ? d.n + ' of ' + d.of : '', key = [title, line, count, label, N.cut].join('|'); if (N.head === key) return; N.head = key;
     const P = MD.PixelUI, k = slim() ? 1.5 : 2; N.count.hidden = !count; if (count) { N.count._say.textContent = count; P.button(N.count, { label: count, tone: 'bone', seed: 72, k, pad: 12 }); }
     const side = N.count.offsetTop > N.dial.offsetTop + N.dial.offsetHeight - 2, room = Math.max(120, (count ? N.top : N.box).clientWidth - (count ? 0 : 24) - (side ? Math.max(N.dial.offsetWidth, N.count.offsetWidth) : N.dial.offsetWidth + (count ? N.count.offsetWidth + 14 : 0)) - 15);      // side: upright, the counter hangs under the clock
     if (N.title.textContent !== title || !N.title._ink) say(N.title, title); if (N.line.textContent !== line || !N.line._ink) say(N.line, line);
     N.line.classList.toggle('mine', w >= 0 || held); P.words(N.title, { face: 'tall', k, room, snug: true }); P.words(N.line, { k, room, snug: true });
-    [...N.cards.children].forEach((c, i) => mark(c, i === yours(d) ? 'Your choice' : ''));
+    [...N.cards.children].forEach((c, i) => mark(c, i === w ? label : ''));
   }
   function foot(run, d) {
     const p = prefs(), mine = offer(d), held = stopped(), keep = !!p.rememberBoon, auto = !!p.autoDraft, can = MD.Boons && MD.Boons.knack ? MD.Boons.knack() : !!(run.S && run.S.boonRecall > 0), left = d.rerolls | 0, key = [keep, auto, can, left, mine, held, N.cut].join(); if (N.foot === key) return; N.foot = key; N.reroll.hidden = mine || !left; N.auto.hidden = mine || !can; N.keep.hidden = mine;
     const P = MD.PixelUI, put = (b, label, o) => { b._say.textContent = label; P.button(b, Object.assign({ label, k: 2 }, o)); }, tick = (b, label, on, seed) => { b.setAttribute('aria-checked', String(on)); put(b, label, { mark: on ? 'tick' : 'box', tone: on ? 'lit' : 'wood', seed }); };
-    N.pause._say.textContent = held ? 'Carry on' : 'Pause'; P.board(N.pause, { mark: held ? 'play' : 'pause', tone: held ? 'bone' : 'wood', seed: 74, k: 2 }); if (mine) return;      // beside the other boards: the clock in the head can be stopped to read
-    if (left) put(N.reroll, 'Reroll, ' + left + ' left', { tone: 'wood', seed: 70 }); tick(N.keep, 'Remember my choice', keep, 71); if (can) tick(N.auto, 'Take my choice at once', auto, 73);
+    N.pause._say.textContent = held ? 'Continue' : 'Pause'; P.board(N.pause, { mark: held ? 'play' : 'pause', tone: held ? 'bone' : 'wood', seed: 74, k: 2 }); if (mine) return;      // beside the other boards: the clock in the head can be stopped to read
+    if (left) put(N.reroll, 'Reroll, ' + left + ' left', { tone: 'wood', seed: 70 }); tick(N.keep, 'Remember my choice', keep, 71); if (can) tick(N.auto, 'Use my choice instantly', auto, 73);
   }
   /* letters first, since they decide how tall a card is, then the frames */
   function dress(d) {
@@ -106,8 +108,8 @@
     if (!build()) return; const d = run && !run.ended && run.draft || null; if (X.wait > 0) { if (run && !run.ended && MD.App && MD.App.holding > 0) return; X.wait = d || !run || run.ended ? 0 : X.wait - dt; } if (wet > 0) wet -= dt;
     if (out) { out.t -= dt; if (d && !out.more) { out.more = true; N.box.classList.remove('closing'); } if (out.run === run && !run.ended && out.t > 0) return; gap = out.run === run && out.more ? GAP : 0; out = null; }
     if (!d) { if (gap > 0 && run && !run.ended && run.state === 'walk') { if (!(MD.App && MD.App.paused)) gap -= dt; return; } return clear(); }      // the next card of a hand is a step of the dungeon away
-    gap = 0; if (!shown || shown.d !== d || shown.key !== d.choices.join()) deal(run, d);
-    if (d.quick && shown.max > 2) shown.max = Math.max(0.1, d.max < 2 ? d.max : 1.2); else if (d.t > shown.max) shown.max = d.t;
+    gap = 0; calm(run, d); if (!shown || shown.d !== d || shown.key !== d.choices.join()) deal(run, d);
+    if ((d.quick || d.wait) && shown.max > 2) shown.max = Math.max(0.1, d.max < 2 ? d.max : 1.2); else if (d.t > shown.max) shown.max = d.t;
     dress(d); head(d); foot(run, d); MD.PixelUI.dial(N.dial, d.t / shown.max, Math.max(0, Math.ceil(d.t)), slim() ? 1.5 : 2); fit();
   };
   X.reset = function () { X.wait = 0; clear(); };

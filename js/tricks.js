@@ -55,7 +55,7 @@
     }
 
     /* it came off */
-    function done(w, word) { w.e.did = (w.e.did || 0) + 1; const t = T[w.id]; api.emit('trick', { id: w.id, uid: w.e.uid, word: word || t.word, line: t.first }); }
+    function done(w, word) { w.e.did = (w.e.did || 0) + 1; const t = T[w.id]; api.emit('trick', { id: w.id, uid: w.e.uid, word: word || t.word }); }
     const others = (w, f) => api.act().filter(o => o !== w.e && (!f || f(o)));
     const great = e => e.boss || e.champion || e.office || e._pace || e.errand;
     const open = (x, y) => { const M = api.map(); return M.cells[Math.floor(y) * M.w + Math.floor(x)] === 0; };

@@ -1,15 +1,13 @@
 /* Marrowdeep, things on the floor: which trap lies where, what the box is and what is in it, and what stands in the rooms with nothing in them.
    Hangs on to a descent through the joint of js/sim.js (MD.Extras). Words and odds are in js/data/things.js, pictures in js/gfx/things-art.js, sounds in js/audio.js.
    On props: trap and lid say what it is, look is the picture as it is now, odd is a box that behaves ('asleep' | 'locked' | 'two'), sight the row in T.sights.
-   Whatever has an effect is thrown when the floor is made, watched or not; words are only looked for when somebody reads them. */
+   Whatever has an effect is thrown when the floor is made, watched or not. */
 (function (root) {
   'use strict';
   const MD = root.MD, T = MD.DATA && MD.DATA.things, X = MD.Things = {}; if (!T) return;
   const cfg = MD.cfg, UP = '_up', OPEN = '_open';
 
   X.area = biome => { const b = MD.DATA.biomes && MD.DATA.biomes[biome]; return b && T.areas[b.id] || T.nowhere; };
-  /* half of the time something of the place, where it has one */
-  X.inside = (biome, rng) => { const own = X.area(biome)[2]; return own && rng() < 0.5 ? own : ''; };
   X.voice = p => (p && T.traps[p.trap] || {}).voice || ''; X.stuff = p => (p && T.lids[p.lid] || {}).stuff || 'wood';
   /* the picture it will turn into, so that it can be painted before it is needed */
   X.after = p => (!p || !p.look ? null : p.lid ? 'lid_' + p.lid + OPEN : p.trap ? 'trap_' + p.trap + UP : p.box ? p.box + OPEN : null);
@@ -17,7 +15,7 @@
   X.sightOf = (seed, floor, j) => (((seed >>> 0) % 40 + floor * 3 + j) * 11) % T.sights.length;
 
   function attach(run, api) {
-    const { rng, wordRng } = api; let held = null, inside = null;      // held: { p, e } a locked box and who has the key. inside: the box somebody has just climbed out of
+    const { rng } = api; let held = null, inside = null;      // held: { p, e } a locked box and who has the key. inside: the box somebody has just climbed out of
     const opened = p => { if (p.lid) p.look = 'lid_' + p.lid + OPEN; }, tell = (what, p) => api.emit('sight', { x: p.x, y: p.y, id: p.id, prop: p, what, title: T.say[what][0], sub: T.say[what][1], word: T.say[what][0] });
     const pay = (p, why) => { opened(p); p.told = why; api.openChest(p); };
     const settle = why => { const h = held; held = null; if (h.e.wears === 'key') h.e.wears = ''; if (h.e.word === T.say.key) h.e.word = ''; pay(h.p, why); };
@@ -70,7 +68,7 @@
         if (kind === 'trap') { const t = T.traps[p.trap]; if (!t) return null; const over = ev ? ev.dodged : p.state === 'dodged'; return { sub: '', word: over ? '' : t.word }; }
         if (kind === 'secret') return { title: 'A hidden cache', sub: '' };
         if (kind !== 'chest') return null; const w = T.say[p.told]; if (w) return { title: w[0], sub: w[1] };
-        const x = X.inside(run.biome, wordRng); return { title: p.told === 'heavy' ? T.cards.heavy.name : (T.lids[p.lid] || T.lids.chest).name, sub: (p.rich ? T.rich : T.gold) + (x ? ', and ' + x : '') };
+        return { title: p.told === 'heavy' ? T.cards.heavy.name : (T.lids[p.lid] || T.lids.chest).name, sub: p.rich ? T.rich : T.gold };
       }
     };
   }

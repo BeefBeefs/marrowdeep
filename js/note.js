@@ -9,7 +9,7 @@
 (function (root) {
   'use strict';
   const MD = root.MD, M = MD.Meta, E = MD.Endgame, N = MD.Note = {};
-  N.LINE = 'If somebody knocks, be kind. It may be me.'; N.MAX = 60; const UNITS = 240;      // and no more than this however the letters are put together
+  N.LINE = 'I was here.'; N.MAX = 60; const UNITS = 240;      // and no more than this however the letters are put together
 
   /* ================= the line ================= */
   const seg = typeof Intl === 'object' && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null, FLAG = /^\p{RI}$/u, TAIL = /^[\p{M}\p{Emoji_Modifier}\u200d\u{e0020}-\u{e007f}]$/u;
