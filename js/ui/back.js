@@ -45,6 +45,9 @@
     if (!m.hidden && !U.up || MD.Cutscene.playing) { timer = setTimeout(show, 300); return; }      // something else is being asked, or shown: after that
     draw(waiting); waiting = null;
   }
+  /* marks a box whose text goes on below its edge */
+  U.deep = (el, body) => { const deep = () => el.classList.toggle('deep', body.scrollHeight > body.clientHeight + 2 && body.scrollTop + body.clientHeight < body.scrollHeight - 2); body.addEventListener('scroll', deep, { passive: true }); new ResizeObserver(deep).observe(body); body.scrollTop = 0; deep(); };
+  U.next = show;                                          // what lay in front of it has just been put away
   const go = (to, id) => { const f = () => { MD.UI.go(to, id); const A = MD.App; if (A.autoIn != null && A.autoIn < 12) A.autoIn = 12; }; if (!MD.Guide.before(f, to)) f(); }, down = () => { const A = MD.App; if (A.risen) A.close(); else if (!MD.Guide.before(A.descend)) A.descend(); };
   function draw(f) {
     const A = MD.App, s = save(), r = f.r, L = U.learned(f.was), T = grown(f.was), marrow = f.marrow + (r ? r.marrow : 0), gold = f.gold + (r ? r.gold : 0), say = [], li = (i, c, t) => say.push('<li>' + icon(i, c) + '<span>' + esc(t) + '</span></li>');
@@ -72,7 +75,7 @@
       (f.finds.length ? '<ul class="bk-finds">' + f.finds.map(find).join('') + '</ul>' : '') + (say.length ? '<ul class="h-news">' + say.join('') + '</ul>' : '') + (lamp ? '<div class="bk-lamp">' + lamp + '</div>' : '') });
     const el = box.el, body = el.querySelector('.body'), acts = el.querySelector('.acts'); body.tabIndex = -1;
     m.onclick = null;                                       // a press beside it is not an answer
-    el.addEventListener('click', e => { if (performance.now() - at < DEAF && e.detail) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+    el.addEventListener('click', e => { if (performance.now() - at < DEAF && (e.detail || e.isTrusted)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); el.addEventListener('keydown', e => { if (e.repeat && /^(Enter| )$/.test(e.key)) e.preventDefault(); }, true);      // nor is a key still held down from the box before
     const shut = fn => { clearInterval(tick); if (told === f) { U.up = false; told = null; } if (el.isConnected) box.close(); if (fn) fn(); }, press = (label, main, fn) => { const b = doc.createElement('button'); b.type = 'button'; b.className = 'btn' + (main ? ' primary' : ''); b.textContent = label; b.onclick = () => shut(fn); acts.append(b); return b; };
     const o = el.querySelector('[data-oil]'); if (o) o.onclick = () => shut(() => go('tree', o.dataset.oil));
     const q = el.querySelector('[data-boons]'); if (q) q.onclick = () => shut(() => go('boons'));
@@ -87,7 +90,7 @@
     };
     /* gone without a button: Escape, or another box in its place */
     const tick = setInterval(() => { if (!el.isConnected) return shut(); ask(); }, 200); ask(); acts.querySelector('.primary').focus({ preventScroll: true });
-    if (run) el.dataset.run = 1; const deep = () => el.classList.toggle('deep', body.scrollHeight > body.clientHeight + 2 && body.scrollTop + body.clientHeight < body.scrollHeight - 2); body.addEventListener('scroll', deep, { passive: true }); new ResizeObserver(deep).observe(body); body.scrollTop = 0; deep();
+    if (run) el.dataset.run = 1; U.deep(el, body);
   }
   /* a descent that was under way when he fell asleep stands still until he has read, unless he lets it run by itself */
   U.holds = () => U.up && !!box && box.el.isConnected && !!box.el.dataset.run && !save().prefs.autoDescend;

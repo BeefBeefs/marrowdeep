@@ -129,7 +129,7 @@ body.tree-full #toasts{bottom:76px;left:12px}
 
 /* the title box of a new game: what is new (js/data/patch.js) */
 .sheet.news{display:flex;flex-direction:column;overflow:hidden} .sheet.news>h2{flex:none;text-align:center;margin-bottom:2px} .sheet.news .body{flex:0 1 auto;min-height:0;overflow:hidden auto} .sheet.news h3{margin:0 0 10px;text-align:center;font-size:calc(17px*var(--ts));color:var(--dim)}
-.sheet.news dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:0;line-height:1.3} .sheet.news dt{color:var(--glow);font-weight:700} .sheet.news dd{margin:0} .sheet.news .acts{flex:none;justify-content:center;margin-top:14px} .sheet.news .acts .btn{min-width:calc(var(--u)*64)}
+.sheet.news dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:0;line-height:1.3} .sheet.news dt{color:var(--glow);font-weight:700} .sheet.news dd{margin:0} .sheet.news dl+h3{margin-top:18px} .sheet.news.deep .acts{border-top:var(--u) solid #5d4033;padding-top:10px;margin-top:0} .sheet.news .acts{flex:none;justify-content:center;margin-top:14px} .sheet.news .acts .btn{min-width:calc(var(--u)*64)}
 @media(max-width:479px){.sheet.news{padding:18px 16px 16px} .sheet.news dl{grid-template-columns:1fr;gap:0} .sheet.news dd{margin:0 0 7px}}
 @media(max-width:343px){.sheet.news>h2{font-size:var(--t1)}}
 

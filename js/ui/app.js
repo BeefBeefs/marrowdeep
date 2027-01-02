@@ -79,7 +79,7 @@
       m.onclick = e => { if (e.target === m && !o.sticky) close(); };
       m.onkeydown = e => {
         if (e.key === 'Escape' && !o.sticky) close();
-        if (e.key === 'Tab') { const f = [...m.querySelectorAll('button,input,textarea,select,a[href]')], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); }
+        if (e.key === 'Tab') { const f = [...m.querySelectorAll('button,input,textarea,select,a[href],[tabindex="0"]')], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); }
       };
       (m.querySelector('.primary') || m.querySelector('button')).focus({ preventScroll: true }); return { close, el: m.querySelector('.sheet') };
     },
@@ -295,7 +295,7 @@
     const done = (how, shot) => { staged = false; if (how === 'away') { from = shot; if (k !== 'cut-note') App.autoIn = null; return; } from = 0; if (MD.Note && k !== 'cut-credits') MD.Note.told(); MD.Meta.save.seenTips[k] = 1; MD.Endgame.told(); MD.Meta.persist(true); curtain(); };
     staged = true; if (k !== 'cut-credits') MD.Cutscene.play('ending', done, k === 'cut-note', from); else MD.Cutscene.credits(done);
   }
-  function after() { const f = later, o = owed; later = null; owed = 0; if (o > 5 || left && !document.hidden) welcome(o); if (!run && (App.summary || App.risen)) App.autoIn = MD.Meta.save.prefs.autoDescend && !stuck ? Math.max(o > AWAY ? PAUSE : 0, restFor()) : null; if (f) f(); }
+  function after() { const f = later, o = owed; later = null; owed = 0; if (f && f.first) f.first(); if (o > 5 || left && !document.hidden) welcome(o); if (!run && (App.summary || App.risen)) App.autoIn = MD.Meta.save.prefs.autoDescend && !stuck ? Math.max(o > AWAY ? PAUSE : 0, restFor()) : null; if (f) f(); }
   /* who it was that killed him, for the credits. A save from before this was counted starts with the last twenty */
   function tally(s) {
     if (!s || !s.by || s.stale || !s.by.id) return; const c = MD.Meta.save.counters, add = id => { c['by_' + id] = (c['by_' + id] || 0) + 1; };
@@ -467,7 +467,7 @@
     // a vocation usually opens at the moment of death: say so on the way back down, not on top of the tombstone
     B.on('unlock', d => (d.kind === 'vocation' && (!run || run.ended) ? o => held.push(o) : App.toast)({ keep: true, told: true, icon: d.kind === 'ability' ? 'burst' : 'key', title: d.name || d.id, text: d.kind === 'vocation' ? 'New vocation' : d.kind === 'ability' ? 'Ability learned' : 'Unlocked', color: '#63d3b4', time: 5000 }));
     // finds are announced by the HUD's own banner
-    B.on('change', d => { badgeT = 0; stir(); if (d && /^(prefs|import|restore|wipe)$/.test(d.what || '')) legible(); if (d && /^(import|restore)$/.test(d.what || '')) MD.Guide.settle(); if (d && /import|restore|wipe|tabs/.test(d.what || '')) paintTabs(); if (App.tab === 'tree' && d && /tree|marrow|import|restore|bury|exhume|funeral|plan|wipe/.test(d.what || '')) MD.TreeView.refresh(); });
+    B.on('change', d => { badgeT = 0; stir(); if (d && /^(prefs|import|restore|wipe)$/.test(d.what || '')) legible(); if (d && /^(import|restore)$/.test(d.what || '')) MD.Guide.settle(); if (d && /^(import|restore|wipe)$/.test(d.what || '')) noted(); if (d && /import|restore|wipe|tabs/.test(d.what || '')) paintTabs(); if (App.tab === 'tree' && d && /tree|marrow|import|restore|bury|exhume|funeral|plan|wipe/.test(d.what || '')) MD.TreeView.refresh(); });
   }
 
   /* what Settings says about reading. Colours of loot are looked up as they are drawn, see MD.rarityColor */
@@ -488,7 +488,12 @@
     box('#0e080b', 0, 0, 11, 10); box('#63d3b4', 1, 1, 9, 8); box('#a6f0da', 1, 1, 9, 1); box('#2f8b75', 1, 8, 9, 1); ['.......#', '......##', '#....##.', '##..##..', '.####...', '..##....'].forEach((r, y) => [...r].forEach((q, x) => { if (q === '#') box('#0d2a24', 1 + x, 2 + y, 1, 1); })); put('--px-worn', c.toDataURL());
   }
   /* what is new, for the title box (js/data/patch.js) */
-  const patchNotes = () => { const p = (MD.DATA.patch || [])[0]; return p ? '<h3>Patch notes ' + MD.esc(p.v) + '</h3><dl>' + p.lines.map(l => '<dt>' + MD.esc(l[0]) + '</dt><dd>' + MD.esc(l[1]) + '</dd>').join('') + '</dl>' : ''; };
+  /* what is new. save.seenTips.patch: how many sets of js/data/patch.js he has had before him. Sets are only ever added, so whatever is beyond that number is new to him */
+  const SETS = () => MD.DATA.patch || [], unread = () => Math.max(0, SETS().length - (MD.Meta.save.seenTips.patch || 0)), noted = () => { MD.Meta.save.seenTips.patch = SETS().length; MD.Meta.persist(); };
+  const patchNotes = n => SETS().slice(0, n).map(p => '<h3>Patch notes ' + MD.esc(p.v) + '</h3><dl>' + p.lines.map(l => '<dt>' + MD.esc(l[0]) + '</dt><dd>' + MD.esc(l[1]) + '</dd>').join('') + '</dl>').join('');
+  const scrolls = m => { const b = m.el.querySelector('.body'); b.tabIndex = 0; b.setAttribute('aria-label', 'Patch notes'); MD.BackUI.deep(m.el, b); };       // can be scrolled without a mouse
+  /* a version he has not played yet: its notes lie over the stone, once, and whatever BackUI has to tell waits until they are put away */
+  function news() { const n = unread(); if (!n || $('modal').querySelector('.news')) return; scrolls(App.modal({ title: 'Marrowdeep', sticky: true, cls: 'news', html: patchNotes(n), actions: [{ label: 'Continue', primary: true, fn: () => { noted(); MD.BackUI.next(); } }] })); }
   const bootStep = (p, msg) => { $('bootfill').style.width = p + '%'; $('bootmsg').textContent = msg; return new Promise(r => setTimeout(r, 16)); };
   async function boot() {
     if (MD.Rescue && MD.Rescue.check()) return;              // a piece is missing: not one step, or the save would be tidied by a game that does not know all of it
@@ -521,12 +526,13 @@
       setInterval(background, 1000);
       seenAt = Date.now(); requestAnimationFrame(t => { lastT = t; frame(t); }); $('boot').classList.add('gone'); setTimeout(() => $('boot').remove(), 700);
       const s = MD.Meta.save; if (document.hidden) left = MD.BackUI.look();
-      if (!s.runs) App.modal({
-        title: 'Marrowdeep', sticky: true, cls: 'news', html: patchNotes(),
-        actions: [{ label: 'Go down', primary: true, fn: () => MD.NameUI.first(() => MD.Cutscene.once('intro', () => App.descend())) }]
-      });
+      if (!s.runs) scrolls(App.modal({
+        title: 'Marrowdeep', sticky: true, cls: 'news', html: patchNotes(1),
+        actions: [{ label: 'Go down', primary: true, fn: () => { noted(); MD.NameUI.first(() => MD.Cutscene.once('intro', () => App.descend())); } }]
+      }));
       else {
-        const sec = MD.Meta.awaySeconds(), was = MD.BackUI.look(), long = sec > AWAY, r = long ? MD.Meta.offline(sec) : nap(sec), steps = long && r ? settle() : 0; MD.Meta.here(); let said = false; const c = MD.Meta.caught; if (c && c.some(x => x.length)) setTimeout(() => App.toast({ icon: 'quill', time: 12000, full: true, keep: true, title: 'Unlocked earlier', text: [c[0].length ? (c[0].length > 1 ? 'New vocations: ' : 'New vocation: ') + c[0].join(', ') + '.' : '', c[1].length ? (c[1].length > 1 ? 'New abilities: ' : 'New ability: ') + c[1].join(', ') + '.' : ''].filter(Boolean).join(' ') }), 4000); const l = MD.Meta.limboReport; const down = () => { if (unspent(s)) rise(); else graveside(l && !l.stale ? l : null, sec, long ? r : null); if (long && r) said = box({ was, sec, r, steps, closed: true, limbo: l && (l.marrow > 0 || l.sigils > 0) ? l : null }); lost(); }; function lost() { if (!said && App.summary !== l && l && (l.marrow > 0 || l.sigils > 0)) App.toast({ icon: 'marrow', color: '#f3d9b8', title: 'Last run ended early', keep: true, full: l.sigils > 0, text: '+' + MD.fmt(l.marrow) + ' marrow' + (l.sigils > 0 ? ' and +' + MD.fmt(l.sigils) + (l.sigils === 1 ? ' sigil' : ' sigils') : '') + ' from floor ' + l.floor + (l.where || '') }); }
+        const sec = MD.Meta.awaySeconds(), was = MD.BackUI.look(), long = sec > AWAY, r = long ? MD.Meta.offline(sec) : nap(sec), steps = long && r ? settle() : 0; MD.Meta.here(); let said = false; const c = MD.Meta.caught; if (c && c.some(x => x.length)) setTimeout(() => App.toast({ icon: 'quill', time: 12000, full: true, keep: true, title: 'Unlocked earlier', text: [c[0].length ? (c[0].length > 1 ? 'New vocations: ' : 'New vocation: ') + c[0].join(', ') + '.' : '', c[1].length ? (c[1].length > 1 ? 'New abilities: ' : 'New ability: ') + c[1].join(', ') + '.' : ''].filter(Boolean).join(' ') }), 4000); const l = MD.Meta.limboReport; const down = () => { if (unspent(s)) rise(); else graveside(l && !l.stale ? l : null, sec, long ? r : null); news(); if (long && r) said = box({ was, sec, r, steps, closed: true, limbo: l && (l.marrow > 0 || l.sigils > 0) ? l : null }); lost(); }; function lost() { if (!said && App.summary !== l && l && (l.marrow > 0 || l.sigils > 0)) App.toast({ icon: 'marrow', color: '#f3d9b8', title: 'Last run ended early', keep: true, full: l.sigils > 0, text: '+' + MD.fmt(l.marrow) + ' marrow' + (l.sigils > 0 ? ' and +' + MD.fmt(l.sigils) + (l.sigils === 1 ? ' sigil' : ' sigils') : '') + ' from floor ' + l.floor + (l.where || '') }); }
+        down.first = news;      // after an ending the notes come before the word about the absence too
         if (due()) curtain(down); else down();
       }
       if (MD.Meta.recovered) App.toast({ icon: 'quill', color: '#ef8168', keep: true, full: true, time: 12000, title: 'Your save could not be read', text: 'An older copy was loaded.' });

@@ -1,4 +1,4 @@
-/* What is new, newest first. The title box of a new game (js/ui/app.js) shows the first set. v: version, lines: [what it is about, one or two plain sentences]. For the next version put a new set on top. */
+/* What is new, newest first. The title box of a new game (js/ui/app.js) shows the first set, and whoever comes back to a version that is new to him sees the sets he has not had yet, once. v: version, lines: [what it is about, one or two plain sentences]. For the next version put a new set on top and never take one away: they are counted. */
 (function (root) {
   'use strict';
   root.MD.DATA.patch = [
