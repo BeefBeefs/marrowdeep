@@ -33,7 +33,7 @@
   EU.summary = function (s) {
     if (s.won) return '<div class="end-s won"><h4>You reached the bottom' + (s.won > 1 ? ' ' + times(s.won) : '') + '</h4><button type="button" class="btn small" data-h="go" data-v="door">See the door</button></div>';
     const l = s.turned && G.get(s.turned.id); if (!l) return ''; const b = MD.Meta.buryHint ? MD.Meta.buryHint() : null, less = MD.Meta.lastDoor();      // the other way to a better reputation, once it is worth it
-    return '<div class="end-s"><h4>Turned away at ' + esc(l.place.replace(/^T/, 't')) + '</h4><p class="end-w">' + esc(EU.wants(l, s.turned.why)) + (less > 0 ? ' ' + G.where() : '') + '</p><button type="button" class="btn small" data-h="go" data-v="door">See the door</button>' + (b && b.good ? '<p class="end-b" style="margin-top:9px">' + esc(b.say) + '</p><button type="button" class="btn small" data-h="go" data-v="burial">Burial</button>' : '') + '</div>';
+    return '<div class="end-s"><h4>Turned away at ' + esc(l.place.replace(/^T/, 't')) + '</h4>' + (s.turned.why ? '<p class="end-w">' + esc(EU.wants(l, s.turned.why)) + (less > 0 ? ' ' + G.where() : '') + '</p>' : '') + '<button type="button" class="btn small" data-h="go" data-v="door">See the door</button>' + (b && b.good ? '<p class="end-b" style="margin-top:9px">' + esc(b.say) + '</p><button type="button" class="btn small" data-h="go" data-v="burial">Burial</button>' : '') + '</div>';
   };
 
   /* ================= small pictures for the stylesheet ================= */

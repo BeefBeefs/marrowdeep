@@ -14,11 +14,11 @@
     hero: { when: s => back(s) >= 2, title: 'Your hero', says: 'Click a stat to see your bonuses.', shows: [] },
     boons: { when: () => MD.Boons.count().have > 0, title: 'Boons', says: 'Turn on the boons you want.', shows: [] },
     deeds: { when: s => back(s) >= 3 && vals(s.deeds).some(n => n > 0), title: 'Deeds', says: 'Goals give permanent buffs.', shows: [] },
-    disciplines: { when: s => back(s) >= 4 && vals(s.disc).some(d => d.l > 0), title: 'Disciplines', says: 'Disciplines give permanent bonuses and are gained passively.', shows: [] },
-    abilities: { when: () => MD.Meta.abilitiesKnown().some(a => a !== MD.Meta.giftAbility()), title: 'Abilities', says: 'Fill your slots with abilities that level up by using them.', shows: [] },
+    disciplines: { when: s => back(s) >= 4 && vals(s.disc).some(d => d.l > 0), title: 'Disciplines', says: 'Disciplines give permanent bonuses.', shows: [] },
+    abilities: { when: () => MD.Meta.abilitiesKnown().some(a => a !== MD.Meta.giftAbility()), title: 'Abilities', says: 'Fill your slots with abilities.', shows: [] },
     bestiary: { when: s => back(s) >= 5 && Object.keys(s.beasts).some(id => MD.Meta.bestiary(id).rank > 0), title: 'The bestiary', says: 'Higher total kills raise damage against that enemy.', shows: [] },
-    vocations: { when: s => Object.keys(s.vocs).length > 1, title: 'Vocations', says: 'Choose one vocation to train.', shows: [] },
-    burial: { when: s => MD.Meta.canBury().ok || s.burials > 0 || s.totals.sigils > 0, title: 'Burial', says: 'Burials give sigils. Your skills, marrow, gold, dust, and gear will be reset.', shows: [] },
+    vocations: { when: s => Object.keys(s.vocs).length > 1, title: 'Vocations', says: 'Choose your vocation.', shows: [] },
+    burial: { when: s => MD.Meta.canBury().ok || s.burials > 0 || s.totals.sigils > 0, title: 'Burial', says: 'Reset previous progress for sigils.', shows: [] },
     door: { when: () => !!MD.EndgameUI && MD.Endgame.near() && !!MD.App.tabIcon('door'), title: 'The door', says: 'Look for the 5 keepers to unlock the last door.', shows: [] },
     chronicle: { when: s => s.runs >= 10, title: 'The chronicle', says: 'Your last 20 runs, records and totals.', shows: [] },
     settings: { when: () => true, title: 'Settings', says: 'Sound, automation, and saves.', shows: [] }
@@ -35,8 +35,8 @@
   /* a trade has just been opened to him and there is nowhere to look at it: that goes first. Only the tree goes before it, his first marrow lies there */
   G.next = () => { const s = save(); if (G.open('tree') && !G.open('vocations') && G.TABS.vocations.when(s)) return 'vocations'; for (const id in G.TABS) if (!G.open(id) && G.TABS[id].when(s)) return id; return null; };
   const mark = id => { save().seenTips[KEY(id)] = 1; MD.bus.emit('change', { what: 'tabs', id }); };
-  /* a save from before the menu grew by itself: whatever is in use stays where it is, without ten lectures */
-  G.settle = () => { const s = save(); if (!s.runs || Object.keys(s.seenTips).some(k => k.startsWith('tab-'))) return; for (const id in G.TABS) if (G.TABS[id].when(s)) s.seenTips[KEY(id)] = 1; };
+  /* a save from before the menu grew by itself: whatever is in use stays where it is, without ten lectures. Whoever has seen the beginning is from after that */
+  G.settle = () => { const s = save(); if (!s.runs || s.seenTips['cut-intro'] || s.runs < 2 && !s.burials || Object.keys(s.seenTips).some(k => k.startsWith('tab-'))) return; for (const id in G.TABS) if (G.TABS[id].when(s)) s.seenTips[KEY(id)] = 1; };
 
   /* tells about one tab. Unlocks it if it was not. Whatever is behind stands still until it is answered. then: what he was about to do when this came in between */
   G.tell = function (id, go, then) {

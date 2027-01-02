@@ -89,7 +89,7 @@
     let y = roomy ? 14 : 10; const mark = o.spare ? GLASS : SKULL, my = y; y += mark.length + (roomy ? 7 : 5);
     const put = (t, face, after) => { for (const l of wrap(t, face, face === 'tall' ? inner : inner - (roomy ? 8 : 4))) { lines.push([l, face, y]); y += FACE[face].h + (face === 'small' ? 1 : 0); } y += after; };
     put(o.top, 'small', 1); put(o.name, o.name.split(' ').some(x => width(x, 'tall') > inner) ? 'small' : 'tall', 1); const rule = y; y += 5; put(o.text, 'small', 2); put(o.foot, 'small', 0);
-    const sh = Math.max(y + 5, Math.round(w * (roomy ? 1.02 : 1.1))), slack = sh - y - 5, drop = Math.floor(slack * 0.45), H = sh + 9, x0 = 4, x1 = w - 4, round = Math.round((x1 - x0) * 0.42), n = K.noise(o.seed || 7), col = o.spare ? '#7f968a' : '#90858b', lo = K.hex(o.spare ? '#2c3a35' : '#2f2630'), hi = K.hex(o.spare ? '#bccfc2' : '#cfc3c0');
+    const sh = Math.max(y + 5, Math.round(w * (roomy ? 1.02 : 1.1))), slack = sh - y - 5, drop = Math.floor(slack * 0.45), H = sh + 9, x0 = 4, x1 = w - 4, round = Math.round((x1 - x0) * 0.42), n = K.noise(o.seed || 7), col = o.spare ? '#7f968a' : '#90858b', lo = K.hex(o.spare ? '#1a2420' : '#1d1620'), hi = K.hex(o.spare ? '#bccfc2' : '#cfc3c0');
     const shape = (c, g) => { c.moveTo(x0 + g, sh); c.lineTo(x0 + g, round * 0.8 + g); c.bezierCurveTo(x0 + g, round * 0.25 + g, x0 + round * 0.55 + g * 0.5, 1 + g, mx, 1 + g); c.bezierCurveTo(x1 - round * 0.55 - g * 0.5, 1 + g, x1 - g, round * 0.25 + g, x1 - g, round * 0.8 + g); c.lineTo(x1 - g, sh); c.closePath(); };
     const grain = (x, y) => n(x >> 1, y >> 1) * 0.5 + n(x * 3 + 5, y) * 0.35 + (y / sh - 0.5) * -0.5, worn = (x, y) => Math.max(0, n(x >> 1, y >> 1) - 0.72) * -2.4 + n(x * 3 + 5, y) * 0.1 + (y / sh - 0.5) * -0.35;   // the face is rubbed smooth so that it can be read
     const spr = K.draw(w, H, p => {
@@ -105,7 +105,7 @@
     });
     const c = K.flat(spr), g = c.getContext('2d'), im = g.getImageData(0, 0, w, H), D = im.data, set = (x, y, q, a) => { if (x < 0 || y < 0 || x >= w || y >= H) return; const k = (y * w + x) * 4; if (!D[k + 3]) return; for (let i = 0; i < 3; i++) D[k + i] += (q[i] - D[k + i]) * a; };
     // cut into the stone: a lit lower lip first, then the dark of the groove over it
-    const cut = (draw, deep) => { draw((x, y) => set(x + (deep ? 1 : 0), y + 1, hi, deep ? 0.8 : 0.55)); draw((x, y) => set(x, y, lo, 0.94)); };
+    const cut = (draw, deep) => { draw((x, y) => set(x + (deep ? 1 : 0), y + 1, hi, deep ? 0.8 : 0.55)); draw((x, y) => set(x, y, lo, 1)); };
     cut(q => mark.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === '#') q(mx - (r.length >> 1) + i, my + j + (drop >> 1)); })), true);
     for (const l of lines) cut(q => write(l[0], l[1], Math.round(mx - width(l[0], l[1]) / 2), l[2] + drop, q), l[1] === 'tall');
     cut(q => { const a = Math.min(20, inner / 3 | 0); for (let i = -a; i <= a; i++) if (Math.abs(i) > 3) q(mx + i, rule + 1 + drop); for (const d of [[0, 0], [-1, 1], [0, 1], [1, 1], [0, 2]]) q(mx + d[0], rule + d[1] + drop); });

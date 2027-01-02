@@ -16,6 +16,7 @@
 
   const AT = MD.Attacks && MD.Attacks.pose ? MD.Attacks : { pose: () => NOPOSE }, NOPOSE = { push: 0, side: 0, sx: 1, sy: 1, roll: 0, y: 0, atk: false };      // how enemies strike: js/gfx/attacks.js. The old test pages do without it
   const TV = MD.TradeView || null;                        // what his trade leaves behind: js/gfx/trades-art.js
+  const GY = MD.Graveyard || null;                       // what stands and lives round the hole, and the moths: js/gfx/graveyard.js
   const EN = MD.Endings || null;                          // how they end: js/gfx/endings.js. Without it everybody dissolves
   const WALL = 1.25, EYE = 0.62, STAIRS = 1.9, ROOM_H = 1.8, BOSS_H = 2.35, CAMP = 'camp';
   const MAXL = 12, VIS_R = 4.5, VIS_N = 72;           // light visibility patches: 9 tiles wide, 8 samples a tile
@@ -275,12 +276,18 @@
     float cl=smoothstep(.42,.75,fb(vec2(az*2.2+uT*.012,el*5.)));
     if(s>.935) c+=vec3(.9,.95,1.)*step(max(abs(f.x),abs(f.y)),s>.985?.16:.09)*(.35+.65*sin(uT*(1.+s*3.)+s*90.)*.5+.3)*smoothstep(.08,.3,el);
     vec3 m=normalize(vec3(.3,.31,-1.)); float md=dot(d,m), mr=acos(clamp(md,-1.,1.));
-    c+=vec3(.55,.62,.5)*exp(-mr*7.)*.35; if(mr<.085){ float cr=fb(d.xy*22.+4.); c=vec3(1.05,1.02,.8)*(.62+.55*cr); }
-    c=mix(c,vec3(.075,.07,.105)+vec3(.25,.27,.2)*exp(-mr*5.),cl*.72*smoothstep(0.,.12,el));
+    c+=vec3(.55,.62,.5)*(exp(-max(0.,mr-.1)*7.)*.24+.035*step(mr,.19)+.03*step(mr,.15)); const float MR=.108;      // two rings in the haze round it
+    if(mr<MR){                                             // seas and craters in flat tones, darker towards the rim
+      vec3 mx=normalize(cross(m,vec3(0.,1.,0.))), my=cross(mx,m); vec2 p=vec2(dot(d,mx),dot(d,my))/MR; float R=length(p), a=fb(p*1.5+vec2(3.1,7.3))+.1*vn(p*9.), t=a>.64?.34:a>.55?.5:a>.46?.66:.8;
+      for(int i=0;i<7;i++){ float k=float(i); vec2 o=p-vec2(h2(vec2(k,2.))-.5,h2(vec2(k,5.))-.5)*1.5; float r=.07+.12*h2(vec2(k,9.)), l=length(o)/r; if(l<1.) t=l>.66?(o.x-o.y<0.?.94:.38):t*.78; }
+      t*=R>.93?.62:R>.8?.82:1.; c=vec3(1.,.97,.76)*t; }
+    c=mix(c,vec3(.075,.07,.105)+vec3(.25,.27,.2)*exp(-mr*5.),cl*.66*smoothstep(0.,.12,el));
+    float th=fb(vec2(az*2.6-uT*.03,el*17.+sin(az*3.)*1.5)); th=(step(.53,th)*.3+step(.6,th)*.3)*smoothstep(.1,.2,el)*(1.-smoothstep(.5,.7,el)); c=mix(c,vec3(.06,.058,.095)+vec3(.3,.31,.24)*exp(-mr*6.),th);      // thin clouds, two steps thick, that slide across it
+    float st=mod(uT,19.)/.8, sn=floor(uT/19.); if(st<1.){ vec2 v=normalize(vec2(h2(vec2(sn,1.))>.5?1.:-1.,-.42)), o=vec2(az,el)-vec2(h2(vec2(sn,3.))*1.1-.55,.5+.1*h2(vec2(sn,4.)))-v*st*.55; float l=-dot(o,v); if(abs(o.x*v.y-o.y*v.x)<.0036&&l>0.&&l<.17) c+=vec3(.9,.95,.85)*(1.-l/.17)*(1.-st*st); }      // a shooting star now and then
     float tr=.045+.05*vn(vec2(az*7.,1.))+.05*vn(vec2(az*19.,4.))+.02*vn(vec2(az*61.,2.)); // far treeline
     tr=max(tr,step(abs(az+.62),.05)*.17); tr=max(tr,(1.-abs(az+.62)/.03)*.1+.17-step(.03,abs(az+.62)));   // chapel tower and spire
     tr=max(tr,step(abs(az+.5),.115)*(.12-abs(az+.5)*.3)); 
-    if(el<tr) { c=vec3(.012,.013,.024)+vec3(.02,.034,.034)*exp(-max(0.,el)*20.); vec2 w=vec2(az+.62,el-.12); if(abs(w.x)<.012&&abs(w.y)<.016) c=vec3(1.1,.62,.2); }
+    if(el<tr) { c=vec3(.012,.013,.024)+vec3(.02,.034,.034)*exp(-max(0.,el)*20.); vec2 w=vec2(az+.62,el-.12); if(abs(w.x)<(w.y>.011?.006:.012)&&abs(w.y)<.018) c=abs(w.x)<.0016||abs(w.y-.002)<.0016?vec3(.1,.05,.03):vec3(1.1,.62,.2); }
     o=vec4(c*uEnc,1.);
   }`;
 
@@ -379,6 +386,7 @@
   const variants = id => nVariants[id] || (nVariants[id] = MD.Props && MD.Props.variants ? max(1, MD.Props.variants(id).length) : 1);
   const frames = id => nFrames[id] || (nFrames[id] = MD.Props && MD.Props.frames ? max(1, MD.Props.frames(id)) : 1);
   const flameFrame = (id, seed) => { const n = frames(id); return n < 2 ? 0 : floor(time * 8 + seed * 7) % n; };
+  const gySprite = (id, f) => { const k = 'g/' + id + f; return sprites.get(k) || sprite(k, () => GY.sprite(id, f), () => OWN.spirit()); };
   const ownSprite = id => sprites.get('o/' + id) || sprite('o/' + id, () => OWN[id](), () => OWN.spirit());
 
   /* ================================================================== built-in sprites */
@@ -409,7 +417,8 @@
     spirit() { const s = K.draw(40, 48, p => { p.blob([[20, 22], [30, 28], [26, 40], [22, 47], [18, 40], [10, 30]], '#4f8a80', { bevel: 6, dark: 0.1 }); p.ellipse(20, 16, 12, 12, '#dfe8cc', { bevel: 9 }); p.rect(14, 24, 12, 7, '#dfe8cc', { bevel: 3 }); p.ellipse(15, 17, 3.4, 4, '#16302e', { bevel: 0 }); p.ellipse(25, 17, 3.4, 4, '#16302e', { bevel: 0 }); p.line([[17, 26], [17, 31]], 1, '#5c7468'); p.line([[20, 26], [20, 31]], 1, '#5c7468'); p.line([[23, 26], [23, 31]], 1, '#5c7468'); p.glow(15, 17, 1.6, '#63ffd0', 8); p.glow(25, 17, 1.6, '#63ffd0', 8); }, { outline: '#0c2624' }); s.scale = 0.3; return s; },
     spade() { const s = K.draw(120, 140, p => { p.limb(112, 138, 46, 50, 5, 4, '#8a5c3c', { bevel: 4 }); p.blob([[52, 58], [34, 60], [8, 30], [6, 6], [30, 4], [58, 32], [62, 48]], '#9a98a4', { sheen: 0.7, bevel: 7 }); p.line([[14, 14], [46, 50]], 2, '#5c5866'); p.ellipse(100, 122, 9, 8, '#c9977c', { bevel: 5 }); }); s.scale = 0.7; return s; },
     lantern() { const s = K.draw(70, 100, p => { p.line([[35, 6], [20, 26]], 2, '#4a4048'); p.line([[35, 6], [50, 26]], 2, '#4a4048'); p.poly([[18, 34], [35, 20], [52, 34]], '#6a5c60', { sheen: 0.5 }); p.rect(18, 34, 34, 42, '#c98a44', { bevel: 3 }); p.rect(14, 76, 42, 10, '#6a5c60', { sheen: 0.5 }); p.rect(17, 34, 4, 42, '#5a4c50'); p.rect(49, 34, 4, 42, '#5a4c50'); p.rect(33, 34, 3, 42, '#5a4c50'); p.glow(28, 56, 7, '#ffcf80', 26); p.glow(42, 56, 7, '#ffcf80', 26); }); s.scale = 0.42; return s; },
-    post() { const n = K.noise(5), s = K.draw(72, 150, p => { p.limb(20, 149, 22, 14, 5, 4, '#6e4d38', { tex: n }); p.limb(18, 20, 56, 16, 3.4, 2.6, '#6e4d38', { tex: n }); p.limb(22, 42, 40, 20, 2.4, 2, '#5c4030'); p.line([[53, 18], [53, 30]], 1.6, '#4a4048'); p.poly([[42, 40], [53, 28], [64, 40]], '#5e525a', { sheen: 0.5, bevel: 3 }); p.rect(43, 40, 20, 26, '#d09a50', { bevel: 3 }); p.rect(41, 66, 24, 6, '#5e525a', { sheen: 0.5, bevel: 3 }); for (const x of [42, 52, 62]) p.rect(x, 40, 2.4, 26, '#463a42', { bevel: 1 }); p.glow(48.5, 54, 3.6, '#ffcf80', 16); p.glow(58, 54, 3.6, '#ffcf80', 16); }); s.scale = 1.75; return s; },
+    post() { const n = K.noise(5), s = K.draw(72, 150, p => { p.limb(20, 149, 22, 14, 5, 4, '#6e4d38', { tex: n }); p.limb(18, 20, 56, 16, 3.4, 2.6, '#6e4d38', { tex: n }); p.limb(22, 42, 40, 20, 2.4, 2, '#5c4030'); p.line([[53, 18], [53, 29]], 1.6, '#4a4048'); }); s.scale = 1.75; return s; },
+    postlamp() { const s = K.draw(34, 52, p => p.with({ x: -36, y: -28 }, () => { p.part('#4a4048', c => { c.lineWidth = 1.6; c.arc(53, 30, 2, 0, 7); c.stroke(); return 'stroked'; }, { bevel: 0, edge: false }); p.poly([[42, 40], [53, 28], [64, 40]], '#5e525a', { sheen: 0.5, bevel: 3 }); p.rect(43, 40, 20, 26, '#d09a50', { bevel: 3 }); p.rect(41, 66, 24, 6, '#5e525a', { sheen: 0.5, bevel: 3 }); for (const x of [42, 52, 62]) p.rect(x, 40, 2.4, 26, '#463a42', { bevel: 1 }); p.glow(48.5, 54, 3.6, '#ffcf80', 16); p.glow(58, 54, 3.6, '#ffcf80', 16); })); s.scale = 0.607; return s; },
     tree() { const n = K.noise(9), c = '#4c3f4a', s = K.draw(170, 200, p => { const o = { tex: n, bevel: 7 }; p.tube([[84, 200], [80, 150], [92, 110], [78, 66]], 15, 6, c, o); p.mirror(84, (q, k) => p.tube([[84, 198], [104, 194], [122, 200]], 8, 2, c, o)); p.tube([[88, 118], [118, 92], [126, 52], [150, 30]], 7, 1.4, c, o); p.tube([[122, 74], [146, 72], [164, 56]], 4, 1, c, o); p.tube([[82, 84], [52, 66], [40, 34], [18, 20]], 6, 1.2, c, o); p.tube([[46, 50], [24, 52], [6, 42]], 3.4, 1, c, o); p.tube([[78, 68], [84, 34], [74, 6]], 5, 1, c, o); p.tube([[82, 40], [98, 22], [102, 6]], 3, 0.8, c, o); p.ellipse(86, 134, 5, 8, '#1c1422', { bevel: 3 }); p.glow(84, 132, 1.2, '#ffd060', 4); p.glow(89, 132, 1.2, '#ffd060', 4); }); s.scale = 3.1; return s; },
     /* a hand out of the ground, open and closing; the luggage label */
     hand0() { return handOf(0); }, hand1() { return handOf(1); },
@@ -935,8 +944,8 @@
   function hitVis(v, f) { const fresh = v.flashCd <= 0; if (fresh) { v.flash = max(v.flash, f * (v.room || 1)); v.flashCd = v.boss ? 0.34 : 0.2; } const dx = v.x - cam.x, dz = v.z - cam.z, il = 1 / (hypot(dx, dz) || 1), k = v.boss ? 0.05 : 0.13; v.kx = dx * il * k; v.kz = dz * il * k; v.roll = rnd(-0.1, 0.1) * (v.boss ? 0.4 : 1); return fresh; }
 
   /* ---------- sprite drawing ---------- */
-  const SP = { flash: 0, fr: 1, fg: 1, fb: 1, tint: 0, tr: 0, tg: 0, tb: 0, aura: 0, ar: 0, ag: 0, ab: 0, crack: 0, cr: 0, cg: 0, cb: 0, dis: 0, glow: 1.6, fogK: 1, base: 0.6, seed: 0, alpha: 1, roll: 0, sx: 1, sy: 1, pull: 0, vm: false, flip: 1, fix: false, end: 0, endK: 0, char: 0, pad: 0, head: 0.5, rx: 0, rz: 1, nx: 1, nz: 0 };
-  const spReset = () => { SP.flash = SP.tint = SP.aura = SP.crack = SP.dis = SP.seed = SP.roll = SP.pull = SP.end = SP.char = SP.pad = 0; SP.glow = 1.6; SP.fogK = 1; SP.base = 0.6; SP.alpha = SP.sx = SP.sy = SP.flip = 1; SP.vm = SP.fix = false; SP.fr = 1.1; SP.fg = 1; SP.fb = 0.86; };
+  const SP = { flash: 0, fr: 1, fg: 1, fb: 1, tint: 0, tr: 0, tg: 0, tb: 0, aura: 0, ar: 0, ag: 0, ab: 0, crack: 0, cr: 0, cg: 0, cb: 0, dis: 0, glow: 1.6, fogK: 1, base: 0.6, seed: 0, alpha: 1, roll: 0, sx: 1, sy: 1, pull: 0, vm: false, flip: 1, fix: false, end: 0, endK: 0, char: 0, pad: 0, head: 0.5, rx: 0, rz: 1, nx: 1, nz: 0, lit: null };      // lit: [r, g, b], all the light there is on it, for what flies so close to a lamp that it would burn out
+  const spReset = () => { SP.flash = SP.tint = SP.aura = SP.crack = SP.dis = SP.seed = SP.roll = SP.pull = SP.end = SP.char = SP.pad = 0; SP.glow = 1.6; SP.fogK = 1; SP.base = 0.6; SP.alpha = SP.sx = SP.sy = SP.flip = 1; SP.vm = SP.fix = false; SP.lit = null; SP.fr = 1.1; SP.fg = 1; SP.fb = 0.86; };
   const FLATR = [0, 0, 1], FLATF = [1, 0, 0];
   function beginSprites(m) {
     const p = P.sprite, u = p.u; gl.useProgram(p.p); gl.bindVertexArray(quadVAO); gl.uniformMatrix4fv(u.uVP, false, m); gl.uniform1i(u.uTex, 0); gl.uniform1i(u.uGlow, 1); gl.uniform1f(u.uT, time % 512); setLights(u);
@@ -947,7 +956,7 @@
     gl.uniform3f(u.uPos, x, y, z); if (S.vm) { gl.uniform3f(u.uR, 1, 0, 0); gl.uniform3f(u.uU, 0, 1, 0); gl.uniform3f(u.uFw, 0, 0, 0); } else if (S.fix) { gl.uniform3f(u.uR, S.rx, 0, S.rz); gl.uniform3f(u.uU, 0, 1, 0); gl.uniform3f(u.uFw, -S.nx, 0, -S.nz); } else { gl.uniform3f(u.uR, FLATR[0], 0, FLATR[2]); gl.uniform3f(u.uU, 0, 1, 0); gl.uniform3f(u.uFw, FLATF[0], 0, FLATF[2]); }
     gl.uniform4f(u.uSize, w, h, max(S.pad, pad / s.w), pad / s.h); if (EN) gl.uniform4f(u.uEnd, S.end, S.endK, S.char, S.head); gl.uniform4f(u.uLean, S.roll, S.sx * S.flip, S.sy, S.pull); gl.uniform2f(u.uTexel, 1 / s.w, 1 / s.h);
     gl.uniform4f(u.uFlash, S.fr, S.fg, S.fb, S.flash); gl.uniform4f(u.uTint, S.tr, S.tg, S.tb, S.tint); gl.uniform4f(u.uAura, S.ar, S.ag, S.ab, S.aura); gl.uniform4f(u.uCrack, S.cr, S.cg, S.cb, S.crack);
-    gl.uniform1f(u.uDis, S.dis); gl.uniform1f(u.uGlowK, S.glow); gl.uniform1f(u.uFogK, S.fogK); gl.uniform1f(u.uBase, S.base); gl.uniform1f(u.uSeed, S.seed); gl.uniform1f(u.uAlpha, S.alpha); gl.uniform1f(u.uIsVM, S.vm ? 1 : 0); gl.uniform3f(u.uVM, vmLight[0], vmLight[1], vmLight[2]);
+    gl.uniform1f(u.uDis, S.dis); gl.uniform1f(u.uGlowK, S.glow); gl.uniform1f(u.uFogK, S.fogK); gl.uniform1f(u.uBase, S.base); gl.uniform1f(u.uSeed, S.seed); gl.uniform1f(u.uAlpha, S.alpha); gl.uniform1f(u.uIsVM, S.vm || S.lit ? 1 : 0); { const L = S.lit || vmLight; gl.uniform3f(u.uVM, L[0], L[1], L[2]); }
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, s.tex); gl.uniform1i(u.uPass, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     if (s.glow && (S.glow > 0 || !S.end) || S.aura > 0) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, s.glow || s.tex); if (!s.glow) gl.uniform1f(u.uGlowK, 0); gl.uniform1i(u.uPass, 1); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.depthMask(true); gl.disable(gl.BLEND); }
   }
@@ -1127,15 +1136,20 @@
     }
   }
   const pow2 = v => v * v;
-  /* four grey ones: round the nearest torch on the wall while there is one, else round his own lantern */
+  /* four of them: round the nearest torch on the wall while there is one, else round his own lantern. One has settled on the wall. How they fly and look: GY.flit */
+  const mothLit = [1, 1, 1], mothAt = [0, 1, 2, 3].map(i => ({ id: 'moth' + i % 3, f: 0, x: 0, y: 0, z: 0, s: 1, roll: 0, flip: 1, base: 1, glow: 0, pull: 0, b: i * 2.1, lit: mothLit }));
+  const WARM = [1, 0.72, 0.42];
   function moths(a, b, T) {
-    let x = cam.x - FLATR[0] * 0.3 + FLATF[0] * 0.75, y = cam.y - 0.1, z = cam.z - FLATR[2] * 0.3 + FLATF[2] * 0.75, best = 4.2, near = 0.13; for (const t of cur && cur.map && cur.map.torches || []) { const d = hypot(t.x - cam.x, t.y - cam.z), f = (t.x - cam.x) * FLATF[0] + (t.y - cam.z) * FLATF[2]; if (f > 0.7 && d < best) { best = d; x = t.x + t.nx * 0.24; z = t.y + t.ny * 0.24; y = 0.96; near = 0.2; } }
-    for (let i = a; i < b; i++) {
-      const m = motes[i], q = m.p + i * 1.7, u = T * (1.9 + (i - a) * 0.35) + q * 3; if (!(m.f > 0)) { m.f = 1; m.x = x; m.y = y; m.z = z; } const k = T ? 0.07 : 1; m.x += (x - m.x) * k; m.y += (y - m.y) * k; m.z += (z - m.z) * k;
-      const px = m.x + FLATR[0] * cos(u) * near * 1.5 + FLATF[0] * sin(u) * near, py = m.y + sin(u * 1.7 + q) * near, pz = m.z + FLATR[2] * cos(u) * near * 1.5 + FLATF[2] * sin(u) * near, w = 0.009 + 0.019 * abs(T ? sin(T * 19 + q * 5) : 0.8), L = 0.55;
-      for (const s of [-1, 1]) fx.quad(px + FLATR[0] * w * s, py, pz + FLATR[2] * w * s, FLATR[0] * w, 0.008 * s, FLATR[2] * w, 0, 0.018, 0, L, L * 0.93, L * 0.82, 1, SH.px, 0, 0);
+    if (!GY) return; let t0 = null, best = 4.2; for (const t of cur && cur.map && cur.map.torches || []) { const d = hypot(t.x - cam.x, t.y - cam.z), f = (t.x - cam.x) * FLATF[0] + (t.y - cam.z) * FLATF[2]; if (f > 0.7 && d < best) { best = d; t0 = t; } }
+    let x = t0 ? t0.x + t0.nx * 0.24 : cam.x - FLATR[0] * 0.27 + FLATF[0] * 0.66, y = t0 ? 0.96 : cam.y - 0.1, z = t0 ? t0.y + t0.ny * 0.24 : cam.z - FLATR[2] * 0.27 + FLATF[2] * 0.66;
+    if (!t0) { const w = outOfWall(x, z, 0.2); x = w[0]; z = w[1]; }
+    { const c = t0 ? look.torchL : WARM, q = 1 / max(c[0], c[1], c[2], 0.01); for (let i = 0; i < 3; i++) mothLit[i] = 0.6 + 0.34 * c[i] * q; }
+    for (let i = 0; i < min(4, b - a); i++) {
+      const m = motes[a + i], o = mothAt[i]; if (!(m.f > 0)) { m.f = 1; m.x = x; m.y = y; m.z = z; } if (!t0) { m.x += camDX; m.z += camDZ; } const k = T ? 0.07 : 1; m.x += (x - m.x) * k; m.y += (y - m.y) * k; m.z += (z - m.z) * k; const there = t0 && hypot(m.x - x, m.z - z) < 0.05;
+      if (t0) GY.flit(o, i, T, m.x, m.y, m.z, -t0.ny, t0.nx, t0.nx, t0.ny, 0.2, there && i === 3, CAMPE); else GY.flit(o, i, T, m.x, m.y, m.z, FLATR[0], FLATR[2], FLATF[0], FLATF[2], 0.13, false, CAMPE); o.pull = t0 ? -0.04 : 0; o.s = t0 ? 1 : 0.58; if ((o.x - cam.x) * FLATF[0] + (o.z - cam.z) * FLATF[2] > 0.45) queue(7, o, o.x, o.z);      // never one right before the eye
     }
   }
+  function drawGy(o) { const s = o.own ? ownSprite(o.id) : gySprite(o.id, o.f); if (!s) return; const h = s.scale * o.s; spReset(); SP.base = o.base; SP.glow = o.glow; SP.fogK = 0.8; SP.flip = o.flip; SP.roll = o.roll; SP.pull = o.pull; SP.lit = o.lit || null; drawSprite(s, o.x, o.y, o.z, h * s.w / s.h, h); }
 
   /* ================================================================== loot
      A drop is a 1 in 100 event. The thing itself jumps out of the corpse, lands in a pillar of its rarity's light and waits there
@@ -1629,7 +1643,7 @@
     for (const p of run.map.props || []) { if (p.state === 'hidden' || p.type === 'stairs' || p.trade && TV && !TV.up(p, run.time, time)) continue; const d = hypot(p.x - cam.x, p.y - cam.z); if (p.trade && TV) TV.live(p, dt, d); if (d < 14 && (d > 0.28 || FLAT_ON_WALL[p.type])) { queue(1, p, p.x, p.y); if (!FLAT_ON_WALL[p.type] && p.type !== 'trapspikes') shadowBlob(p.x, p.y, 0.3, 0.5); } }
     for (const t of run.map.torches || []) queue(2, t, t.x, t.y); if (MD.Passing && MD.Passing.watch) for (const q of MD.Passing.watch(run, dt, hero.speed)) { queue(6, q, q.x, q.z); if (q.light) { const c = lin(q.light[2]), k = q.light[1] * flicker(1.7, 0.12) * 2; putLight(q.x, q.y + 0.2, q.z, q.light[0], c[0] * k, c[1] * k, c[2] * k, -1, 0, 0); } else if (q.y < 0.3 && q.y >= 0) shadowBlob(q.x, q.z, 0.16, 0.4); } if (run.state !== 'dead') drawSpirits(run, dt, true); updateEffects(dt); updateLoot(run, dt); lightHands();
     updateParts(dt); { const A = (MD.DATA.biomes[meshKey] || {}).air || AIR[meshKey] || AIR[0], q = wx ? share(A) : null; drawAir(A, dt, WALL, q ? q.own : null); if (q && q.wx) drawWeather(q.own, q.own + q.wx, reduced ? 0 : dt, WALL); } if (level.exit && level.well) stairGlow(dt);
-    openScene(); drawWorld(mesh, meshKey); decals.flush(vp, false); sortItems(); beginSprites(vp); for (let i = 0; i < nItems; i++) { const it = items[i]; if (it.kind === 0) drawEnemy(it.o, dt); else if (it.kind === 1) drawProp(it.o); else if (it.kind === 2) drawTorch(it.o); else if (it.kind === 4) drawLoot(it.o); else if (it.kind === 5) drawGraveHand(it.o); else if (it.kind === 6) drawPassing(it.o); else drawSpirit(it.o); }
+    openScene(); drawWorld(mesh, meshKey); decals.flush(vp, false); sortItems(); beginSprites(vp); for (let i = 0; i < nItems; i++) { const it = items[i]; if (it.kind === 0) drawEnemy(it.o, dt); else if (it.kind === 1) drawProp(it.o); else if (it.kind === 2) drawTorch(it.o); else if (it.kind === 4) drawLoot(it.o); else if (it.kind === 5) drawGraveHand(it.o); else if (it.kind === 6) drawPassing(it.o); else if (it.kind === 7) drawGy(it.o); else drawSpirit(it.o); }
     gl.disable(gl.DEPTH_TEST); for (const d of drops) if (d.take && !(MD.FindView && MD.FindView.took(d.it))) drawLoot(d); gl.enable(gl.DEPTH_TEST);
     fx.flush(vp, true); if (AT.marks && AT.marks(dt)) { gl.disable(gl.DEPTH_TEST); near.flush(orthoM, false); gl.enable(gl.DEPTH_TEST); } drawHands(run, dt); screen.flush(orthoM, false); expo = 1.12; post(low);
   }
@@ -1638,7 +1652,7 @@
     for (const [i, q] of level.well.lamps.entries()) { const h = 0.1 * flicker(i * 5 + 2, 0.2); if ((q[0] - cam.x) * cam.f[0] + (q[1] - cam.z) * cam.f[2] < 0.25) continue; fx.quad(q[0], 0.455 + h, q[1], FLATR[0] * 0.075, 0, FLATR[2] * 0.075, 0, h, 0, 0.22, 0.95, 0.72, 1, SH.flame, i * 0.4, 0.5); fx.bill(q[0], 0.55, q[1], 0.26, 0.26, 0, c[0], c[1], c[2], 0.22 * far, SH.soft, 0, 1); } if (random() < dt * 8) { const p = part(x + rnd(-0.4, 0.4), 0.02, z + rnd(-0.4, 0.4), '#8ff0d4', rnd(1, 2), 0.013); p.vy = rnd(0.2, 0.5); p.vx = -d[0] * 0.2; p.vz = -d[1] * 0.2; p.wob = 0.1; p.s1 = 0; } }
 
   /* ================================================================== the camp: a graveyard, a fire and a hole */
-  const camp = { t: 0, props: [], fire: [1.12, 1.22], post: [-1.8, -0.2], key: '', ghost: 0 };
+  const camp = { t: 0, props: [], fire: [1.12, 1.22], post: [-1.8, -0.2], key: '', ghost: 0, warm: 0, runs: -1, graves: 0 }, CAMPE = { T: 0, dt: 0, k: -1, R: FLATR, F: FLATF, cam, hill: (x, z) => hill(x, z) };
   /* gentle ground: flat around the pit and the fire, a heap of spoil beside the hole */
   const PIT = { x0: -1.15, x1: 0.75, z0: -0.75, z1: 0.5 }, DOOR = { z0: -0.5, z1: 0.25, foot: -1.46, top: -0.4, deep: 5 };
   function hill(x, z) { const d = hypot(x * 0.8, z - 0.3), k = ease((d - 1.9) / 3), n = sin(x * 1.3 + 1) * cos(z * 1.1) * 0.13 + sin(x * 0.5 - z * 0.7) * 0.16 + max(0, -z - 2) * 0.09, m = 0.42 * exp(-((x - 1.55) ** 2 * 3.2 + (z + 0.75) ** 2 * 4)); return n * k + m; }
@@ -1660,15 +1674,15 @@
     for (let i = 0; i < 5; i++) { const a = X1 + deep * i / 5, b = X1 + deep * (i + 1) / 5, l = deep / 5, dim = j => 0.8 * Math.pow(0.5, j), p = dim(i), q = dim(i + 1); g.flat(a, d0, b, d1, db, true, L.ceil, p, q, q, p); g.flat(a, d0, b, d1, dt, false, L.ceil, p * 0.7, q * 0.7, q * 0.7, p * 0.7); g.wall(a, d0, 1, 0, l, db, dt, 0, a, -dt, -db, p, q, 0.8, 1); g.wall(b, d1, -1, 0, l, db, dt, 0, a, -dt, -db, q, p, 0.8, 1); }
     g.wall(X1 + deep, d0, 0, 1, d1 - d0, db, dt, 0, 0, -dt, -db, 0, 0, 1, 1);
     for (let k = 0; k < n; k++) { const x0 = P0.x0 + w * k / n, x1 = P0.x0 + w * (k + 1) / n, y = -0.13 - k * 0.19; const ao = 1 - k * 0.09; g.flat(x0, P0.z0, x1, P0.z1, y, true, L.ceil, ao * 0.8, ao, ao, ao * 0.8); g.wall(x1, P0.z1, 0, -1, d, y - 0.19, y, L.ceil, 0, 0, 0.19, 0.9, 0.9, 0.7, 1); }
-    for (const b of [[P0.x0 - 0.13, P0.z0 - 0.14, P0.x1 + 0.13, P0.z0], [P0.x0 - 0.13, P0.z1, P0.x1 + 0.13, P0.z1 + 0.14], [P0.x0 - 0.14, P0.z0, P0.x0, P0.z1], [P0.x1, P0.z0, P0.x1 + 0.14, P0.z1]]) g.box(b[0], b[1], b[2], b[3], -0.02, 0.09, L.ceil, null, null, 1);
-    campMesh = g.upload();
+    for (const b of [[P0.x0 - 0.13, P0.z0 - 0.14, P0.x1 + 0.13, P0.z0 + 0.005], [P0.x0 - 0.13, P0.z1 - 0.005, P0.x1 + 0.13, P0.z1 + 0.14], [P0.x0 - 0.14, P0.z0, P0.x0 + 0.005, P0.z1], [P0.x1 - 0.005, P0.z0, P0.x1 + 0.14, P0.z1]]) g.box(b[0], b[1], b[2], b[3], -0.02, 0.09, L.ceil, null, null, 1);
+    campMesh = g.upload(); camp.warm = 0;
   }
   function campProps() {
-    let hist = []; try { hist = (MD.Meta && MD.Meta.save && MD.Meta.save.history) || []; } catch (e) { hist = []; } const n = min(12, hist.length), key = n + ''; if (camp.key === key && camp.props.length) return; const grew = camp.key !== '' && n > +camp.key; camp.key = key; camp.props.length = 0;
+    let hist = []; try { hist = (MD.Meta && MD.Meta.save && MD.Meta.save.history) || []; } catch (e) { hist = []; } const n = min(12, hist.length), runs = MD.Meta && MD.Meta.save && MD.Meta.save.runs | 0; if (camp.t === 0) camp.runs = runs; const key = n + '/' + camp.runs; if (camp.key === key && camp.props.length) return; const grew = camp.key !== '' && n > camp.graves; camp.key = key; camp.graves = n; camp.props.length = 0;      // what is strewn about is thrown anew for each visit, never while he looks
     const add = (id, own, x, z, o) => camp.props.push(Object.assign({ id, own, x, z, s: 1, roll: 0, d: 0, rise: 1 }, o));
     const spots = [[-0.55, -1.75], [0.55, -1.85], [-1.55, -1.95], [1.5, -2.1], [0, -2.75], [-1.1, -2.9], [1.05, -3], [-2.3, -2.7], [2.3, -2.9], [-0.5, -3.9], [0.7, -4], [-1.8, -4]];
     for (let i = 0; i < n; i++) add('tombstone', false, spots[i][0], spots[i][1], { v: floor(hash(i, 9, 2) * variants('tombstone')) || '', roll: (hash(i, 2, 5) - 0.5) * 0.2, s: 0.92 + hash(i, 3, 5) * 0.3, rise: grew && i === n - 1 ? 0 : 1 });
-    add('tree', true, -3.3, -3.3, {}); add('tree', true, 3.9, -5.2, { s: 0.85, flip: -1 }); for (let i = -4; i < 5; i++) if (i !== 0) add('fence', true, i * 1.58, -5.6 - abs(i) * 0.05, { roll: (hash(i, 1, 1) - 0.5) * 0.06 }); add('spadeground', true, 1.5, -0.62, { roll: -0.1 }); add('post', true, camp.post[0], camp.post[1], {}); add('campfire', false, camp.fire[0], camp.fire[1], {});
+    if (GY) camp.props.push(...GY.place(1 + camp.runs * 7919, n)); add('tree', true, -2, -5, { s: 0.8 }); add('tree', true, -6.3, -4.3, { s: 0.85, flip: -1 }); for (let i = -4; i < 5; i++) if (i !== 0) add('fence', true, i * 1.58, -5.6 - abs(i) * 0.05, { roll: (hash(i, 1, 1) - 0.5) * 0.06 }); add('spadeground', true, 1.5, -0.62, { roll: -0.1 }); add('post', true, camp.post[0], camp.post[1], {}); add('campfire', false, camp.fire[0], camp.fire[1], {}); add('candles', false, 0.02, -1.2, { s: 0.62, sh: 0.2 });
   }
   /* the way down, seen through the hero's eyes: across the grass, round the lantern post, down the steps and in at the door.
      k runs 0..1. It leaves from wherever the camp's camera is, so nothing jumps when "Run again" is pressed */
@@ -1692,16 +1706,16 @@
     const tall = clamp((1.5 - W / H) / 0.7, 0, 1);              // narrow views stand further back
     const eye = [-0.08 + sin(time * 0.11) * 0.1 * br, 0.86 + tall * 0.16 + sin(time * 0.9) * 0.008 * br, 3.1 + tall * 1.1, -PI / 2 + sin(time * 0.13) * 0.035 * br, -0.13 + sin(time * 0.17) * 0.012 * br]; if (w) { fadeRate = 3; strideTo(w.run, w.k, dt, ...eye); } else { walk.run = null; fadeRate = 0.9; aimCamera(...eye, 0); } const cy = cos(cam.yaw), sy = sin(cam.yaw); FLATR[0] = -sy; FLATR[2] = cy; FLATF[0] = cy; FLATF[2] = sy;
     const F = camp.fire, Q = camp.post, ff = flicker(1, 0.22), lf = flicker(5, 0.08); nL = 0;
-    putLight(F[0], 0.42, F[1], 5.4, 5.4 * ff, 2.3 * ff, 0.62 * ff, -1, 0, 0); putLight(Q[0] + 0.42, 1.08, Q[1] + 0.12, 4.8, 3.4 * lf, 2.3 * lf, 1.1 * lf, -1, 0, 0); const pg = 0.8 + 0.2 * sin(time * 0.8); const inn = w ? ease((w.k - 0.4) / 0.4) : 0; putLight(0.35 + inn * 1.5, -0.75 - inn * 0.3, -0.13, 3 - inn * 0.9, 0.35 * pg, 2 * pg, 1.4 * pg, -1, 0, 0); if (w) { const lp = 1.5 * lf * ease(w.k / 0.3); putLight(cam.x - cam.r[0] * 0.3 + FLATF[0] * 0.18, cam.y - 0.16, cam.z - cam.r[2] * 0.3 + FLATF[2] * 0.18, 3.4, lp, lp * 0.72, lp * 0.42, -1, 0, 0); } putLight(2.4, 4.4, -4.6, 12, 4.6, 5.4, 6.4, -1, 0, 0);
+    putLight(F[0], 0.42, F[1], 5.4, 5.4 * ff, 2.3 * ff, 0.62 * ff, -1, 0, 0); if (GY) { CAMPE.T = reduced ? 0 : time; CAMPE.dt = dt; CAMPE.k = w ? w.k : -1; GY.step(dt, CAMPE); } const Y = GY ? GY.lit : [Q[0] + 0.4, 1.1, Q[1]]; putLight(Y[0] + 0.12, Y[1], Y[2] + 0.14, 4.8, 3.4 * lf, 2.3 * lf, 1.1 * lf, -1, 0, 0); const pg = 0.8 + 0.2 * sin(time * 0.8); const inn = w ? ease((w.k - 0.4) / 0.4) : 0; putLight(0.35 + inn * 1.5, -0.75 - inn * 0.3, -0.13, 3 - inn * 0.9, 0.35 * pg, 2 * pg, 1.4 * pg, -1, 0, 0); if (w) { const lp = 1.5 * lf * ease(w.k / 0.3); putLight(cam.x - cam.r[0] * 0.3 + FLATF[0] * 0.18, cam.y - 0.16, cam.z - cam.r[2] * 0.3 + FLATF[2] * 0.18, 3.4, lp, lp * 0.72, lp * 0.42, -1, 0, 0); } putLight(2.4, 4.4, -4.6, 12, 5.2, 6.1, 7.2, -1, 0, 0); putLight(0.02, 0.4, -1.1, 1.9, 1.5 * lf, 0.85 * lf, 0.34 * lf, -1, 0, 0);
     updateEffects(dt); updateParts(dt);
     openScene(); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); const p = P.sky; gl.useProgram(p.p); gl.bindVertexArray(emptyVAO); gl.uniform3fv(p.u.uR, cam.r); gl.uniform3fv(p.u.uU, cam.u); gl.uniform3fv(p.u.uF, cam.f); gl.uniform2f(p.u.uTan, cam.tx, cam.ty); gl.uniform1f(p.u.uT, reduced ? 7 : time % 2000); gl.uniform1f(p.u.uEnc, 1); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthMask(true); gl.enable(gl.DEPTH_TEST);
-    drawWorld(campMesh, CAMP); for (const o of camp.props) if (o.id !== 'fence') decals.ground(o.x, hill(o.x, o.z) + 0.02, o.z, 0.34, 0, 0, 0, 0.5, SH.blob, 0, 0, 0.2); decals.flush(vp, false);
-    beginSprites(vp); nItems = 0; for (const o of camp.props) queue(1, o, o.x, o.z); sortItems();
-    for (let i = 0; i < nItems; i++) { const o = items[i].o, s = o.own ? ownSprite(o.id) : propSprite(o.id + (o.v || ''), o.id === 'campfire' ? flameFrame('campfire', 0) : 0); if (!s) continue; const h = (s.scale || 0.6) * o.s; if (o.rise < 1) o.rise = min(1, o.rise + dt * 0.45); spReset(); SP.roll = o.roll; SP.flip = o.flip || 1; SP.base = 0.8; SP.fogK = 0.8; if (o.id === 'post') SP.glow = 2 * lf; drawSprite(s, o.x, hill(o.x, o.z) - 0.02 - (1 - ease(o.rise)) * h, o.z, h * s.w / s.h, h); }
+    drawWorld(campMesh, CAMP); for (const o of camp.props) if (o.id !== 'fence') decals.ground(o.x, hill(o.x, o.z) + 0.02, o.z, o.sh || 0.34, 0, 0, 0, 0.5, SH.blob, 0, 0, (o.sh || 0.34) * 0.6); decals.flush(vp, false);
+    beginSprites(vp); nItems = 0; for (const o of camp.props) queue(1, o, o.x, o.z); if (GY) { for (const o of GY.live) if (o.on) queue(1, o, o.x, o.z); while (paintLeft > 0 && camp.warm < GY.all.length) gySprite(...GY.all[camp.warm++]); } sortItems();
+    for (let i = 0; i < nItems; i++) { const o = items[i].o; if (o.live) { drawGy(o); continue; } const s = o.gy ? gySprite(o.id, o.wave ? GY.sway(CAMPE.T, o.x, o.z) : o.id === 'jar' ? floor(time * 7 + o.x * 9) % 3 : 0) : o.own ? ownSprite(o.id) : propSprite(o.id + (o.v || ''), o.id === 'campfire' || o.id === 'candles' ? flameFrame(o.id, 0) : 0); if (!s) continue; const h = (s.scale || 0.6) * o.s; if (o.rise < 1) o.rise = min(1, o.rise + dt * 0.45); spReset(); SP.roll = o.roll; SP.flip = o.flip || 1; SP.base = o.wave ? 1.4 : 0.8; SP.fogK = 0.8; drawSprite(s, o.x, hill(o.x, o.z) - 0.02 - (1 - ease(o.rise)) * h, o.z, h * s.w / s.h, h); }
     campAir(dt, ff, lf, w); fx.flush(vp, false); if (w) { lightHands(); drawHands(w.run, dt); screen.flush(orthoM, false); } expo = 1.1; post(0);
   }
   function campAir(dt, ff, lf, w) {
-    const F = camp.fire, Q = camp.post, fy = hill(F[0], F[1]); for (let i = 0; i < 4; i++) { const o = [-0.11, 0.1, 0, 0.03][i], hh = [0.2, 0.17, 0.3, 0.13][i]; fx.quad(F[0] + o, fy + 0.07 + hh, F[1] + 0.03 + i * 0.01, 0.13, 0, 0, 0, hh * ff, 0, 1, 0.32, 0.05, 1, SH.flame, i * 0.31, 0.6); } fx.bill(F[0], fy + 0.3, F[1] + 0.2, 1, 1, 0, 1, 0.38, 0.1, 0.17 * ff, SH.soft, 0, 1); fx.bill(Q[0] + 0.4, 1.12, Q[1] + 0.15, 0.62, 0.62, 0, 1, 0.66, 0.3, 0.2 * lf, SH.soft, 0, 1);
+    const F = camp.fire, Q = camp.post, fy = hill(F[0], F[1]); for (let i = 0; i < 4; i++) { const o = [-0.11, 0.1, 0, 0.03][i], hh = [0.2, 0.17, 0.3, 0.13][i]; fx.quad(F[0] + FLATR[0] * o - FLATF[0] * (0.03 + i * 0.01), fy + 0.07 + hh, F[1] + FLATR[2] * o - FLATF[2] * (0.03 + i * 0.01), FLATR[0] * 0.13, 0, FLATR[2] * 0.13, 0, hh * ff, 0, 1, 0.32, 0.05, 1, SH.flame, i * 0.31, 0.6); } fx.bill(F[0], fy + 0.3, F[1] + 0.2, 1, 1, 0, 1, 0.38, 0.1, 0.17 * ff, SH.soft, 0, 1); if (GY) GY.air(fx, SH, CAMPE, lin); const Y = GY ? GY.lit : [Q[0] + 0.2, 1.1, Q[1]]; fx.bill(Y[0] - FLATF[0] * 0.05, Y[1], Y[2] - FLATF[2] * 0.05, 0.62, 0.62, 0, 1, 0.66, 0.3, 0.2 * lf, SH.soft, 0, 1);
     if (random() < dt * 16) { const p = part(F[0] + rnd(-0.12, 0.12), fy + 0.25, F[1], random() < 0.6 ? '#ff9a3c' : '#ffd080', rnd(1, 2.4), rnd(0.007, 0.014)); p.vy = rnd(0.4, 0.9); p.wob = 0.35; p.vx = 0.08; p.s1 = 0; boost(p, 2); } if (random() < dt * 9) { const p = part(rnd(PIT.x0, PIT.x1), -0.4, rnd(PIT.z0, PIT.z1), '#63d3b4', rnd(1.4, 2.8), 0.012); p.vy = rnd(0.25, 0.5); p.wob = 0.12; p.s1 = 0; boost(p, 1.6); }
     // mist: wide soft sheets sliding past each other, thickest behind the pit
     for (let i = 0; i < 12; i++) { const z = 0.9 - i * 0.52, sp = 0.05 + (i % 3) * 0.022, x = ((i * 2.7 + time * sp * (reduced ? 0.2 : 1) * (i & 1 ? 1 : -1)) % 9 + 9) % 9 - 4.5, a = 0.05 + i * 0.012; fx.quad(x, hill(x, z) + 0.14 + (i % 3) * 0.05, z, 1.9, 0, 0, 0, 0.2 + (i % 2) * 0.08, 0, 0.17, 0.23, 0.27, a * 1.6 * min(1, (4.5 - abs(x)) * 0.8), SH.soft, 0, 0.35); }

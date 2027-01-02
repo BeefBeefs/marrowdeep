@@ -22,6 +22,8 @@
       MD.bus.emit('descend', { run }); shortcut();
       if (held.length) { const list = held.splice(0); setTimeout(() => list.forEach(App.toast), 3500); }
     },
+    /* he wants to look around by the stone first: by himself he goes later */
+    stay() { if (App.tab && !App.risen) App.close(); linger(PAUSE); },
     setAuto(on) { stuck = false; MD.Meta.save.prefs.autoDescend = !!on; App.autoIn = on && (App.summary || App.risen) ? restFor() : null; MD.Meta.persist(); MD.bus.emit('change', { what: 'prefs' }); },
     setSpeed(n) { const m = MD.Meta.stats().speedTier; MD.Meta.save.prefs.speed = MD.clamp(n | 0, 1, Math.floor(m)); setPaused(false); MD.bus.emit('change', { what: 'prefs' }); },
     togglePause() { setPaused(!App.paused); if (App.paused && run && run.stay) run.stay(); /* these cards are not rerolled by themselves */ },
@@ -273,9 +275,13 @@
   }
   /* what he buys by himself after every descent he buys after an absence too, before he goes. Returns the steps at the anvil */
   function settle() { const p = MD.Meta.save.prefs, M = MD.Meta; if (run) return 0; const a = p.autoEnhance ? M.enhanceWorn() : null; if (p.autoTree && M.save.burials >= 1) M.buyAll(); return a && a.steps || 0; }
-  /* the page was closed for long: he starts by the stone. The one of the descent that the closing cut short, or a blank one. sum: M.limboReport or null */
+  /* the page was opened again: he starts by the stone, never in a new descent. The stone of the descent that the closing cut short; after a long absence without one a blank stone with what that paid (r: M.offline's
+     report or null); else the last one in the chronicle again, as far as that remembers it. sum: M.limboReport or null */
   function graveside(sum, sec, r) {
-    const h = MD.Meta.save.history, last = h[h.length - 1]; App.summary = sum || { back: true, left: true, away: sec, floor: last ? last.floor : 1, kills: 0, time: 0, marrow: r.marrow, gold: r.gold, bonus: 0, marrowBonus: 0, by: null, items: [], levels: r.levels, seed: Math.floor(sec) + 1 };
+    const h = MD.Meta.save.history, last = h[h.length - 1], own = h.filter(x => !x.old).pop(), P = own && own.place && MD.Exhume && MD.Exhume.PLACES[own.place], foe = own && own.by && (own.by === 'trap' ? { name: 'a trap' } : MD.DATA.enemies[own.by]);
+    const again = !r && own && { again: true, left: !own.by, floor: own.floor, kills: own.kills, time: own.time, marrow: own.marrow, gold: own.gold, bonus: 0, marrowBonus: 0, by: foe ? { id: own.by, name: foe.name } : null, ...(P ? { place: P.id, where: P.of } : {}), ...(own.won ? { won: MD.Endgame.won() || 1 } : {}), ...(own.turned ? { turned: { id: own.turned } } : {}), items: [], levels: [], seed: Math.round(own.time * 10) + own.kills + 1 };
+    const real = sum && (sum.kills || sum.marrow > 0 || sum.gold > 0 || sum.sigils > 0 || (sum.items || []).length || sum.by || sum.turned || sum.won) ? sum : null;      // somebody who had only just set off has left nothing to read
+    App.summary = real || again || { back: true, left: true, away: sec, floor: last ? last.floor : 1, kills: 0, time: 0, marrow: r ? r.marrow : 0, gold: r ? r.gold : 0, bonus: 0, marrowBonus: 0, by: null, items: [], levels: r ? r.levels : [], seed: Math.floor(sec) + 1 };
     rest(true); stoneAt = performance.now(); App.autoIn = MD.Meta.save.prefs.autoDescend ? PAUSE : null;
   }
   const holdFor = r => (r.state === 'dead' ? DEATH_HOLD : r.won ? WON_HOLD : r.turned ? TURN_HOLD : LEAVE_HOLD);
@@ -481,6 +487,8 @@
     const put = (k, u) => document.documentElement.style.setProperty(k, 'url(' + u + ')'), c = MD.SpriteKit.cv(11, 10), g = c.getContext('2d'), box = (q, ...r) => { g.fillStyle = q; g.fillRect(...r); }; put('--px-next', /src="([^"]+)"/.exec(MD.Skin.art('next'))[1]);
     box('#0e080b', 0, 0, 11, 10); box('#63d3b4', 1, 1, 9, 8); box('#a6f0da', 1, 1, 9, 1); box('#2f8b75', 1, 8, 9, 1); ['.......#', '......##', '#....##.', '##..##..', '.####...', '..##....'].forEach((r, y) => [...r].forEach((q, x) => { if (q === '#') box('#0d2a24', 1 + x, 2 + y, 1, 1); })); put('--px-worn', c.toDataURL());
   }
+  /* what is new, for the title box (js/data/patch.js) */
+  const patchNotes = () => { const p = (MD.DATA.patch || [])[0]; return p ? '<h3>Patch notes ' + MD.esc(p.v) + '</h3><dl>' + p.lines.map(l => '<dt>' + MD.esc(l[0]) + '</dt><dd>' + MD.esc(l[1]) + '</dd>').join('') + '</dl>' : ''; };
   const bootStep = (p, msg) => { $('bootfill').style.width = p + '%'; $('bootmsg').textContent = msg; return new Promise(r => setTimeout(r, 16)); };
   async function boot() {
     if (MD.Rescue && MD.Rescue.check()) return;              // a piece is missing: not one step, or the save would be tidied by a game that does not know all of it
@@ -514,13 +522,12 @@
       seenAt = Date.now(); requestAnimationFrame(t => { lastT = t; frame(t); }); $('boot').classList.add('gone'); setTimeout(() => $('boot').remove(), 700);
       const s = MD.Meta.save; if (document.hidden) left = MD.BackUI.look();
       if (!s.runs) App.modal({
-        title: 'Marrowdeep', sticky: true,
-        html: '<p>Collect <strong>marrow</strong> and buy skills with it.</p>',
+        title: 'Marrowdeep', sticky: true, cls: 'news', html: patchNotes(),
         actions: [{ label: 'Go down', primary: true, fn: () => MD.NameUI.first(() => MD.Cutscene.once('intro', () => App.descend())) }]
       });
       else {
-        const sec = MD.Meta.awaySeconds(), was = MD.BackUI.look(), long = sec > AWAY, r = long ? MD.Meta.offline(sec) : nap(sec), steps = long && r ? settle() : 0; let said = false; const c = MD.Meta.caught; if (c && c.some(x => x.length)) setTimeout(() => App.toast({ icon: 'quill', time: 12000, full: true, keep: true, title: 'Unlocked earlier', text: [c[0].length ? (c[0].length > 1 ? 'New vocations: ' : 'New vocation: ') + c[0].join(', ') + '.' : '', c[1].length ? (c[1].length > 1 ? 'New abilities: ' : 'New ability: ') + c[1].join(', ') + '.' : ''].filter(Boolean).join(' ') }), 4000); const l = MD.Meta.limboReport; const down = () => { if (unspent(s)) rise(); else if (long && r) graveside(l && !l.stale ? l : null, sec, r); else App.descend(); if (long && r) said = box({ was, sec, r, steps, closed: true, limbo: l && (l.marrow > 0 || l.sigils > 0) ? l : null }); }; if (due()) curtain(down); else down();
-        if (!said && !(long && r) && l && (l.marrow > 0 || l.sigils > 0)) App.toast({ icon: 'marrow', color: '#f3d9b8', title: 'Last run ended early', full: l.sigils > 0, text: '+' + MD.fmt(l.marrow) + ' marrow' + (l.sigils > 0 ? ' and +' + MD.fmt(l.sigils) + (l.sigils === 1 ? ' sigil' : ' sigils') : '') + ' from floor ' + l.floor + (l.where || '') });
+        const sec = MD.Meta.awaySeconds(), was = MD.BackUI.look(), long = sec > AWAY, r = long ? MD.Meta.offline(sec) : nap(sec), steps = long && r ? settle() : 0; MD.Meta.here(); let said = false; const c = MD.Meta.caught; if (c && c.some(x => x.length)) setTimeout(() => App.toast({ icon: 'quill', time: 12000, full: true, keep: true, title: 'Unlocked earlier', text: [c[0].length ? (c[0].length > 1 ? 'New vocations: ' : 'New vocation: ') + c[0].join(', ') + '.' : '', c[1].length ? (c[1].length > 1 ? 'New abilities: ' : 'New ability: ') + c[1].join(', ') + '.' : ''].filter(Boolean).join(' ') }), 4000); const l = MD.Meta.limboReport; const down = () => { if (unspent(s)) rise(); else graveside(l && !l.stale ? l : null, sec, long ? r : null); if (long && r) said = box({ was, sec, r, steps, closed: true, limbo: l && (l.marrow > 0 || l.sigils > 0) ? l : null }); lost(); }; function lost() { if (!said && App.summary !== l && l && (l.marrow > 0 || l.sigils > 0)) App.toast({ icon: 'marrow', color: '#f3d9b8', title: 'Last run ended early', keep: true, full: l.sigils > 0, text: '+' + MD.fmt(l.marrow) + ' marrow' + (l.sigils > 0 ? ' and +' + MD.fmt(l.sigils) + (l.sigils === 1 ? ' sigil' : ' sigils') : '') + ' from floor ' + l.floor + (l.where || '') }); }
+        if (due()) curtain(down); else down();
       }
       if (MD.Meta.recovered) App.toast({ icon: 'quill', color: '#ef8168', keep: true, full: true, time: 12000, title: 'Your save could not be read', text: 'An older copy was loaded.' });
       coach(nextTip());

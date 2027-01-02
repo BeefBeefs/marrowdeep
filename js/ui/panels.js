@@ -407,7 +407,6 @@
     return (it.gift ? 'Borrowed ' : rarity(it.rarity).name + ' ') + what + ', level ' + it.ilvl;
   }
   const oneIn = p => { const n = 1 / p; return '1 in ' + (n < 10 ? +n.toFixed(1) : n < 1e6 ? Math.round(n).toLocaleString('en') : fmt(n)); };
-  const anyDrop = () => MD.Items.dropChances(deepest(), 'normal', stats()).reduce((a, b) => a + b, 0);
 
   const pages = on => '<div class="seg" role="group" aria-label="Which page">' + [['sack', 'Sack'], ['book', 'Book of finds']].map(o => '<button type="button" data-act="gearPage" data-v="' + o[0] + '" aria-pressed="' + (on === o[0]) + '">' + o[1] + '</button>').join('') + '</div>';
   function gearBlocks() {
@@ -437,7 +436,7 @@
     if (count > 3) out.push(['tools', '<div class="tools">' + select('gearSlot', 'Show', [['', 'Everything'], ...MD.SLOTS.filter(s => s !== 'ring2').map(s => [s, s === 'ring1' ? 'Rings' : SLOT_NAME[s]])], st.slot === 'ring2' ? 'ring1' : st.slot || '') + select('gearSort', 'Order', [['new', 'Newest'], ['best', 'Most useful'], ['rarity', 'Rarity'], ['slot', 'Slot']], st.sort) + '</div>']);
     if (bag.length) out.push(['bag', '<div class="loot">' + bag.map(i => lootRow(i, st.sel === i.uid) + (st.sel === i.uid ? itemDetail(i, null) : '')).join('') + '</div>']);
     else if (count) out.push(['bag0', '<p class="empty">Nothing in the sack fits there.</p>']);
-    else out.push(['bag0', '<p class="empty big">Empty. An ordinary kill drops an item about ' + oneIn(anyDrop()) + ' times.</p>']);
+    else out.push(['bag0', '<p class="empty big">Empty.</p>']);
 
     out.push(['g-odds', group('Odds per kill', 'on floor ' + deepest())], ['odds', oddsTable()]);
 

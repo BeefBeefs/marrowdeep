@@ -84,31 +84,34 @@
     const { l, face, z, lh, w, h, wd } = best, rtl = /^[^\p{L}]*[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}]/u.test(text);
     return { w, h, lh, n: l.length, rtl, paint(g, x, y) { l.forEach((s, i) => { const X = Math.round(x + (w - wd(s)) / 2), Y = y + i * lh; if (face) F.write(s, face, 0, 0, (a, b) => px(g, INK, X + a * z, Y + b * z, z, z)); else { g.font = '700 ' + z + 'px ' + FONT; g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.direction = rtl ? 'rtl' : 'ltr'; g.fillStyle = INK; g.fillText(s, X, Y + Math.round(z * 0.95)); } }); } };
   }
-  const COAT = '#6f5a57', hand = h => once('notehand' + h, () => K.flat(K.draw(46, h, p => {      // his own, from the elbow to the thumb on the paper
+  const L = Q.life, COAT = '#6f5a57', hand = h => once('notehand' + h, () => K.flat(K.draw(46, h, p => {      // his own, from the elbow to the thumb on the paper
     const m = K.noise(11), n = (x, y) => m(x >> 1, y >> 1) * 0.45; p.limb(9, h + 12, 20, 34, 13, 9.5, COAT, { bevel: 8, tex: n, dark: 0.25 }); p.limb(17, 36, 24, 27, 10, 9, '#5b4851', { bevel: 4, tex: n }); p.blob([[17, 25], [22, 14], [33, 11], [40, 17], [38, 26], [29, 32], [20, 31]], '#a47c5c', { bevel: 6 }); p.limb(27, 18, 37, 7, 4.6, 3.8, '#b58a68', { bevel: 4 }); p.ellipse(38, 5.6, 2.2, 2, '#d9b793', { bevel: 1 });
   })));
   const OPEN = 3.1, FULL = OPEN + 2.2;                     // the sheet unfolds, and all of it is there to read
   C.SHOTS.note = {
     dur: FULL + 8.4, amb: [0.2, 0.2, 0.31], say: [[OPEN, 'Your buried note.']],
     init(S) {
-      const { W, H } = S, cx = W >> 1, r = MD.rng(15), n = Math.round(MD.clamp((H - 40) / 52, 2, 9)); let last = -1; S.wall = Q.crypt(W, H, 77); S.p = []; S.men = [];
+      const { W, H } = S, cx = W >> 1, r = MD.rng(15), n = Math.round(MD.clamp((H - 40) / 52, 2, 9)); let last = -1; S.n = n; S.wall = Q.crypt(W + 12, H, 77); S.roots = L.roots(W + 24, Math.round(MD.clamp(H * 0.16, 26, 60)), 82, W / 17 | 0); S.p = []; S.men = [];
       for (let j = n - 1; j >= 0; j--) { const half = Math.ceil(cx / 74) + 1; for (let i = -half; i <= half; i++) { const x = cx + (i + (j & 1 ? 0.5 : 0)) * 74; if (x < -40 || x > W + 40 || !j && !i) continue; let k; do k = r.int(0, 7); while (k === last); last = k; r(); const b = r() * 6; if (j === 1 && i === -1) S.from = [x, H - 136]; else S.men.push({ x, y: H - 84 - j * 52, j, k, b }); } }      // the same crowd as in the picture before, one short
       if (!S.from) S.from = [cx - 37, H - 136]; const line = N.text() || N.LINE, w = Math.min(W - 52, 300), t = words(line, w, Math.round(H * 0.42)), sw = Math.max(t.w + 32, Math.min(W - 20, 116)), sh = Math.max(t.h + 32, 50); S.sw = sw; S.sh = sh; S.cy = Math.round(Math.max(sh / 2 + 5, Math.min(H * 0.55, H - 100 - sh / 2))); S.lh = t.lh; S.lines = t.n; S.rtl = t.rtl; S.ty = Math.round((sh - t.h) / 2) - 2; S.blank = sheet(sw, sh, 19);
       S.full = Q.layer(sw, sh, g => { g.drawImage(S.blank, 0, 0); t.paint(g, Math.round((sw - t.w) / 2), S.ty); }); S.line = line; aloud('');
     },
     draw(S, dt) {
-      const { g, e, W, H, t, cy, sw, sh } = S, cx = W >> 1; g.drawImage(S.wall, 0, 0);
-      const man = (k, x, y, b) => { const s = Q.self(k, 2); y += S.calm ? 0 : Math.round(Math.sin(t * 1.3 + b) * 0.7); put(g, s.color, x - 48, y); if ((t + b) % 3.1 < 0.13) { px(g, '#c9a98a', x - 5, y + 31, 2, 3); px(g, '#c9a98a', x + 3, y + 31, 2, 3); } return y; }; let box = false; for (const m of S.men) { if (!m.j && !box) { box = true; put(g, Q.vacancy().color, cx - 32, H - 108); } man(m.k, m.x, m.y, m.b); }
+      const { g, e, W, H, t, cy, sw, sh } = S, cx = W >> 1; g.drawImage(S.wall, -6, 0); g.drawImage(S.roots, -12, -2); S.glim = [];
+      const hide = (c, x, y) => { e.globalCompositeOperation = 'destination-out'; put(e, c, x, y); e.globalCompositeOperation = 'source-over'; }; let row = -1;      // a candle does not shine through the man in front of it
+      const man = (k, x, y, b) => { const s = Q.self(k, 2); y += S.calm ? 0 : Math.round(Math.sin(t * 1.3 + b) * 0.7); hide(s.color, x - 48, y); actor(S, s, x - 48, y); if ((t + b) % 3.1 < 0.13) { px(g, '#c9a98a', x - 5, y + 31, 2, 3); px(g, '#c9a98a', x + 3, y + 31, 2, 3); } return y; }; let box = false; for (const m of S.men) { if (m.j !== row) { row = m.j; L.waft(S, L.mist(S, 56, 30, '#6d6488'), H - row * 52 - 74, 4 + (S.n - row) * 1.5, row * 47); } if (!m.j && !box) { box = true; L.shade(S, cx, H - 2, 90, 20); hide(Q.vacancy().color, cx - 32, H - 108); put(g, Q.vacancy().color, cx - 32, H - 108); } const y = man(m.k, m.x, m.y, m.b); if (L.held(S, m, m.x, y, true)) { S.glim.push([m.x, y + 76, 42, AMBER, 0.9 * L.flick(S, m.b)]); if (S.glim.length > 9) S.glim.shift(); } }
       const go = ease(at(t, 0.5, 1.7)), x = Math.round(MD.lerp(S.from[0], cx, go)), y = man(0, x, Math.round(MD.lerp(S.from[1], H - 94, go)) - (go > 0 && go < 1 && !S.calm ? Math.floor(t * 5) & 1 : 0), 1); for (const s of [0.6, 1.1, 1.6]) cue(S, 's' + s, s, () => { if (t < 2) sfx('step'); });
       const c = folded(0), up = ease(at(t, 2.3, OPEN)); if (t < OPEN) put(e, c, MD.lerp(x - 12, cx - 12, up), MD.lerp(y + 76, cy - 8, up)); cue(S, 'open', OPEN, () => sfx('page'));
       if (t >= OPEN) {
         const u = S.calm ? 1 : at(t, OPEN, OPEN + 0.5), w = u < 0.3 ? Math.round(sw / 3) : sw, h = u < 0.65 ? Math.round(sh / 2) : sh, X = cx - (sw >> 1), Y = cy - (sh >> 1); e.drawImage(S.blank, 0, 0, w, h, cx - (w >> 1), cy - (h >> 1), w, h);
         if (u >= 1) { const all = S.calm ? S.lines : at(t, OPEN + 0.7, FULL) * S.lines; for (let i = 0; i < S.lines && i < all; i++) { const q = Math.round(sw * at(all, i, i + 1)), a = i ? S.ty + i * S.lh : 0, b = i === S.lines - 1 ? sh : S.ty + (i + 1) * S.lh, z = S.rtl ? sw - q : 0; if (q > 0) e.drawImage(S.full, z, a, q, b - a, X + z, Y + a, q, b - a); }
           const hh = Math.max(60, H - (Y + sh) + 16), q = hand(hh), slide = Math.round((1 - ease(at(t, OPEN + 0.5, OPEN + 0.8))) * (S.calm ? 0 : 40)), o = Math.min(8, X); for (const s of [0, 1]) put(e, q, s ? X + sw - 38 + o : X - o, Y + sh - 15 + slide, s); }
+        // the candles have company, and one of them wants to read it too
+        if (!S.calm) { const v = t - FULL - 0.4, tx = X + sw - 9, ty = Y + 3, k = ease(at(v, 0, 1.6)), sit = v > 1.6, mx = sit ? tx : MD.lerp(W + 12, tx, k) + Math.sin(t * 6) * 9 * (1 - k), my = sit ? ty : MD.lerp(Y - 34, ty, k) + Math.cos(t * 7.3) * 8 * (1 - k); if (v > 0) L.mid(e, L.bug(sit ? 'dusk' : 'moth', sit ? t % 2.2 < 0.3 ? 1 : 2 : L.FLAP[L.beatOf(S, 15) & 3]), mx, my); }
       }
       cue(S, 'aloud', OPEN + 0.7, () => aloud('“' + S.line + '”')); motes(S, S.p, dt, '#5fbfa6', cx, H, W * 0.4, 3); Q.dust(S, S.p, dt);
     },
-    lamps: S => { const d = at(S.t, OPEN - 0.4, OPEN + 0.8); return [[S.W >> 1, S.H * 0.6, Math.max(S.W, S.H) * 0.62, AMBER, 0.75 - 0.4 * d], [S.W >> 1, S.H + 6, 120 + Math.min(S.W, S.H * 1.6) * 0.32, Q.TEAL, 0.95 - 0.45 * d], [S.W >> 1, S.cy, Math.max(S.sw, S.sh) * 0.75, AMBER, 0.7 * d]]; },
+    lamps: S => { const d = at(S.t, OPEN - 0.4, OPEN + 0.8); return [[S.W >> 1, S.H * 0.6, Math.max(S.W, S.H) * 0.62, AMBER, 0.75 - 0.4 * d], [S.W >> 1, S.H + 6, 120 + Math.min(S.W, S.H * 1.6) * 0.32, Q.TEAL, 0.95 - 0.45 * d], [S.W >> 1, S.cy, Math.max(S.sw, S.sh) * 0.75, AMBER, 0.7 * d * L.flick(S, 1)], ...(S.glim || [])]; },
     /* a press opens the paper first, and the one after it, which may be the same impatience, does not take it away again */
     jump(S) { if (S.t < FULL) { S.t = FULL; return true; } return S.t < FULL + 0.6; }
   };

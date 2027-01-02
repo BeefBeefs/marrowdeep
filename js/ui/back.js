@@ -35,7 +35,7 @@
   let told = null, waiting = null, timer = 0, box = null;      // told: what the open box says, so that a second night adds to it
   const add = (a, b) => { if (!a || a.was.of !== b.was.of) return b; const by = Object.assign({}, a.by); for (const id in b.by) by[id] = { name: b.by[id].name, n: b.by[id].n + (by[id] ? by[id].n : 0) };
     const r = a.r && b.r ? Object.assign({}, b.r, { seconds: a.r.seconds + b.r.seconds, paid: a.r.paid + b.r.paid, marrow: a.r.marrow + b.r.marrow, gold: a.r.gold + b.r.gold, capped: a.r.capped || b.r.capped, fresh: a.r.fresh || b.r.fresh }) : a.r || b.r;
-    return { was: a.was, sec: a.sec + b.sec, r, n: a.n + b.n, floor: Math.max(a.floor, b.floor), marrow: a.marrow + b.marrow, gold: a.gold + b.gold, boons: (a.boons || []).concat(b.boons || []), finds: a.finds.concat(b.finds).sort((x, y) => y.rarity - x.rarity || (y.ilvl || 0) - (x.ilvl || 0)).slice(0, 3), by, steps: a.steps + b.steps, limbo: a.limbo || b.limbo, closed: a.closed || b.closed }; };
+    return { was: a.was.at <= b.was.at ? a.was : b.was, sec: a.sec + b.sec, r, n: a.n + b.n, floor: Math.max(a.floor, b.floor), marrow: a.marrow + b.marrow, gold: a.gold + b.gold, boons: (a.boons || []).concat(b.boons || []), finds: a.finds.concat(b.finds).sort((x, y) => y.rarity - x.rarity || (y.ilvl || 0) - (x.ilvl || 0)).slice(0, 3), by, steps: a.steps + b.steps, limbo: a.limbo || b.limbo, closed: a.closed || b.closed }; };
   /* is there anything to say at all? */
   U.news = f => { const l = U.learned(f.was); return !!(f.n || f.limbo || f.r && (f.r.marrow > 0 || f.r.gold > 0) || l.deeds.length || l.vocations.length || l.abilities.length || l.disciplines.length); };
   U.tell = f => { waiting = add(waiting || (U.up ? told : null), f); show(); };
@@ -80,7 +80,7 @@
     let asks = null, foot = null; const ask = () => {
       const stands = !MD.run && !!(A.summary || A.risen); if (stands !== asks) {
         asks = stands; const had = acts.contains(doc.activeElement) || doc.activeElement === body; acts.textContent = ''; foot = null;
-        if (!stands) press('Continue', true); else { const n = A.risen || MD.Meta.buyable().length > 0; if (A.risen) press('Choose rites', true); else if (MD.Guide.open('tree') || n) press(n ? 'Spend it' : 'Open the tree', n, () => go('tree')); foot = press('Go down', !acts.children.length || !n, down); }
+        if (!stands) press('Continue', true); else { const n = A.risen || MD.Meta.buyable().length > 0; if (A.risen) press('Choose rites', true); else if (MD.Guide.open('tree') || n) press(n ? 'Spend it' : 'Open the tree', n, () => go('tree')); foot = press('Go down', !acts.children.length || !n, down); if (!A.risen) press('Return to gravestone', false, () => A.stay()); }
         if (had) acts.querySelector('.primary').focus({ preventScroll: true });
       }
       if (foot) { const t = A.autoIn == null ? 'Go down' : 'Go down in ' + Math.max(1, Math.ceil(A.autoIn)); if (foot.textContent !== t) foot.textContent = t; }

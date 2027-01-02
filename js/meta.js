@@ -1078,6 +1078,8 @@
   const FRESH = 600, fresh = st => ({ marrow: (0.1 * cfg.marrowPerKill(2) + cfg.marrowPerFloor(2) / 45) * st.marrowGain, gold: 0.1 * cfg.goldPerKill(2) * st.goldGain });
   /* the first three minutes of an absence are paid in full, like the short gaps that js/ui/app.js plays out, and only what comes after them at the away rate */
   M.FULL = 180;
+  /* the page is open and he is there: what was away ends here, paid or not. Without it, time spent by the stone would count as an absence at the next start */
+  M.here = () => { away = 0; holdLastSeen = false; };
   M.offline = function (seconds) {
     seconds = seconds == null ? away : num(seconds); away = 0; holdLastSeen = false; if (MD.Snail) MD.Snail.rest(seconds);
     const young = !save.history.length; if (!(seconds >= 60) || young && !livesOver(save)) return null;
